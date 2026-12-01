@@ -40,12 +40,49 @@ derived from them by short uncontroversial steps, does not ship.
 | CCDV-P simulation set 1 | 91 | written against the docs 2026-12-01; no second pass |
 | CCDV-P drill and held-out | 196 | written against the docs 2026-12-01; no second pass |
 | Dec 7 additions to CCAO-F, CCDV-F and CCAR-P drill and held-out banks | 90 | written against the docs 2026-12-01; no second pass |
+| CCDV-F simulation sets 3–5 (DV-101 to DV-368) | 202 | blind second pass 2026-12-01 |
+| CCAO-F simulation sets 3–5 (AO-101 to AO-369) | 217 | blind second pass 2026-12-01 |
+| CCDV-P simulation sets 2–4 (DVP-101 to DVP-356) | 209 | blind second pass 2026-12-01 |
+| CCAR-P simulation sets 1–4 (PR-001 to PR-387) | 300 | blind second pass 2026-12-01 |
 
-The rows dated 2026-12-01 came with the blueprints that apply from
+The rows marked "no second pass" came with the blueprints that apply from
 2026-12-07. Their authors checked each product fact against the page it
 rests on as they wrote, and marked product-detail questions `volatile`.
 Nobody has yet answered them blind and re-checked the key, which is what the
 hard tier gets; until that pass, treat them as one check, not two.
+
+### Simulation growth to 300 per exam (2026-12-01)
+
+The four domain-paper banks were grown to 300 questions each, CCAR-P's from
+nothing. Each file was written by one author and then checked by a second
+who answered every question before reading its key, re-checked every product
+fact against current documentation, and confirmed it sat in the tagged guide
+domain. Of 928 questions, the reviewers' blind answers disagreed with no key.
+What they did change:
+
+- **Facts wrong in a keyed answer or explanation**, fixed: Project memory
+  reaching chats outside the Project unless account memory is turned off
+  (AO-306); switching organization memory off deleting nothing (AO-357); MCP
+  protocol sessions, which the 2026-07-28 specification removed (PR-148);
+  varying effort per turn without breaking the cache (DVP-316); what `--bare`
+  skips (DVP-350); a HIPAA design leaning on the Agent SDK, which runs Claude
+  Code, outside HIPAA readiness (DVP-116); forced `tool_choice` still
+  accepted by Haiku 5.5 (PR-359); a permission callback treated as
+  deterministic (DV-342); auto mode stalling without a permission host
+  (PR-268); Priority Tier on Opus 5.5 (DV-250, DV-256).
+- **Arithmetic that did not hold**, fixed: DV-218, DV-221, DV-225, DV-247,
+  PR-038, PR-223, PR-351.
+- **Two defensible answers**, tightened until one wins: AO-304, AO-342,
+  AO-344, DV-143, DV-216, DV-254, DV-331, DVP-134, PR-050, PR-102.
+- **Length tells**: the CCAR-P files had the correct option shortest in up
+  to a third of questions; rebalanced so neither longest nor shortest exceeds
+  a quarter in any bank.
+- **Overlap**: DV-211 keyed the same pairing as DV-073; its correct option
+  was replaced.
+
+One CCAR-F finding is recorded rather than fixed: in the original 303-question
+CCAR-F bank the correct option is the longest in 53% of single-select
+questions, about twice chance.
 
 The hard-tier rows are verified one question at a time. The simulation rows
 are the pass recorded under *Exam Simulation bank* below: its fact-bearing

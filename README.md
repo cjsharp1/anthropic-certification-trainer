@@ -43,10 +43,9 @@ the other. CCDV-P treats the CCDV-F scope as assumed knowledge and moves on to
 operating Claude systems in production.
 
 > **Scope.** **CCAR-F (Architect — Foundations)** has the largest exam
-> simulation and the most mileage. CCAO-F, CCDV-F and CCDV-P each have a
+> simulation and the most mileage. Every certification now has a 300-question
 > simulation bank, notes and flashcards for every domain, and enough held-out
-> questions for a full 70-item paper. CCAR-P has notes and full-length recall
-> practice but no simulation bank yet. Material for the new Dec 7 blueprints was
+> questions for a full paper. Material for the new Dec 7 blueprints was
 > written in December 2026 and has had less real-world use than CCAR-F's.
 
 All five: 120 minutes, scaled 100-1000, **720 to pass**, 12-month validity.
@@ -99,14 +98,14 @@ well as the drill pool, since there is no longer a recall sitting to reserve it
 for. The hard tier has moved into the simulation bank, where its long scenario
 questions get a per-option explanation instead of one shared note.
 
-**CCDV-F**, **CCAO-F** and **CCDV-P** have a simulation too, and their
-full-length recall modes retire the same way. Their hard
+**CCDV-F**, **CCAO-F**, **CCDV-P** and **CCAR-P** have a simulation too, and
+their full-length recall modes retire the same way. Their hard
 tiers stay: those simulations were written fresh and hold none of those
 questions, so the exam's `sim` block in `data-exams.js` says whether a
 simulation absorbed the hard tier (`hardInSim`, CCAR-F only).
 
-CCAR-P is unchanged — it keeps both full-length modes and its own hard tier
-until it gains a simulation bank of its own. Nothing in the
+CCAR-P gained its simulation bank on 2026-12-01, so its full-length recall
+modes retired too; its hard tier stays a drill mode. Nothing in the
 saved progress of any certification is affected.
 
 Right-click an option to rule it out, and right-click again to restore it — the
@@ -126,7 +125,13 @@ sitting draws 4 of the 6 documented scenarios and asks 15 questions on each —
 options often work and one is best. Scenario context is shown at the head of
 each block.
 
-**CCDV-F.** 98 questions in two sets, drawn to the guide's format: 70
+**CCDV-F, CCAO-F, CCDV-P and CCAR-P.** 300 questions each, like CCAR-F's
+bank, split across domains by blueprint weight so every domain holds about
+four papers' worth. Every question added on 2026-12-01 was answered blind by a
+second reviewer and its facts re-checked against the documentation before it
+shipped.
+
+**CCDV-F.** Drawn to the guide's format: 70
 questions in 120 minutes, with each domain giving its blueprint share of the
 paper (largest-remainder rounding of weight × 70) and the order shuffled
 across domains. CCDV-F names no scenarios. Some items are multiple-response
@@ -135,15 +140,19 @@ config file or a trace — under the stem. Results lead with percent correct by
 domain, as the real CCDV-F score report does, then by the guide's 24
 sub-skills.
 
-**CCAO-F.** 83 questions in two sets, built the same way as CCDV-F's for a
+**CCAO-F.** Built the same way as CCDV-F's for a
 70-item paper across the guide's six domains, with results by domain and then
 by its 21 sub-skills. The guide weights only domains, so the sub-skills carry
 no weight of their own.
 
-**CCDV-P.** 91 questions for a 70-item paper across eight domains, with
+**CCDV-P.** A 70-item paper across eight domains, with
 multiple-response items and exhibits (traces, usage data, alert and eval
 configs, hook scripts), and results by domain and then by the guide's 25
 sub-skills.
+
+**CCAR-P.** A 70-item paper across seven domains, with multiple-response
+items and exhibits (draft SLAs, ADR excerpts, handoff checklists, traces), and
+results by domain and then by the guide's 39 sub-skills.
 
 Sub-skills that a guide revision retired keep their names in saved results,
 so a sitting from before 2026-12-07 still reads correctly in the history.
@@ -207,8 +216,7 @@ served by one of them: drill questions by quizzes and drills, held-out
 questions by the full mock, and the Exam Simulation bank by sittings and
 objective drills. The simulation chart counts sittings rather than individual
 answers, and scores each question from the most recent sitting that asked it.
-It appears under CCAR-F, CCDV-F, CCAO-F and CCDV-P, the four certifications
-with a simulation bank.
+It appears under every certification, since all five have a simulation bank.
 
 **Hands-on labs.** 23 build projects, filtered to the active certification and
 grouped Core → Depth → Optional. Every domain of every exam has at least one. The Developer exam
@@ -232,7 +240,7 @@ Columns follow the pathway order used in the app.
 | | CCAO-F | CCDV-F | CCAR-F | CCAR-P | CCDV-P |
 |---|---|---|---|---|---|
 | Questions | 218 | 320 | 237 | 208 | 210 |
-| Simulation questions | 83 | 98 | 303 | — | 91 |
+| Simulation questions | 300 | 300 | 303 | 300 | 300 |
 | Labs | 3 | 13 | 9 | 9 | 13 |
 | Lab domain coverage | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
 | Notes (domains) | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |

@@ -95,8 +95,10 @@ const DV_OBJ = OBJ.filter(o => o.exam === 'CCDV-F');
 const AO_OBJ = OBJ.filter(o => o.exam === 'CCAO-F');
 const DPQ = QS.filter(q => q.exam === 'CCDV-P');
 const DP_OBJ = OBJ.filter(o => o.exam === 'CCDV-P');
+const PRQ = QS.filter(q => q.exam === 'CCAR-P');
+const PR_OBJ = OBJ.filter(o => o.exam === 'CCAR-P');
 // The domain-paper exams, each with its questions.
-const DOMAIN_BANKS = [['CCDV-F', DVQ], ['CCAO-F', AOQ], ['CCDV-P', DPQ]];
+const DOMAIN_BANKS = [['CCDV-F', DVQ], ['CCAO-F', AOQ], ['CCDV-P', DPQ], ['CCAR-P', PRQ]];
 /* No score report ships; section 5 asserts that. */
 const REP = ctx.SIM_SCORE_REPORT !== undefined ? ctx.SIM_SCORE_REPORT : undefined;
 
@@ -112,19 +114,23 @@ H('1. The imported bank');
    make the suite pass. */
 ok(AR.length === 303, 'holds 303 CCAR-F questions, found ' + AR.length);
 ok(AR_OBJ.length === 37, 'holds 37 CCAR-F test objectives, found ' + AR_OBJ.length);
-/* 62 CCDV-F questions and 25 sub-skills from 2026-11-24 (set 1 from the
-   architect handoff); 98 and 24 since 2026-12-01, when guide v1.1 replaced
-   the sub-skills and set 2 filled the grown Claude Code and Eval domains to
-   a 70-item quota. The same rule applies: a changed count means questions
-   arrived or vanished, so update it deliberately. */
-ok(DVQ.length === 98, 'holds 98 CCDV-F questions, found ' + DVQ.length);
+/* CCDV-F: 62 questions and 25 sub-skills from 2026-11-24 (set 1 from the
+   architect handoff); 98 and 24 once guide v1.1 replaced the sub-skills.
+   CCAO-F: 60 and 27 from 2026-11-24; 83 and 21 under guide v1.1. Since
+   2026-12-01 every domain-paper bank holds 300, CCAR-F's size, split by
+   blueprint weight, so a sitting draws from about four papers' worth
+   before repeating. The same rule applies throughout: a changed count
+   means questions arrived or vanished, so update it deliberately. */
+ok(DVQ.length === 300, 'holds 300 CCDV-F questions, found ' + DVQ.length);
 ok(DV_OBJ.length === 24, 'holds 24 CCDV-F sub-skills, found ' + DV_OBJ.length);
-/* 60 CCAO-F questions and 27 sub-skills from 2026-11-24; 83 and 21 since
-   2026-12-01, when guide v1.1 dropped a domain, replaced the sub-skills and
-   raised the paper to 70 items. */
-ok(AOQ.length === 83, 'holds 83 CCAO-F questions, found ' + AOQ.length);
+ok(AOQ.length === 300, 'holds 300 CCAO-F questions, found ' + AOQ.length);
 ok(AO_OBJ.length === 21, 'holds 21 CCAO-F sub-skills, found ' + AO_OBJ.length);
-ok(AR.length + DVQ.length + AOQ.length + DPQ.length === QS.length, 'and nothing from any other exam');
+ok(DPQ.length === 300, 'holds 300 CCDV-P questions, found ' + DPQ.length);
+ok(DP_OBJ.length === 25, 'holds 25 CCDV-P sub-skills, found ' + DP_OBJ.length);
+// CCAR-P's bank and its 39 guide sub-skills arrived on 2026-12-01.
+ok(PRQ.length === 300, 'holds 300 CCAR-P questions, found ' + PRQ.length);
+ok(PR_OBJ.length === 39, 'holds 39 CCAR-P sub-skills, found ' + PR_OBJ.length);
+ok(AR.length + DVQ.length + AOQ.length + DPQ.length + PRQ.length === QS.length, 'and nothing from any other exam');
 ok(new Set(QS.map(q => q.id)).size === QS.length, 'every question id is unique across every exam');
 ok(new Set(OBJ.map(o => o.id)).size === OBJ.length, 'every objective id is unique across all three exams');
 /* CCAR-F's real paper is all single-select. CCDV-F and CCAO-F state on every
@@ -475,6 +481,21 @@ const counts = perObj.map(([, n]) => n);
 ok(Math.min(...counts) >= FLOOR, 'the per-objective floor holds (min '
    + Math.min(...counts) + ', max ' + Math.max(...counts) + ')');
 
+/* Each objective's question list is derived from the questions' own tags by
+   tools/sim-objectives.js. A list that disagrees with the tags shows a
+   sub-skill drill the wrong questions, or none; this catches a bank edited
+   without rebuilding the lists. */
+const tagged = {};
+QS.forEach(q => (q.objectives || []).forEach(id => { (tagged[id] = tagged[id] || new Set()).add(q.id); }));
+const drift = OBJ.filter(o => {
+  const want = tagged[o.id] || new Set();
+  const have = new Set(o.questions || []);
+  return want.size !== have.size || [...want].some(id => !have.has(id));
+}).map(o => o.id);
+ok(!drift.length, drift.length
+  ? drift.length + " objective lists disagree with the questions' tags (run npm run sim:objectives): " + drift.slice(0, 6).join(', ')
+  : 'every objective lists exactly the questions tagged with it');
+
 H('13. Exam configuration, domain-quota papers and multi-select');
 /* CCDV-F names no scenarios, so its paper is drawn by domain quota, and its
    items can ask for more than one answer. Nothing real is imported yet, so a
@@ -489,11 +510,18 @@ const arCfg = O.simConfig('CCAR-F');
 ok(arCfg.mode === 'scenario' && arCfg.blocks === 4 && arCfg.perBlock === 15
    && arCfg.target === 60 && arCfg.minutes === 120 && arCfg.multi === false,
    'CCAR-F resolves to 4 blocks of 15, 60 questions, 120 minutes, single-select');
-/* CCAR-P is the exam left without a sim block since CCAO-F gained one;
-   CCDV-P arrived with one. */
+/* Every exam has a sim block since CCAR-P gained one on 2026-12-01, but the
+   fallback still decides what an exam added without one gets, so it is
+   exercised by taking CCAR-P's away for a moment. */
+const prSim = EXAMS['CCAR-P'].sim;
+delete EXAMS['CCAR-P'].sim;
 const bare = O.simConfig('CCAR-P');
-ok(!EXAMS['CCAR-P'].sim && bare.mode === 'scenario' && bare.target === 60 && bare.minutes === 120,
+EXAMS['CCAR-P'].sim = prSim;
+ok(bare.mode === 'scenario' && bare.target === 60 && bare.minutes === 120,
    'an exam with no sim block falls back to the CCAR-F paper');
+const prCfg = O.simConfig('CCAR-P');
+ok(prCfg.mode === 'domain' && prCfg.target === 70 && prCfg.minutes === 120 && prCfg.multi,
+   'CCAR-P is a 70-item, 120-minute domain paper with multi-select');
 /* Guide v1.1 (2026-12-07) moved CCDV-F from 53 items to 70, of which 60 are
    scored. The paper uses all 70: the pacing is the real one, and nobody can
    know which ten would go unscored. */
