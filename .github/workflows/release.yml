@@ -45,6 +45,17 @@ jobs:
       - name: Build
         run: npm run build
 
+      # A build names the release only from the tag with a clean tree, and a
+      # prerelease otherwise (tools/version.js). If anything above left the
+      # tree changed, the file would ship labelled as a prerelease; stop
+      # rather than publish a release that says it is not one.
+      - name: Check the build names the release
+        run: |
+          if ! grep -q "id=\"appVer\"[^>]*>$GITHUB_REF_NAME<" dist/anthropic-certification-trainer.html; then
+            echo "::error::the built file does not name $GITHUB_REF_NAME; was the tree clean?"
+            exit 1
+          fi
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}

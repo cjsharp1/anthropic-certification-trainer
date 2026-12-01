@@ -39,13 +39,38 @@ H('1. The artifact is self-contained');
   ok(/--f-body:[^;]*(system-ui|sans-serif)/.test(built), 'body font falls back locally');
 }
 
-H('1b. The sidebar names the release version');
+H('1b. Settings names the version, and a release only when it is one');
 {
-  // A colleague reports a problem by quoting the sidebar, so it must carry
-  // the package.json version and not the placeholder the sources show.
-  const v = JSON.parse(fs.readFileSync(P.resolve('package.json'), 'utf8')).version;
-  ok(built.includes('id="appVer"') && built.includes('>v' + v + '<'), 'sidebar shows v' + v);
-  ok(!built.includes('development copy'), 'the source placeholder is replaced');
+  /* A colleague reports a problem by quoting the version, so it has to say
+     which copy they hold. Only a build from the release tag with nothing
+     changed may name the release; everything else is a prerelease of the
+     next patch, which sorts after the release it came from. */
+  const V = require('../tools/version');
+  const v = V.pkgVersion();
+  const { label } = V.buildLabel();
+  ok(built.includes('id="appVer"') && built.includes('>' + label + '<'), 'the build shows ' + label);
+  ok(!/id="appVer"[^>]*>[^<]*\+source/.test(built), 'the unbuilt-source label is replaced');
+
+  ok(V.labelFrom('v1.7.0-0-g2dfcf97', '1.7.0').label === 'v1.7.0'
+     && V.labelFrom('v1.7.0-0-g2dfcf97', '1.7.0').release,
+     'at the release tag with a clean tree: the release itself');
+  ok(V.labelFrom('v1.7.0-8-g2dfcf97', '1.7.0').label === 'v1.7.1-dev.8+2dfcf97',
+     'commits after the tag: a prerelease of the next patch, with count and commit');
+  ok(V.labelFrom('v1.7.0-0-g2dfcf97-dirty', '1.7.0').label === 'v1.7.1-dev.0+2dfcf97.dirty',
+     'uncommitted edits on the tag are not the release');
+  // npm version bumps package.json before the new tag exists remotely.
+  ok(V.labelFrom('v1.7.0-1-gabc1234', '1.8.0').label === 'v1.8.0-dev.1+abc1234',
+     'package.json ahead of the newest tag: a prerelease of that version');
+  ok(V.labelFrom(null, '1.7.0', 'abc1234').label === 'v1.7.1-dev+abc1234'
+     && !V.labelFrom(null, '1.7.0').release,
+     'when git cannot answer, never claim a release');
+
+  /* The unbuilt source cannot ask git, so it always shows a prerelease.
+     npm version restamps it (tools/stamp-version.js); this catches a bump
+     made some other way. */
+  const src = fs.readFileSync(P.resolve('index.html'), 'utf8');
+  ok(src.includes('id="appVer">' + V.sourceLabel(v) + '<'),
+     'the source label matches package.json: ' + V.sourceLabel(v));
 }
 
 H('2. Every source script made it in');

@@ -22,9 +22,10 @@ const REPORT_EXAMS = {
 };
 
 function reportVersion() {
-  /* build.js writes "v1.3.0" into the sidebar slot. An unbuilt copy keeps
-     its placeholder wording, which is worth passing on as is. (Don't quote
-     that wording here: build-test checks the built file no longer has it.) */
+  /* build.js writes the version label into the Settings slot: "v1.7.0" for
+     a release, a prerelease such as "v1.7.1-dev.8+2dfcf97" for anything
+     built since. The unbuilt source shows a "+source" prerelease. Each is
+     worth passing on as it stands, minus the leading "v". */
   const slot = typeof document !== 'undefined' && document.querySelector('#appVer');
   const t = slot ? String(slot.textContent || '').trim() : '';
   return t.replace(/^v(?=\d)/, '');
