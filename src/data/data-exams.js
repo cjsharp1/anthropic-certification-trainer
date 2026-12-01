@@ -162,6 +162,12 @@ const EXAMS = {
     fee: "$175 USD",
     blurb: "Design and govern production-grade Claude systems end-to-end.",
     audience: "Solution architects and senior engineers. 3+ yrs systems architecture, 6+ months with Claude in production. No prerequisite certification.",
+    /* Like the Developer and Associate exams, CCAR-P names no scenarios, so a
+       paper is drawn by domain quota. Its items are scenario-based in style
+       and may ask for more than one response. No hardInSim: its hard tier
+       was written separately and stays a drill mode. */
+    sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
     // Guide v1.1 kept the seven domains and halved Stakeholder Communication
     // (14% to 7%), moving the weight to Integration and Governance.
     domains: [

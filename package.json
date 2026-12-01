@@ -18,7 +18,8 @@
     "check": "node tools/validate.js && node tools/ui-audit.js && node tools/html-check.js index.html app/index.html && node tools/run-tests.js",
     "audit:html": "node tools/html-check.js index.html app/index.html",
     "docs:tiebreakers": "node tools/tiebreakers-doc.js",
-    "version": "node tools/stamp-version.js && git add app/index.html"
+    "version": "node tools/stamp-version.js && git add app/index.html",
+    "sim:objectives": "node tools/sim-objectives.js"
   },
   "engines": {
     "node": ">=18"

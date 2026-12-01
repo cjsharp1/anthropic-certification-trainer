@@ -8,7 +8,7 @@
  * (tests/sim-test.js checks none dangle and each has at least one). Drill
  * and held-out questions name one with `sk`.
  *
- * Loaded after data-sim-objectives-ao.js.
+ * Loaded after data-sim-objectives-pr.js.
  */
 SIM_OBJECTIVES.push(
 {"id":"DVP-1.1","exam":"CCDV-P","domain":"e1","name":"Multi-agent orchestration","text":"Choose orchestration patterns for production multi-agent systems: supervisor and worker hierarchies, parallel dispatch, delegation and context-isolation boundaries, inter-agent communication and approval flows.","questions":["DVP-001","DVP-002","DVP-003","DVP-004"]},
