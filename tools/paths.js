@@ -45,4 +45,15 @@ function resolve(file) {
 function read(file, enc) { return require('fs').readFileSync(resolve(file), enc || 'utf8'); }
 function exists(file) { return require('fs').existsSync(resolve(file)); }
 
-module.exports = { ROOT, SRC, DATA, resolve, read, exists };
+/* The data files app/index.html loads, by bare name and in load order. The
+   markup is where a data file is registered, so a tool that reads this
+   picks up a new bank without a second list to keep in step — hard-coded
+   lists went stale and left files unchecked. */
+function dataScripts() {
+  const html = read('index.html');
+  return [...html.matchAll(/<script src="([^"]+)"><\/script>/g)]
+    .map(m => path.basename(m[1]))
+    .filter(f => /^data-.*\.js$/.test(f));
+}
+
+module.exports = { ROOT, SRC, DATA, resolve, read, exists, dataScripts };

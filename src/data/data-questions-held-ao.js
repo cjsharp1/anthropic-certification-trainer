@@ -543,9 +543,15 @@ QUESTIONS.push(
         "The model asks which of the two instructions it should follow"],
   why:"A contradiction gives the model no basis to choose, so the point is resolved differently from one conversation to the next. Nothing flags the conflict — it surfaces as inconsistency someone has to trace back."},
 
-/* ---- a7: Troubleshooting and Optimization (10%) ---- */
+/* ---- formerly a7, Troubleshooting and Optimization ----
+   Guide v1.1 (2026-12-07) dropped this domain and spread its skills over
+   a4 (prompt diagnosis), a5 (context management), a6 (configuration
+   drift) and a2 (repeatable workflows). Each question below now carries the
+   domain its content belongs to. The ids keep "a7" on purpose: saved
+   history and seen-sets are keyed by question id, so renaming would
+   orphan them. */
 
-{ id:"hao-a7-01", exam:"CCAO-F", d:"a7", heldOut:true, kind:"recall",
+{ id:"hao-a7-01", exam:"CCAO-F", d:"a5", heldOut:true, kind:"recall",
   q:"Which symptoms suggest a conversation has accumulated too much context?",
   multi:true, a:[0,2,3],
   opts:["Instructions given early are no longer being followed",
@@ -554,7 +560,7 @@ QUESTIONS.push(
         "Corrections you made earlier have started reappearing"],
   why:"Dropped early instructions, loss of specificity and resurfacing corrections are the signs that earlier content is competing with everything since. Response speed is not a reliable indicator of saturation."},
 
-{ id:"hao-a7-02", exam:"CCAO-F", d:"a7", heldOut:true, kind:"scenario",
+{ id:"hao-a7-02", exam:"CCAO-F", d:"a5", heldOut:true, kind:"scenario",
   q:"You start a fresh conversation after saturation. What should you bring across?",
   a:1,
   opts:["The full previous conversation, so no context is lost in the move",
@@ -563,7 +569,7 @@ QUESTIONS.push(
         "Nothing — a fresh conversation should start genuinely clean"],
   why:"Re-pasting the history recreates the problem immediately, and starting with nothing discards decisions already made. Restating the live conclusions and constraints is what makes the new conversation work."},
 
-{ id:"hao-a7-03", exam:"CCAO-F", d:"a7", heldOut:true, kind:"scenario",
+{ id:"hao-a7-03", exam:"CCAO-F", d:"a6", heldOut:true, kind:"scenario",
   q:"A prompt that worked well last quarter now produces weaker results. What should you check first?",
   a:0,
   opts:["Whether the inputs have changed in character since you wrote it",
@@ -572,7 +578,7 @@ QUESTIONS.push(
         "Whether a different model tier would restore the earlier quality"],
   why:"Drift in the material is the most common cause and the easiest to confirm — run an old input through and see. An edited prompt or an updated model are worth ruling out next; switching tier changes something before knowing what is wrong."},
 
-{ id:"hao-a7-04", exam:"CCAO-F", d:"a7", heldOut:true, kind:"scenario",
+{ id:"hao-a7-04", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
   q:"A colleague reports that Claude gave a wrong answer, and wants the prompt changed. What should you establish first?",
   a:0,
   opts:["Whether the answer was wrong or merely different from what they expected",
@@ -581,7 +587,7 @@ QUESTIONS.push(
         "Whether a more capable tier would have produced the right answer"],
   why:"Reports of wrong answers frequently turn out to be unstated expectations — a different emphasis or format rather than an error. Changing the prompt before establishing that risks fixing something that was not broken."},
 
-{ id:"hao-a7-05", exam:"CCAO-F", d:"a7", heldOut:true, kind:"scenario",
+{ id:"hao-a7-05", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
   q:"The output is accurate but twice as long as you can use. What is the most direct fix?",
   a:1,
   opts:["Ask for a summary of the response once it has been produced",
@@ -590,7 +596,7 @@ QUESTIONS.push(
         "Split the request into smaller questions asked separately"],
   why:"Length is a specification you can simply state, and it is the one thing failing here. Summarizing afterwards adds a step, and changing model or splitting the task addresses problems you do not have."},
 
-{ id:"hao-a7-06", exam:"CCAO-F", d:"a7", heldOut:true, kind:"scenario",
+{ id:"hao-a7-06", exam:"CCAO-F", d:"a2", heldOut:true, kind:"scenario",
   q:"A workflow's output quality varies noticeably between runs on similar inputs. What should you examine?",
   a:2,
   opts:["Whether the model tier is consistent across the runs in question",
@@ -599,7 +605,7 @@ QUESTIONS.push(
         "Whether the runs are being performed at different times of day"],
   why:"Variation on genuinely similar inputs points at an underspecified instruction: wherever the prompt leaves a choice open, the model makes it differently. Input similarity is worth confirming, but the prompt is where the variance is introduced."},
 
-{ id:"hao-a7-07", exam:"CCAO-F", d:"a7", heldOut:true, kind:"recall",
+{ id:"hao-a7-07", exam:"CCAO-F", d:"a4", heldOut:true, kind:"recall",
   q:"Which adjustments typically improve a prompt producing inconsistent output?",
   multi:true, a:[0,2,3],
   opts:["Replacing vague criteria with ones that can be checked",

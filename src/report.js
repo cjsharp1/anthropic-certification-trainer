@@ -17,7 +17,8 @@ const REPORT_EXAMS = {
   'CCAO-F': 'CCAO-F (Associate, Foundations)',
   'CCDV-F': 'CCDV-F (Developer, Foundations)',
   'CCAR-F': 'CCAR-F (Architect, Foundations)',
-  'CCAR-P': 'CCAR-P (Architect, Professional)'
+  'CCAR-P': 'CCAR-P (Architect, Professional)',
+  'CCDV-P': 'CCDV-P (Developer, Professional)'
 };
 
 function reportVersion() {

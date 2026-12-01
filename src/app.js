@@ -1248,14 +1248,14 @@ function activityDays(exam, days) {
   return out;
 }
 
-/* The four certifications side by side: answers, coverage, projected score,
+/* Every certification side by side: answers, coverage, projected score,
    sessions and fee. Doubles as the pathway Progress used to show as cards,
    and as the switcher — selecting a row changes the studied exam. It opens
    the page because it is the only cross-exam thing here; everything below
    describes whichever one is selected. */
 function renderAllCerts(wrap) {
   const exam = S.exam;
-  /* A read-only comparison of the four certifications, opening the page
+  /* A read-only comparison of every certification, opening the page
      because it is the only cross-exam thing here. The tab strip below it
      is the switcher — this used to be clickable too, which meant two
      controls doing one job. Simplified to match: no level bands, no
@@ -1307,14 +1307,18 @@ function renderAllCerts(wrap) {
     !answersFor(code).length && readiness(code).coverage > 0);
   /* Count the overlap rather than stating it: the figure was written in by
      hand once and the bank has moved since. */
-  const shared = QUESTIONS.filter(q => {
+  /* Grouped by the set of exams a question is listed under, so a pairing
+     added later (CCDV-F with CCDV-P, say) is counted without naming it. */
+  const groups = {};
+  QUESTIONS.forEach(q => {
     const e = qExams(q);
-    return e.includes('CCAR-F') && e.includes('CCDV-F');
-  }).length;
+    if (e.length > 1) { const k = e.join(' and '); groups[k] = (groups[k] || 0) + 1; }
+  });
+  const shared = Object.keys(groups).map(k => groups[k] + ' question'
+    + (groups[k] === 1 ? ' appears' : 's appear') + ' in both ' + k);
   if (anyShared) wrap.appendChild(el('p', 'muted small statnote',
     '* Covered and projected from questions shared with a certification you '
-    + 'have studied. ' + shared + ' question' + (shared === 1 ? '' : 's')
-    + ' appear in both CCAR-F and CCDV-F.'));
+    + 'have studied.' + (shared.length ? ' ' + shared.join('; ') + '.' : '')));
 }
 
 function renderAnalytics() {
@@ -2399,7 +2403,7 @@ function examPicker() {
   sel.innerHTML = '';
   // Grouped by the experience level each guide recommends. This is a readiness
   // progression, not a prerequisite chain — any exam can be taken in any order.
-  const LEVELS = { 1: 'Entry level', 2: 'Needs hands-on Claude experience', 3: 'Senior / architect level' };
+  const LEVELS = { 1: 'Entry level', 2: 'Needs hands-on Claude experience', 3: 'Senior level' };
   let lastLevel = null, og = null;
   EXAM_ORDER.forEach(code => {
     const ex = EXAMS[code];
@@ -2410,7 +2414,7 @@ function examPicker() {
       lastLevel = ex.level;
     }
     const o = el('option', null,
-      `${ex.tier === 'Professional' ? 'Architect Pro' : ex.name.replace('Claude Certified ', '')} · ${code}`);
+      `${ex.name.replace('Claude Certified ', '')}${ex.tier === 'Professional' ? ' Pro' : ''} · ${code}`);
     o.value = code;
     (og || sel).appendChild(o);
   });
@@ -2587,7 +2591,7 @@ function renderDash() {
   const r = readiness(exam);
   const pool = poolFor(exam, { hard: 'any' });
 
-  /* The hard tier is still being written out across the four exams, so the
+  /* The hard tier is still being written out across the exams, so the
      button appears only where there is something behind it — and not at all
      where a simulation absorbed it (CCAR-F), because those questions have been
      folded into that bank and the simulation presents them in their proper shape, with a
@@ -2620,7 +2624,9 @@ function renderDash() {
     hint.innerHTML = simHere
       ? `<strong>Quick quiz</strong> draws ten questions from the whole bank. `
         + `<strong>Exam simulation</strong> is the full-length sitting: `
-        + `${ex.questions} questions in ${ex.minutes} minutes, in scenario blocks, `
+        + `${ex.questions} questions in ${ex.minutes} minutes, `
+        // Only CCAR-F's paper is built from scenarios; the others mix domains.
+        + ((ex.sim || {}).mode === 'domain' ? "mixed across the domains at the guide's weighting, " : 'in scenario blocks, ')
         + `timed with no feedback until you submit — use it to find out where you `
         + `actually stand.`
       : `Both full-length options draw ${ex.questions} questions at the real domain weighting. `
@@ -4073,7 +4079,7 @@ function labField(label, text) {
  * exam's home, and "What to work on next" is the same idea one level up —
  * domains there, the individual questions behind them here.
  *
- * Scoped to the selected exam. Pooling all four meant a CCAR-F list could
+ * Scoped to the selected exam. Pooling every exam meant a CCAR-F list could
  * fill with CCAO-F items you were not studying; the domain tag says where
  * to go and revise.
  */
@@ -4361,7 +4367,7 @@ function renderGlobalReset(wrap) {
 
   /* Exam results across every certification, without the rest.
    *
-   * The same reset as the per-exam one on Progress, widened to all four. It
+   * The same reset as the per-exam one on Progress, widened to every exam. It
    * is here rather than there for the same reason the full reset is: an
    * action that reaches certifications other than the one you are looking at
    * belongs on a page you opened deliberately.
@@ -4381,7 +4387,7 @@ function renderGlobalReset(wrap) {
     cls: 'soft',
     title: 'Reset exam results',
     detail: resBits.length
-      ? 'Erases ' + resBits.join(' and ') + ' across all four certifications, '
+      ? 'Erases ' + resBits.join(' and ') + ' across every certification, '
         + 'and the projected scores built from them. Drill answers, flashcards, '
         + 'read markers and labs are untouched. This cannot be undone.'
       : 'No exam results recorded yet.',
@@ -4398,7 +4404,7 @@ function renderGlobalReset(wrap) {
   wrap.appendChild(armedReset({
     title: 'Reset all progress',
     detail: anything
-      ? `Erases ${tally.answers} answer${tally.answers === 1 ? '' : 's'}, ${tally.cards} flashcard state${tally.cards === 1 ? '' : 's'}, ${tally.read} read marker${tally.read === 1 ? '' : 's'}, ${tally.checkpoints} lab checkpoint${tally.checkpoints === 1 ? '' : 's'}, and ${tally.sims} simulation attempt${tally.sims === 1 ? '' : 's'} across all four certifications. This cannot be undone.`
+      ? `Erases ${tally.answers} answer${tally.answers === 1 ? '' : 's'}, ${tally.cards} flashcard state${tally.cards === 1 ? '' : 's'}, ${tally.read} read marker${tally.read === 1 ? '' : 's'}, ${tally.checkpoints} lab checkpoint${tally.checkpoints === 1 ? '' : 's'}, and ${tally.sims} simulation attempt${tally.sims === 1 ? '' : 's'} across every certification. This cannot be undone.`
       : 'Nothing recorded yet.',
     phrase: 'DELETE',
     label: 'Reset everything',

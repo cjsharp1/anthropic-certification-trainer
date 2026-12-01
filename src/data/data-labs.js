@@ -395,10 +395,10 @@ const LABS = [
     id: "lab-verify",
     title: "Build a verification habit",
     exams: ["CCAO-F"],
-    domains: {"CCAO-F": ["a1", "a7"]},
+    domains: {"CCAO-F": ["a1"]},
     effort: "1-2 hours",
     level: "Core",
-    why: "Output Evaluation and Validation is the heaviest Associate domain at 21%. The exam keeps asking what you check before trusting output, and the answer is a habit rather than a fact.",
+    why: "Output Evaluation and Quality Control is the heaviest Associate domain at 20%. The exam keeps asking what you check before trusting output, and the answer is a habit rather than a fact.",
     build: "Take three real pieces of work Claude produced for you \u2014 a summary, something with figures, and something citing a source. Verify each against the original and record what you find in a simple table.",
     start: {
       setup: "No code. A document, a spreadsheet, or a notebook. The discipline is the deliverable, not tooling.",

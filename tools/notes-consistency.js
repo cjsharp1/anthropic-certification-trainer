@@ -6,12 +6,8 @@ const P = require('./paths');
 const dir = P.ROOT;
 const ctx = { console, structuredClone };
 vm.createContext(ctx);
-const files = ['data-exams.js', 'data-questions.js', 'data-questions-2.js',
-  'data-questions-3.js', 'data-questions-4.js', 'data-questions-5.js',
-  'data-questions-6.js', 'data-questions-7.js', 'data-questions-8.js',
-  'data-questions-9.js', 'data-questions-held.js',
-  'data-questions-held-ao.js', 'data-questions-held-dv.js',
-  'data-questions-held-pr.js','data-questions-hard-ao.js','data-questions-hard-ar.js','data-questions-hard-dv.js','data-questions-hard-pr.js', 'data-notes.js'];
+// Every data file the app registers, so new notes and banks are audited.
+const files = P.dataScripts();
 files.forEach(f => vm.runInContext(fs.readFileSync(P.resolve(f), 'utf8'), ctx, { filename: f }));
 vm.runInContext('globalThis.__o={NOTES,CARDS,QUESTIONS,EXAMS,EXAM_ORDER};', ctx);
 const { NOTES, CARDS, QUESTIONS, EXAMS, EXAM_ORDER } = ctx.__o;
@@ -82,7 +78,7 @@ console.log('\n3. Every note domain exists in its exam blueprint');
     if (!EXAMS[n.exam].domains.find(d => d.id === n.d))
       report('domain', n.exam + '/' + n.d + ' is not a domain of that exam');
   });
-  if (!issues) console.log('  all 27 notes map to a real domain');
+  if (!issues) console.log('  all ' + NOTES.length + ' notes map to a real domain');
 }
 
 console.log('\n3b. Each note teaches its own domain, not a neighbour\'s');

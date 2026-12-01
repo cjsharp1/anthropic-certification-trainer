@@ -1547,7 +1547,7 @@ const NOTES = [
   ]
 },
 
-{ exam: "CCAO-F", d: "a2", mins: 15,
+{ exam: "CCAO-F", d: "a2", mins: 17,
   big: "Automation pays off when the time saved exceeds the time spent reviewing. Most of this domain is deciding what to automate, not how.",
   sections:[
     { h: "Choosing the right task",
@@ -1633,6 +1633,20 @@ const NOTES = [
           "Only then invite more people or more task types."
         ]},
         { key: "A successful pilot is evidence about <strong>this</strong> task under <strong>this</strong> review regime — not a licence to automate adjacent ambiguous work without a new bar." }
+      ]},
+    { h: "Optimizing the workflow, not just the prompt",
+      body:[
+        "The objective includes optimizing for efficiency and effectiveness, which is broader than prompt repair. Some problems that present as prompt problems are not fixable in the prompt at all, because what is wrong is the shape of the work around it.",
+        { list:[
+          "Recurring manual edits → a missing instruction; fold it in.",
+          "Repeated context pasting → move it into a Project.",
+          "Review taking as long as the work → reconsider whether to automate at all.",
+          "Same question asked repeatedly → the knowledge source is missing or stale.",
+          "Five chats with hand-copying between them → consolidate into a Project with reusable prompts."
+        ]},
+        "If a workflow saves twenty minutes of drafting and costs twenty minutes of careful review, it has not saved anything — it has moved the work from writing to checking. That is a legitimate finding, and concluding that a step should stay manual is a real answer rather than a failure to try hard enough.",
+        { key: "The best optimization is sometimes <strong>not automating</strong> that step. Reaching that conclusion with evidence is a legitimate outcome." },
+        { why:{ q: "Why is 'try a better model' a weak first move?", a: "It can mask a prompt problem rather than fix it. A more capable model may paper over an ambiguous instruction well enough that you stop noticing, right up until a case it can't rescue. You've also spent more per call permanently and learned nothing about why the output was wrong. Diagnose first; a tier change is a legitimate fix once you know the task genuinely needs more capability." } }
       ]}
   ],
   confusions:[
@@ -1640,7 +1654,8 @@ const NOTES = [
     { a: "Most painful task", b: "Best first candidate", split: "Painful often means ambiguous, which makes it a poor starting point." },
     { a: "A good prompt", b: "A workflow", split: "A workflow is shared, versioned, and has a defined review step." },
     { a: "One long prompt", b: "Stepped workflow with checkpoints", split: "Checkpoints make stage failures visible; a mega-prompt hides them until the end." },
-    { a: "Automate broadly", b: "Pilot then widen", split: "A small reversible pilot produces evidence; a wide rollout turns surprises into incidents." }
+    { a: "Automate broadly", b: "Pilot then widen", split: "A small reversible pilot produces evidence; a wide rollout turns surprises into incidents." },
+    { a: "Prompt problem", b: "Workflow problem", split: "Repeated manual edits and re-pasted context are workflow issues." }
   ],
   checks:[
     "Write the net-value calculation including the term people forget.",
@@ -1745,7 +1760,7 @@ const NOTES = [
   ]
 },
 
-{ exam: "CCAO-F", d: "a5", mins: 15,
+{ exam: "CCAO-F", d: "a5", mins: 17,
   big: "Match the product feature and the model tier to the task. Both halves are tested, and the reasoning is the same: capability you don't need is cost you don't need.",
   sections:[
     { h: "Product features",
@@ -1827,6 +1842,19 @@ const NOTES = [
         ]},
         { key: "Match <strong>feature and tier to the constraint that bites</strong>. Defaulting to Opus or always Haiku is a non-decision; so is opening Research mode when the sources are already in the prompt." },
         { exam: "Competitor briefing needing current public sources → Research mode. Five thousand short classifications a day → fast tier. Same curriculum every week → Project, not Chat with careful pasting." }
+      ]},
+    { h: "When a feature does not fire",
+      body:[
+        "Research mode, Skills, connectors and similar features share a troubleshooting pattern: verify the feature's own prerequisites before treating the failure as a prompt problem. Rewriting the question is wasted effort if the underlying switch is off.",
+        { table:[
+          ["Symptom", "Check first"],
+          ["Research on, but no web search happened", "Whether web search is enabled — Research needs it"],
+          ["Custom Skill never used", "Code execution + file creation; skill toggled for the user"],
+          ["Connector returns nothing useful", "Account scope, permissions, and whether the source is connected"],
+          ["Feature works for others, not you", "Your settings and toggles, not the shared prompt"]
+        ]},
+        { key: "Troubleshoot features by checking their <strong>prerequisites and settings</strong> before rewriting the prompt or changing model tier." },
+        { exam: "A user turned on Research for a question that needs current information, but Claude answered without searching. Check whether web search is turned on — Research depends on it. Model capability and Project membership do not substitute for that prerequisite." }
       ]}
   ],
   confusions:[
@@ -1835,13 +1863,15 @@ const NOTES = [
     { a: "Most capable model", b: "Right model", split: "Capability you don't need is cost and latency you don't need." },
     { a: "Research mode", b: "A longer prompt", split: "Research gathers multi-source evidence; a longer prompt only restates what you already have." },
     { a: "Artifact", b: "Project knowledge", split: "Artifact is durable output you keep; Project knowledge is standing input loaded every session." },
-    { a: "Rate limit", b: "Context window", split: "Org capacity over time versus how much material one request can hold." }
+    { a: "Rate limit", b: "Context window", split: "Org capacity over time versus how much material one request can hold." },
+    { a: "Feature off or misconfigured", b: "Model got worse", split: "Prerequisites (web search, Skills settings) fail independently of model quality." }
   ],
   checks:[
     "Competitor briefing needs current public sources. Which feature, and why not a longer prompt?",
     "Five thousand short classifications a day for a dashboard. Which tier, and why?",
     "Same curriculum every week — Chat with careful pasting, or a Project?",
-    "What does the context window span, and why does filling it on every call cost?"
+    "What does the context window span, and why does filling it on every call cost?",
+    "Research is on, but Claude answered without searching. What do you verify before rewriting the question?"
   ]
 },
 
@@ -2120,7 +2150,7 @@ const NOTES = [
   ]
 },
 
-{ exam: "CCAO-F", d: "a4", mins: 13,
+{ exam: "CCAO-F", d: "a4", mins: 18,
   big: "Prompting at Associate level is about structure and iteration, not clever phrasing. State who it's for, what it's for, and what the output should look like — then change one thing at a time.",
   sections:[
     { h: "What makes an instruction work",
@@ -2200,6 +2230,31 @@ const NOTES = [
           "Standing rules belong in a Project, not in another paragraph of the prompt."
         ]},
         { warn: "Endless iteration is often a sign the work needs configuration (Project instructions, an example file, a Skill) rather than one more sentence in the chat prompt." }
+      ]},
+    { h: "Diagnose before you rewrite",
+      body:[
+        "When output comes back wrong, the natural response is to start rewriting the prompt. It feels productive and it is usually the slowest route to a fix. A rewrite changes many things at once, so if the result improves you do not know which edit did it, and if it gets worse you have lost the version that was partly working. Worse, most bad output has a specific and recognizable cause, which means the fix is often a single sentence — or a settings check — rather than a new prompt.",
+        "The useful habit is to name the symptom first. Each of the common failures points at a different cause, and once you can tell them apart the correct fix is usually obvious.",
+        { table:[
+          ["Symptom", "Likely cause", "Fix"],
+          ["Wrong format", "Underspecified output", "Show one example of the shape"],
+          ["Too long or too short", "No length constraint", "State word or bullet count"],
+          ["Vague, hedging, generic", "Context saturation, or no criteria", "Fresh conversation; or state the criteria"],
+          ["Ignores detail you gave", "Buried in a long prompt or crowded out", "Restate it near the end"],
+          ["Confidently wrong", "Insufficient grounding", "Supply the source; verify the claim"],
+          ["Worked before, not now", "The inputs changed", "Compare a failing input to one that worked"],
+          ["Feature never fires", "Prerequisite off or unset", "Check settings before rewriting"],
+          ["Same edit every run", "Missing standing instruction", "Fold the edit into the prompt or Project"]
+        ]},
+        { key: "Match the symptom to a cause before changing anything. A full rewrite discards what was working and hides which change helped." }
+      ]},
+    { h: "Saturation versus missing criteria",
+      body:[
+        "Vague, hedging, generic output is the symptom people treat as one problem. It is two. A conversation that has accumulated so much material that early instructions no longer carry weight produces the same surface as a prompt that never said what a good answer looks like.",
+        { key: "Tell them apart with a <strong>fresh chat test</strong>: same prompt, new conversation. If the output sharpens, it was saturation; if it is just as vague, the criteria were missing all along." },
+        "Saturation fixes are operational: start fresh, restate only what still matters, and move standing context into a Project so you are not re-pasting history. Criteria fixes are instructional: name the audience, the decision the output supports, and what counts as done — preferably with one example of a good answer.",
+        { warn: "Do not treat 'be more specific' as a diagnosis. Specificity about length is not the same as criteria for quality — and neither is a substitute for checking whether the conversation itself is saturated." },
+        { why:{ q: "Why does rewriting a long conversation's prompt often fail even when the new wording is better?", a: "Because the new instruction is competing with everything already in the thread. You improved one sentence while the model is still attending to a crowded history. The fresh-chat test separates 'the prompt was unclear' from 'the context buried a clear prompt'." } }
       ]}
   ],
   confusions:[
@@ -2207,17 +2262,19 @@ const NOTES = [
     { a: "Describing the format", b: "Showing the format", split: "A demonstrated shape is matched far more reliably than a described one." },
     { a: "Analysis prompt", b: "Brainstorming prompt", split: "One wants a single defensible answer, the other wants range." },
     { a: "Changing several things at once", b: "Changing one thing and retesting", split: "Only isolated changes teach you which edit helped." },
-    { a: "Keep polishing forever", b: "Stop when fixed examples pass", split: "Further edits often overfit preference rather than fix real failures." }
+    { a: "Keep polishing forever", b: "Stop when fixed examples pass", split: "Further edits often overfit preference rather than fix real failures." },
+    { a: "Rewriting the prompt", b: "Diagnosing the cause", split: "A rewrite discards what worked and hides which change helped." }
   ],
   checks:[
     "Output keeps coming back in the wrong format. Most effective fix?",
     "Name the three things that carry most of the weight in an instruction.",
     "Why decompose a request rather than asking for everything at once?",
-    "You've changed three parts of a prompt at once and can't tell what helped. What next — and when do you stop iterating?"
+    "You've changed three parts of a prompt at once and can't tell what helped. What next — and when do you stop iterating?",
+    "Output is vague and hedging. Name two possible causes and how to tell them apart."
   ]
 },
 
-{ exam: "CCAO-F", d: "a6", mins: 15,
+{ exam: "CCAO-F", d: "a6", mins: 19,
   big: "Configuration is how a good prompt becomes a team capability. Projects, knowledge, Skills and connectors each solve a different persistence problem — and all of them decay if nobody owns them.",
   sections:[
     { h: "Projects",
@@ -2297,50 +2354,6 @@ const NOTES = [
         { why:{ q: "Why do duplicated Projects cause more trouble than they seem to?",
           a: "Each copy looks correct from the inside. Improvements stay local; stale documents survive in the copies nobody edited. Work simply comes out differently depending on which copy someone opened. One shared Project is almost always better than three private ones that began identical." } },
         "Skills and connectors need the same ownership thinking. An unmaintained Skill drifts from how the team actually works; a connector pointed at an old account quietly changes access when people change roles."
-      ]}
-  ],
-  confusions:[
-    { a: "Prompt", b: "Project instructions", split: "True every time versus true for this request." },
-    { a: "Uploading everything", b: "Curating knowledge", split: "More sources makes retrieval worse and stale documents likelier." },
-    { a: "Configured once", b: "Maintained", split: "Conventions change and documents are superseded. Decay is silent." },
-    { a: "Skill", b: "Connector", split: "A Skill packages a workflow; a connector links a live external source." },
-    { a: "Skill", b: "Project instructions", split: "Skills load when relevant for a procedure; Project instructions are always-on for that workspace." }
-  ],
-  checks:[
-    "Your team gets inconsistent results on the same recurring task. What's the fix?",
-    "What test decides whether something belongs in Project instructions?",
-    "How does a Skill differ from a connector and from Project instructions?",
-    "Why does a Project need an owner — and what goes wrong when copies fork?"
-  ]
-},
-
-{ exam: "CCAO-F", d: "a7", mins: 13,
-  big: "Troubleshooting is diagnosis before treatment. Most bad output has a specific cause — and some 'prompt' failures are missing features or settings, not missing words.",
-  sections:[
-    { h: "Diagnose before you rewrite",
-      body:[
-        "When output comes back wrong, the natural response is to start rewriting the prompt. It feels productive and it is usually the slowest route to a fix. A rewrite changes many things at once, so if the result improves you do not know which edit did it, and if it gets worse you have lost the version that was partly working. Worse, most bad output has a specific and recognizable cause, which means the fix is often a single sentence — or a settings check — rather than a new prompt.",
-        "The useful habit is to name the symptom first. Each of the common failures points at a different cause, and once you can tell them apart the correct fix is usually obvious.",
-        { table:[
-          ["Symptom", "Likely cause", "Fix"],
-          ["Wrong format", "Underspecified output", "Show one example of the shape"],
-          ["Too long or too short", "No length constraint", "State word or bullet count"],
-          ["Vague, hedging, generic", "Context saturation, or no criteria", "Fresh conversation; or state the criteria"],
-          ["Ignores detail you gave", "Buried in a long prompt or crowded out", "Restate it near the end"],
-          ["Confidently wrong", "Insufficient grounding", "Supply the source; verify the claim"],
-          ["Worked before, not now", "The inputs changed", "Compare a failing input to one that worked"],
-          ["Feature never fires", "Prerequisite off or unset", "Check settings before rewriting"],
-          ["Same edit every run", "Missing standing instruction", "Fold the edit into the prompt or Project"]
-        ]},
-        { key: "Match the symptom to a cause before changing anything. A full rewrite discards what was working and hides which change helped." }
-      ]},
-    { h: "Saturation versus missing criteria",
-      body:[
-        "Vague, hedging, generic output is the symptom people treat as one problem. It is two. A conversation that has accumulated so much material that early instructions no longer carry weight produces the same surface as a prompt that never said what a good answer looks like.",
-        { key: "Tell them apart with a <strong>fresh chat test</strong>: same prompt, new conversation. If the output sharpens, it was saturation; if it is just as vague, the criteria were missing all along." },
-        "Saturation fixes are operational: start fresh, restate only what still matters, and move standing context into a Project so you are not re-pasting history. Criteria fixes are instructional: name the audience, the decision the output supports, and what counts as done — preferably with one example of a good answer.",
-        { warn: "Do not treat 'be more specific' as a diagnosis. Specificity about length is not the same as criteria for quality — and neither is a substitute for checking whether the conversation itself is saturated." },
-        { why:{ q: "Why does rewriting a long conversation's prompt often fail even when the new wording is better?", a: "Because the new instruction is competing with everything already in the thread. You improved one sentence while the model is still attending to a crowded history. The fresh-chat test separates 'the prompt was unclear' from 'the context buried a clear prompt'." } }
       ]},
     { h: "When it used to work",
       body:[
@@ -2358,47 +2371,24 @@ const NOTES = [
         "When a custom Skill works for colleagues but never fires for one person, check that person's settings before rewriting prompts. The usual gaps are: code execution and file creation off in their settings; or the Skill present in the team's library but not toggled on in their own skills list. On Team and Enterprise plans, an owner may also need to enable the code environment for the organization.",
         { exam: "A user uploaded a custom skill but Claude never uses it. Skills run in Claude's code environment — code execution and file creation must be enabled. Typing the skill name in capitals does not turn it on." },
         { warn: "Do not diagnose a missing Skill as a weak prompt. If the mechanism is off, better wording cannot load it." }
-      ]},
-    { h: "When a feature does not fire",
-      body:[
-        "Research mode, Skills, connectors and similar features share a troubleshooting pattern: verify the feature's own prerequisites before treating the failure as a prompt problem. Rewriting the question is wasted effort if the underlying switch is off.",
-        { table:[
-          ["Symptom", "Check first"],
-          ["Research on, but no web search happened", "Whether web search is enabled — Research needs it"],
-          ["Custom Skill never used", "Code execution + file creation; skill toggled for the user"],
-          ["Connector returns nothing useful", "Account scope, permissions, and whether the source is connected"],
-          ["Feature works for others, not you", "Your settings and toggles, not the shared prompt"]
-        ]},
-        { key: "Troubleshoot features by checking their <strong>prerequisites and settings</strong> before rewriting the prompt or changing model tier." },
-        { exam: "A user turned on Research for a question that needs current information, but Claude answered without searching. Check whether web search is turned on — Research depends on it. Model capability and Project membership do not substitute for that prerequisite." }
-      ]},
-    { h: "Optimizing the workflow, not just the prompt",
-      body:[
-        "The objective includes optimizing for efficiency and effectiveness, which is broader than prompt repair. Some problems that present as prompt problems are not fixable in the prompt at all, because what is wrong is the shape of the work around it.",
-        { list:[
-          "Recurring manual edits → a missing instruction; fold it in.",
-          "Repeated context pasting → move it into a Project.",
-          "Review taking as long as the work → reconsider whether to automate at all.",
-          "Same question asked repeatedly → the knowledge source is missing or stale.",
-          "Five chats with hand-copying between them → consolidate into a Project with reusable prompts."
-        ]},
-        "If a workflow saves twenty minutes of drafting and costs twenty minutes of careful review, it has not saved anything — it has moved the work from writing to checking. That is a legitimate finding, and concluding that a step should stay manual is a real answer rather than a failure to try hard enough.",
-        { key: "The best optimization is sometimes <strong>not automating</strong> that step. Reaching that conclusion with evidence is a legitimate outcome." },
-        { why:{ q: "Why is 'try a better model' a weak first move?", a: "It can mask a prompt problem rather than fix it. A more capable model may paper over an ambiguous instruction well enough that you stop noticing, right up until a case it can't rescue. You've also spent more per call permanently and learned nothing about why the output was wrong. Diagnose first; a tier change is a legitimate fix once you know the task genuinely needs more capability." } }
       ]}
   ],
   confusions:[
-    { a: "Rewriting the prompt", b: "Diagnosing the cause", split: "A rewrite discards what worked and hides which change helped." },
+    { a: "Prompt", b: "Project instructions", split: "True every time versus true for this request." },
+    { a: "Uploading everything", b: "Curating knowledge", split: "More sources makes retrieval worse and stale documents likelier." },
+    { a: "Configured once", b: "Maintained", split: "Conventions change and documents are superseded. Decay is silent." },
+    { a: "Skill", b: "Connector", split: "A Skill packages a workflow; a connector links a live external source." },
+    { a: "Skill", b: "Project instructions", split: "Skills load when relevant for a procedure; Project instructions are always-on for that workspace." },
     { a: "The model got worse", b: "The inputs changed", split: "Compare a failing input to one that worked before blaming the model." },
-    { a: "Prompt problem", b: "Workflow problem", split: "Repeated manual edits and re-pasted context are workflow issues." },
-    { a: "Skill missing / off", b: "Prompt is bad", split: "Check code execution, file creation, and the user's skill toggle before rewriting." },
-    { a: "Feature off or misconfigured", b: "Model got worse", split: "Prerequisites (web search, Skills settings) fail independently of model quality." }
+    { a: "Skill missing / off", b: "Prompt is bad", split: "Check code execution, file creation, and the user's skill toggle before rewriting." }
   ],
   checks:[
+    "Your team gets inconsistent results on the same recurring task. What's the fix?",
+    "What test decides whether something belongs in Project instructions?",
+    "How does a Skill differ from a connector and from Project instructions?",
+    "Why does a Project need an owner — and what goes wrong when copies fork?",
     "A prompt that worked last month gives worse results. What do you check first?",
-    "Output is vague and hedging. Name two possible causes and how to tell them apart.",
-    "A custom Skill works for colleagues but never for you. What two things do you check?",
-    "Research is on, but Claude answered without searching. What do you verify before rewriting the question?"
+    "A custom Skill works for colleagues but never for you. What two things do you check?"
   ]
 },
 
@@ -2783,11 +2773,11 @@ const CARDS = [
   { exam:"CCAO-F", d:"a6", f:"Risk of uploading everything", b:"Worse retrieval and a higher chance a stale document gets used as current. Curate." },
   { exam:"CCAO-F", d:"a6", f:"Connector risk", b:"It exposes whatever that account can reach. A data-sensitivity decision before a configuration one." },
   { exam:"CCAO-F", d:"a6", f:"Why does a Project need an owner?", b:"Configuration decays silently — conventions change, documents are superseded, copies fork." },
-  { exam:"CCAO-F", d:"a7", f:"Prompt worked last month, not now", b:"Check whether the INPUTS changed. 'Similar' inputs often aren't." },
-  { exam:"CCAO-F", d:"a7", f:"Vague, hedging output", b:"Either context saturation (start fresh) or no stated criteria (state them). Tell them apart before fixing." },
-  { exam:"CCAO-F", d:"a7", f:"Same manual edit every run", b:"A missing instruction. Fold it in rather than fixing it by hand forever." },
-  { exam:"CCAO-F", d:"a7", f:"Why not 'try a better model' first?", b:"It masks prompt problems, costs more permanently, and teaches you nothing about the cause." },
-  { exam:"CCAO-F", d:"a7", f:"Review takes as long as the work", b:"Reconsider automating that step at all. A legitimate conclusion, not a failure." },
+  { exam:"CCAO-F", d:"a6", f:"Prompt worked last month, not now", b:"Check whether the INPUTS changed. 'Similar' inputs often aren't." },
+  { exam:"CCAO-F", d:"a4", f:"Vague, hedging output", b:"Either context saturation (start fresh) or no stated criteria (state them). Tell them apart before fixing." },
+  { exam:"CCAO-F", d:"a2", f:"Same manual edit every run", b:"A missing instruction. Fold it in rather than fixing it by hand forever." },
+  { exam:"CCAO-F", d:"a4", f:"Why not 'try a better model' first?", b:"It masks prompt problems, costs more permanently, and teaches you nothing about the cause." },
+  { exam:"CCAO-F", d:"a2", f:"Review takes as long as the work", b:"Reconsider automating that step at all. A legitimate conclusion, not a failure." },
   { exam:"CCAR-P", d:"p2", f:"Four architectural patterns", b:"Augmented LLM · workflow · agentic · multi-agent. Prefer the simplest that meets the requirement." },
   { exam:"CCAR-P", d:"p2", f:"Client wants an agent, a pipeline would do", b:"Recommend the simpler design and name the tradeoffs: cost, predictability, debuggability." },
   { exam:"CCAR-P", d:"p2", f:"End-to-end means", b:"input → processing → output → FEEDBACK LOOP. The last one separates a design from a demo." },
@@ -2823,12 +2813,12 @@ const CARDS = [
   { exam:"CCAO-F", d:"a3", f:"Unreviewed output treated as authoritative", b:"Errors enter decisions with no checkpoint; accountability gets muddy; fluent tone discourages scrutiny." },
   { exam:"CCAO-F", d:"a3", f:"'We already use Claude for this'", b:"Not the same as 'this deployment is approved for this data'. Approval is usually per-deployment." },
   { exam:"CCAO-F", d:"a3", f:"Is a prompt disclaimer a checkpoint?", b:"No. A checkpoint is a person or process step that can stop the work before it counts." },
-  { exam:"CCAO-F", d:"a7", f:"What is a Skill?", b:"A package of instructions and files that teaches Claude a specific workflow — used when relevant." },
-  { exam:"CCAO-F", d:"a7", f:"Custom Skill never used — check first?", b:"Code execution and file creation enabled, and the skill toggled on for that user." },
-  { exam:"CCAO-F", d:"a7", f:"Research on, but no web search happened", b:"Check whether web search is enabled — Research depends on it. Don't rewrite the question first." },
-  { exam:"CCAO-F", d:"a7", f:"Fresh chat test (same prompt)", b:"If output sharpens → saturation. If still vague → criteria were missing." },
-  { exam:"CCAO-F", d:"a7", f:"Feature works for colleagues, not you", b:"Check your settings and toggles before blaming the shared prompt or the model." },
-  { exam:"CCAO-F", d:"a7", f:"Skill missing vs prompt bad", b:"If prerequisites are off, better wording cannot load the Skill. Diagnose the mechanism first." },
+  { exam:"CCAO-F", d:"a6", f:"What is a Skill?", b:"A package of instructions and files that teaches Claude a specific workflow — used when relevant." },
+  { exam:"CCAO-F", d:"a6", f:"Custom Skill never used — check first?", b:"Code execution and file creation enabled, and the skill toggled on for that user." },
+  { exam:"CCAO-F", d:"a5", f:"Research on, but no web search happened", b:"Check whether web search is enabled — Research depends on it. Don't rewrite the question first." },
+  { exam:"CCAO-F", d:"a4", f:"Fresh chat test (same prompt)", b:"If output sharpens → saturation. If still vague → criteria were missing." },
+  { exam:"CCAO-F", d:"a5", f:"Feature works for colleagues, not you", b:"Check your settings and toggles before blaming the shared prompt or the model." },
+  { exam:"CCAO-F", d:"a6", f:"Skill missing vs prompt bad", b:"If prerequisites are off, better wording cannot load the Skill. Diagnose the mechanism first." },
   { exam:"CCAO-F", d:"a4", f:"Purpose vs 'summarize this'", b:"Purpose names the decision or action the output supports — that constrains length, vocabulary and what matters." },
   { exam:"CCAO-F", d:"a4", f:"Best specimen for 'show the format'", b:"Short, scannable, clearly different if wrong — real labels, order, and a scrap of the voice you want." },
   { exam:"CCAO-F", d:"a4", f:"How to test prompt edits", b:"Change one thing; retest on the same fixed past examples, not today's random document." },

@@ -118,7 +118,7 @@ H('2. Renders on a full fixture without throwing');
   ok(by('matcard').length === 4, 'four study-material cards');
   ok(by('actcell').length === 30, '30-day activity strip');
   ok(by('trendbox').length === 1, 'trend chart present');
-  ok(by('statstab').length === 4, 'one tab per certification');
+  ok(by('statstab').length === A.EXAM_ORDER.length, 'one tab per certification');
 }
 
 H('3. No tile is printed twice');
@@ -211,7 +211,7 @@ H('9. Empty state offers a way in rather than a blank page');
   ok(!threw, 'no throw on empty state' + (threw ? ': ' + threw : ''));
   ok(by('emptybox').length === 1, 'empty-state box shown');
   ok(by('statcard').length === 0, 'no tiles');
-  ok(by('statstab').length === 4, 'exam tabs still render, so you can switch');
+  ok(by('statstab').length === A.EXAM_ORDER.length, 'exam tabs still render, so you can switch');
   const btn = NODES.find(n => n.tag === 'button' && typeof n.onclick === 'function'
                               && n.textContent === 'Start a quick mock');
   ok(!!btn, 'a start button is offered');
@@ -227,7 +227,7 @@ H('10. Every certification renders, not just the selected one');
     const A = boot(s2);
     try { A.renderAnalytics(); } catch (e) { bad.push(code + ': ' + e.message); }
   });
-  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'all four exams render');
+  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'every exam renders');
 }
 
 H('11. The session log names the domain that was drilled');

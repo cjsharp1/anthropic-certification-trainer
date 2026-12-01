@@ -65,12 +65,10 @@ const shim = `
 `;
 const src = [
   fs.readFileSync(PATHS.resolve('data-exams.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-questions.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-questions-dv.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-questions-ao.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-objectives.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-objectives-dv.js'), 'utf8'),
-  fs.readFileSync(PATHS.resolve('data-sim-objectives-ao.js'), 'utf8'),
+  // Every simulation bank and objective file the app registers, in its
+  // load order, so a new exam's bank is tested without editing this list.
+  ...PATHS.dataScripts().filter(f => /^data-sim-/.test(f))
+    .map(f => fs.readFileSync(PATHS.resolve(f), 'utf8')),
   shim,
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
   ';globalThis.__o={SIM_QUESTIONS,SIM_OBJECTIVES,SIM_SOURCES,EXAMS,'
@@ -95,8 +93,10 @@ const AOQ = QS.filter(q => q.exam === 'CCAO-F');
 const AR_OBJ = OBJ.filter(o => o.exam === 'CCAR-F');
 const DV_OBJ = OBJ.filter(o => o.exam === 'CCDV-F');
 const AO_OBJ = OBJ.filter(o => o.exam === 'CCAO-F');
+const DPQ = QS.filter(q => q.exam === 'CCDV-P');
+const DP_OBJ = OBJ.filter(o => o.exam === 'CCDV-P');
 // The domain-paper exams, each with its questions.
-const DOMAIN_BANKS = [['CCDV-F', DVQ], ['CCAO-F', AOQ]];
+const DOMAIN_BANKS = [['CCDV-F', DVQ], ['CCAO-F', AOQ], ['CCDV-P', DPQ]];
 /* No score report ships; section 5 asserts that. */
 const REP = ctx.SIM_SCORE_REPORT !== undefined ? ctx.SIM_SCORE_REPORT : undefined;
 
@@ -121,8 +121,8 @@ ok(DV_OBJ.length === 25, 'holds 25 CCDV-F sub-skills, found ' + DV_OBJ.length);
    architect handoff): one 60-item paper's worth, exactly a quota per domain. */
 ok(AOQ.length === 60, 'holds 60 CCAO-F questions, found ' + AOQ.length);
 ok(AO_OBJ.length === 27, 'holds 27 CCAO-F sub-skills, found ' + AO_OBJ.length);
-ok(AR.length + DVQ.length + AOQ.length === QS.length, 'and nothing from any other exam');
-ok(new Set(QS.map(q => q.id)).size === QS.length, 'every question id is unique across all three exams');
+ok(AR.length + DVQ.length + AOQ.length + DPQ.length === QS.length, 'and nothing from any other exam');
+ok(new Set(QS.map(q => q.id)).size === QS.length, 'every question id is unique across every exam');
 ok(new Set(OBJ.map(o => o.id)).size === OBJ.length, 'every objective id is unique across all three exams');
 /* CCAR-F's real paper is all single-select. CCDV-F and CCAO-F state on every
    item how many to select, and mix the two. */
@@ -555,9 +555,9 @@ QS.push(...v8);
 
 /* An objective drill asks for a handful of sub-skills, so a quota would push
    most of it into the filler block. It is drawn as one plain block. */
-const skillN = QS.filter(q => (q.objectives || []).includes('DV-8.1')).length;
-const dvDrill = O.buildSitting({ exam: 'CCDV-F', objectives: ['DV-8.1'], blocks: 6, perBlock: skillN, target: skillN });
-ok(dvDrill.total === skillN && dvDrill.filled === 0 && dvDrill.list.every(it => it.q.objectives.includes('DV-8.1')),
+const skillN = QS.filter(q => (q.objectives || []).includes('DVF-8.1')).length;
+const dvDrill = O.buildSitting({ exam: 'CCDV-F', objectives: ['DVF-8.1'], blocks: 6, perBlock: skillN, target: skillN });
+ok(dvDrill.total === skillN && dvDrill.filled === 0 && dvDrill.list.every(it => it.q.objectives.includes('DVF-8.1')),
    'a domain-mode objective drill holds only that sub-skill, with no filler block');
 ok(O.simObjectives('CCDV-F').every(o => o.exam === 'CCDV-F') && O.simObjectives('CCDV-F').length === 25
    && O.simObjectives('CCAR-F').length === 37,

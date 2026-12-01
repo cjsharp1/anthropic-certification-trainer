@@ -140,8 +140,10 @@ H('3. The artifact boots and carries the whole bank');
   ok(n('LABS') === want('LABS'), 'every lab survived: ' + n('LABS') + ' of ' + want('LABS'));
   ok(n('QUESTIONS') > 650, 'and the bank is a plausible size, not a stub');
   ok(n('CARDS') > 150, n('CARDS') + ' flashcards present');
+  /* Five since CCDV-P was added for the exams of 2026-12-07. A build that
+     dropped data-exams.js entries would still load, so count them. */
   const exams = vm.runInContext('Object.keys(EXAMS).length', ctx);
-  ok(exams === 4, 'all 4 certifications present, got ' + exams);
+  ok(exams === 5, 'all 5 certifications present, got ' + exams);
   const held = vm.runInContext('QUESTIONS.filter(q => q.heldOut).length', ctx);
   ok(held > 250, held + ' held-out questions reserved for the practice exams');
 }

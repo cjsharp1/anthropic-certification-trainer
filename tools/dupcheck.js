@@ -6,9 +6,8 @@
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const P = require('./paths');
 const dir = process.argv[2] || P.ROOT;
-const files = ['data-questions.js','data-questions-2.js','data-questions-3.js',
-               'data-questions-4.js','data-questions-5.js','data-questions-6.js',
-               'data-questions-7.js','data-questions-8.js','data-questions-9.js','data-questions-held.js','data-questions-held-ao.js','data-questions-held-dv.js','data-questions-held-pr.js','data-questions-hard-ao.js','data-questions-hard-ar.js','data-questions-hard-dv.js','data-questions-hard-pr.js']
+// Every question bank the app registers.
+const files = P.dataScripts().filter(f => /^data-questions/.test(f))
   .filter(f => fs.existsSync(P.resolve(f)));
 const ctx = { console, structuredClone };
 vm.createContext(ctx);
