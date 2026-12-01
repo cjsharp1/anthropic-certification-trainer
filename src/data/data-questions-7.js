@@ -1,17 +1,19 @@
 /* CCAR-P — Claude Certified Architect (Professional).
  * Written against the official exam guide task statements and data-notes.js.
- * Domain ids are weight-ordered and do NOT match the guide's domain numbers:
- *   p2 = D1 Solution Design & Architecture        (17%)
- *   p6 = D2 Claude Models, Prompting & Context    (13%)
- *   p1 = D3 Integration                           (19%)
- *   p3 = D4 Evaluation, Testing & Optimization    (16%)
- *   p4 = D5 Governance, Safety & Risk Management  (14%)
- *   p5 = D6 Stakeholder Communication & Lifecycle (14%)
- *   p7 = D7 Developer Productivity & Enablement    (7%)
+ * Domain ids are weight-ordered and do NOT match the guide's domain numbers.
+ * Weights are guide v1.1, effective 2026-12-07:
+ *   p2 = D1 Solution Design and Architecture                   (18%)
+ *   p6 = D2 Claude Models, Prompting, and Context Engineering  (13%)
+ *   p1 = D3 Integration                                        (21%)
+ *   p3 = D4 Evaluation, Testing, and Optimization              (17%)
+ *   p4 = D5 Governance, Safety, and Risk Management            (16%)
+ *   p5 = D6 Stakeholder Communication and Lifecycle Management  (7%)
+ *   p7 = D7 Developer Productivity and Operational Enablement   (8%)
  */
+
 QUESTIONS.push(
 
-/* ---- p2 / D1: Solution Design & Architecture (17%) ---- */
+/* ---- p2 / D1: Solution Design and Architecture (18%) ---- */
 
 { id:"pr-p2-05", exam:"CCAR-P", d:"p2", kind:"scenario",
   q:"A client describes a business problem and immediately proposes a multi-agent architecture. What should your first move be?",
@@ -79,7 +81,7 @@ QUESTIONS.push(
   opts:["Identify what each optimizes for, then test both on the cases that matter","Choose the simpler of the two designs, since simplicity is the safer default","Choose the one proposed by the team with more relevant experience","Combine the strongest elements of both into a single design"],
   why:"Competing designs usually encode different assumptions about what matters, so making those explicit and testing against real cases turns a preference argument into evidence. Simplicity is a tiebreaker rather than a criterion, and combining designs without that analysis inherits the weaknesses of each."},
 
-/* ---- p6 / D2: Claude Models, Prompting & Context Engineering (13%) ---- */
+/* ---- p6 / D2: Claude Models, Prompting, and Context Engineering (13%) ---- */
 
 { id:"pr-p6-08", exam:"CCAR-P", d:"p6", kind:"scenario",
   q:"A prompt performs well in testing but degrades in production on the same task. What should you examine first?",
@@ -111,7 +113,7 @@ QUESTIONS.push(
   opts:["Measured quality on representative examples","Cost and latency at expected volume","Rate limit headroom for peak traffic","The model's release date"],
   why:"Quality on your own data, the economics at real volume and whether capacity covers your peaks are the three things that decide fitness. Recency is a proxy at best and often misleading — a newer model is not automatically better for a specific task."},
 
-/* ---- p1 / D3: Integration (19%) ---- */
+/* ---- p1 / D3: Integration (21%) ---- */
 
 { id:"pr-p1-06", exam:"CCAR-P", d:"p1", kind:"scenario",
   q:"Several applications in the organization need the same Claude-backed capability. Which integration pattern fits?",
@@ -173,7 +175,7 @@ QUESTIONS.push(
   opts:["Traces that capture the full tool sequence for a failing run","Average response length per day","Cost attribution by feature or tenant","Alerting on error-rate and latency changes, not just outages"],
   why:"Intermittent failures need the actual sequence from the failing run, cost needs attributing to whoever drives it, and degradation matters before it becomes an outage. Average response length is a number without a decision attached."},
 
-/* ---- p3 / D4: Evaluation, Testing & Optimization (16%) ---- */
+/* ---- p3 / D4: Evaluation, Testing, and Optimization (17%) ---- */
 
 { id:"pr-p3-06", exam:"CCAR-P", d:"p3", kind:"scenario",
   q:"An evaluation set was written by the team from imagination rather than real traffic. What is the main risk?",
@@ -223,7 +225,7 @@ QUESTIONS.push(
   opts:["Calibrate the judge against human labels, while disagreement means an ambiguous rubric","Trust the judge, because it applies one consistent standard to every single example","Trust the human reviewers instead and abandon the automated scoring altogether","Average the two sets of scores together so that neither source dominates the result"],
   why:"A judge is only useful once shown to agree with human labels on known cases, and persistent disagreement usually means the criteria are underspecified for both. Consistency is not correctness, abandoning automation loses the scale, and averaging two disagreeing measures produces a number that means nothing."},
 
-/* ---- p4 / D5: Governance, Safety & Risk Management (14%) ---- */
+/* ---- p4 / D5: Governance, Safety, and Risk Management (16%) ---- */
 
 { id:"pr-p4-09", exam:"CCAR-P", d:"p4", kind:"recall",
   q:"Where should a human-in-the-loop checkpoint be placed?",
@@ -240,8 +242,8 @@ QUESTIONS.push(
 { id:"pr-p4-11", exam:"CCAR-P", d:"p4", kind:"recall",
   q:"Which failure modes should a safety review explicitly consider?",
   multi:true, a:[0,1,3],
-  opts:["Confidently wrong output accepted without challenge","An agent taking an irreversible action on a misreading","Higher than expected token cost","Untrusted input steering the agent's behavior"],
-  why:"Unchallenged errors, irreversible actions and injection are the harms a safety review exists to surface. Cost overrun is a real operational concern but belongs to budgeting rather than safety."},
+  opts:["Confidently wrong output accepted without challenge","An agent taking an irreversible action on a misreading","Output phrased less formally than the brand guide asks","Untrusted input steering the agent's behavior"],
+  why:"Unchallenged errors, irreversible actions and injection are the harms a safety review exists to surface. A tone mismatch is a quality issue for the style guide, not a harm. Runaway token spend and quota exhaustion do belong in the wider risk assessment, ranked by exposure alongside these."},
 
 { id:"pr-p4-12", exam:"CCAR-P", d:"p4", kind:"scenario",
   q:"Leadership asks whether the system can be certified as always correct. How should you respond?",
@@ -255,7 +257,7 @@ QUESTIONS.push(
   opts:["Encrypt the logs so the sensitive fields cannot be read at rest","Design what is logged, redacting sensitive fields at the point of capture","Restrict log access to administrators who already handle that data","Delete the logs after a short retention period so exposure is limited"],
   why:"Not capturing the data is the only control that holds regardless of who later gains access. Encryption, access restriction and short retention all reduce exposure of data that is already there."},
 
-/* ---- p5 / D6: Stakeholder Communication & Lifecycle (14%) ---- */
+/* ---- p5 / D6: Stakeholder Communication and Lifecycle Management (7%) ---- */
 
 { id:"pr-p5-07", exam:"CCAR-P", d:"p5", kind:"recall",
   q:"What makes a cost projection for a Claude rollout defensible?",
@@ -293,7 +295,7 @@ QUESTIONS.push(
   opts:["Whether the measured outcome matched the business case","Which failure modes actually occurred versus those anticipated","The total number of model calls","What the design got wrong and what should change"],
   why:"A review tests the business case against reality, compares predicted failures with actual ones, and records what to do differently. Raw call volume is an operational metric with no decision attached."},
 
-/* ---- p7 / D7: Developer Productivity & Operational Enablement (7%) ---- */
+/* ---- p7 / D7: Developer Productivity and Operational Enablement (8%) ---- */
 
 { id:"pr-p7-05", exam:"CCAR-P", d:"p7", kind:"recall",
   q:"Which mechanisms make a team's agent configuration genuinely consistent?",

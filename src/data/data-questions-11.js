@@ -1,15 +1,23 @@
-/* CCAO-F drill questions, set 1 (aox-001 to aox-020).
+/* CCAO-F drill questions: set 1 (aox-001 to aox-020) and set 2 (aox-021
+ * to aox-036).
  *
- * Imported from the architect handoff (drill-questions-set1.json on the
- * docs/ccao-f-handoff branch) without changing any answer. They fill the
- * product-feature gaps guide v1.1's "How to prepare" list names: Projects,
- * Research, connectors, Memory, Skills and model choice. Existing QUESTIONS
- * schema, plus:
- *   sk           the CCAO-F sub-skill this tests, AO-<guide domain>.<n>, one
- *                of the 27 in data-sim-objectives-ao.js and always within the
- *                question's own domain (tools/validate.js checks both)
- *   volatile     true on all twenty: each rests on how a claude.ai feature
- *                behaves today
+ * Set 1 was imported from the architect handoff (drill-questions-set1.json
+ * on the docs/ccao-f-handoff branch) without changing any answer. It fills
+ * the product-feature gaps the guide's "How to prepare" list names:
+ * Projects, Research, connectors, Memory, Skills and model choice. Set 2
+ * covers what guide v1.1, effective 2026-12-07, newly emphasizes:
+ * delegation criteria and over-delegation, code-executed analysis for exact
+ * figures, Skill-produced documents and Skill trust, memory controls,
+ * degradation traced to its configuration layer, review depth for internal
+ * versus external work, capability communication, use-case classification,
+ * and telling a policy gap from a training gap. Existing QUESTIONS schema,
+ * plus:
+ *   sk           the CCAO-F sub-skill this tests, AOF-<guide domain>.<n>,
+ *                one of the 21 in data-sim-objectives-ao.js and always
+ *                within the question's own domain (tools/validate.js checks
+ *                both)
+ *   volatile     true where the answer rests on how a claude.ai feature
+ *                behaves today (all of set 1, and set 2's product items)
  *   contentDate  when the question was last checked against the help center
  */
 QUESTIONS.push(
@@ -253,5 +261,197 @@ QUESTIONS.push(
   opts:["Can edit","Can view","Project owner","Organization admin"],
   why:"\"Can view\" members can chat in the Project and see its contents, knowledge and instructions, but can't edit them.",
   contentDate:"2026-11-24",
-  volatile:true }
+  volatile:true },
+
+{ id:"aox-021",
+  exam:"CCAO-F",
+  d:"a1",
+  sk:"AOF-2.4",
+  kind:"scenario",
+  q:"A budget analyst needs exact quarterly totals and variances from an uploaded spreadsheet of several thousand transactions. Which way of producing the figures fits?",
+  a:2,
+  opts:["Ask Claude to read the sheet and state the totals in its written reply","Ask Claude for approximate totals and then round them for the report","Have Claude compute them with code execution on the uploaded file","Paste the rows into chat in batches and ask Claude to add up each batch"],
+  why:"Figures that must be exact should be computed, not estimated in prose. Code-executed analysis runs the arithmetic on the actual rows, so totals reconcile and can be rerun. A written reply, rounding or batching all rely on arithmetic done in the response, which is where totals drift.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-022",
+  exam:"CCAO-F",
+  d:"a1",
+  sk:"AOF-2.4",
+  kind:"recall",
+  q:"With code execution and file creation turned on, how does Claude produce a Word document or spreadsheet the user can download?",
+  a:0,
+  opts:["It uses built-in Skills for those file types automatically when relevant","It pastes the content into an artifact, which the user then saves in that format","It needs the user to install a separate connector for each type of office file","It writes plain text that the user must copy into the office application by hand"],
+  why:"Anthropic provides built-in Skills for Word, Excel, PowerPoint and PDF files, and Claude uses them automatically when code execution and file creation are on. The output is a real file, which still needs the same review as any other output before it is sent.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-023",
+  exam:"CCAO-F",
+  d:"a1",
+  sk:"AOF-2.3",
+  kind:"scenario",
+  q:"A project lead uses Claude to draft a rough agenda for her team's internal planning session and a statement of work for a client. How should her review of the two compare?",
+  a:1,
+  opts:["The same for both, since each one was drafted by Claude in the same way","Light for the agenda, thorough for the statement of work before it is sent","Thorough for the agenda, since the planning session shapes all later work","Light for both, since the client will raise anything that is incorrect"],
+  why:"Review depth should follow the consequence of an error and the audience. An internal agenda is easy to correct in the room; a statement of work is an external commitment she is accountable for, so its scope, dates and terms need checking before it goes out.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-024",
+  exam:"CCAO-F",
+  d:"a1",
+  sk:"AOF-2.1",
+  kind:"scenario",
+  q:"Claude's summary of a supplier contract is well organized and accurate, but it states the renewal notice period as 30 days where the contract says 60. How should the output be classified?",
+  a:3,
+  opts:["Ready to use, since the summary is accurate apart from one small detail","Unusable, since a single error means the whole summary must be discarded","Needing revision by Claude, since asking it to recheck will fix the error","Needing human correction of the date, then a check of the other terms"],
+  why:"A wrong notice period is a material error in a contract summary, so the output is not ready to use. A person who has checked the source should correct it and spot-check the other key terms; discarding everything wastes accurate work, and asking Claude to recheck itself is not independent verification.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-025",
+  exam:"CCAO-F",
+  d:"a5",
+  sk:"AOF-3.3",
+  kind:"recall",
+  q:"A user deletes a chat in which she told Claude something she no longer wants remembered. What happens to memories already created from that chat?",
+  a:2,
+  opts:["They are removed along with the chat, since memories are tied to each chat","They are hidden from memory but restored if the chat is ever recovered","They remain until she edits or deletes them in her memory settings","They expire on their own within a day, once the chat is no longer found"],
+  why:"Deleting a chat does not remove memories generated from it. To keep memory accurate, the user reviews it and edits or deletes the relevant entries directly, or tells Claude to forget them.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-026",
+  exam:"CCAO-F",
+  d:"a5",
+  sk:"AOF-3.3",
+  kind:"recall",
+  q:"A consultant runs separate Projects for two clients and doesn't want details from one appearing in the other. How does Claude's memory treat Projects?",
+  a:0,
+  opts:["Each Project has its own memory, which other Projects do not draw on","All Projects share a single memory, so separation needs incognito chats","Projects use no memory at all, so nothing carries between their chats","Projects share memory only when the Projects are owned by the same user"],
+  why:"Each Project keeps its own memory. Inside a Project, Claude uses that Project's memory, plus account memory from chats outside Projects unless that option is turned off for the Project, but not memory from other Projects, which keeps client work streams apart.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-027",
+  exam:"CCAO-F",
+  d:"a5",
+  sk:"AOF-3.2",
+  kind:"scenario",
+  q:"A planner can choose a model tier and an effort level. She needs a one-line subject line for a routine internal reminder. Which choice should she defend?",
+  a:1,
+  opts:["The most capable tier at high effort, so even routine wording is as good as possible","A faster tier at low effort, since the task is simple and low-stakes","The most capable tier at low effort, so quality stays high while time drops","Whichever tier was used last, since model choice has no effect on simple tasks"],
+  why:"Tier and effort should match the task's complexity and stakes. A routine subject line needs neither deep reasoning nor extra effort, so the faster, lower-cost option is right. Model choice does affect speed and cost, which is why defaulting to the strongest setting is waste here.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-028",
+  exam:"CCAO-F",
+  d:"a2",
+  sk:"AOF-4.2",
+  kind:"recall",
+  q:"Which workflow step is the strongest candidate for Claude to execute without per-item human review?",
+  a:3,
+  opts:["Sending final offer letters to job candidates after interviews","Approving refunds for customers whose orders arrived damaged","Telling an employee that their role is affected by a reorganization","Tagging internal support tickets by topic for a weekly trend report"],
+  why:"Delegation weighs reversibility, stakes, the need for human judgment or empathy, and accountability. Topic tags for an internal trend report are easy to correct and low in consequence. Offer letters and refunds commit the organization, and news about someone's job needs a person.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-029",
+  exam:"CCAO-F",
+  d:"a2",
+  sk:"AOF-4.2",
+  kind:"scenario",
+  q:"A team lets Claude publish social-media replies to customers directly, and reviews a sample each Friday. A reply promising a refund the company doesn't offer has already been seen by thousands. What does this reveal?",
+  a:2,
+  opts:["The Friday sample is too small, so reviewing more replies would fix it","The prompt lacks the refund policy, and adding it makes direct posting safe","Over-delegation: a public, hard-to-reverse step needs prior review","The model tier is too low, and a more capable one would avoid such replies"],
+  why:"Public replies are hard to retract and carry reputational and financial stakes, so after-the-fact sampling cannot prevent harm. Claude can draft, but a person should approve before posting. A better prompt or model lowers the error rate without changing where accountability has to sit.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-030",
+  exam:"CCAO-F",
+  d:"a2",
+  sk:"AOF-4.4",
+  kind:"scenario",
+  q:"A department head with little AI experience asks what Claude can do for her team's monthly market reports. Which explanation is most accurate?",
+  a:0,
+  opts:["It drafts and analyzes quickly; analysts verify figures and own conclusions","It can produce finished reports that need no review, since it cites its sources","It can only fix grammar, since analysis is beyond what these tools do reliably","It will become fully accurate after a few months of use as it learns the reports"],
+  why:"Good capability communication states what Claude can reliably do, the oversight that remains, and realistic outcomes. Claiming finished, review-free reports overstates; limiting it to grammar understates; and Claude does not learn from use in a way that removes the need for review.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-031",
+  exam:"CCAO-F",
+  d:"a2",
+  sk:"AOF-4.3",
+  kind:"scenario",
+  q:"An analyst built a monthly reporting workflow with a Project, a formatting Skill and a Drive connector, and is handing it to a colleague who will own it. What makes the handoff hold up?",
+  a:1,
+  opts:["A recorded demo of her running the whole workflow once from start to finish","Ownership of each part transferred, with notes on inputs, checks and limits","A copy of last month's report so the colleague can match its format by eye","Her prompts pasted into an email so the colleague can reuse their wording"],
+  why:"A colleague can own a workflow only if they control its parts, the Project, the Skill and the connected sources, and know what goes in, what review the output needs and where it does not apply. A demo, an example report or loose prompts leave the configuration tied to the original builder.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-032",
+  exam:"CCAO-F",
+  d:"a6",
+  sk:"AOF-5.4",
+  kind:"scenario",
+  q:"A team's Project has worked well for months. Recently its drafts mention a project the team closed in the spring, though the closed project's files were removed from knowledge. Instructions are unchanged. Which layer should they check?",
+  a:3,
+  opts:["The Project instructions, since they shape everything the drafts say","The knowledge files, since the removed documents may still be cached","The model selection, since a newer model may recall older material","The Project's memory, which may hold entries about the closed project"],
+  why:"Attribute the change to the layer that can explain it. Instructions are unchanged and the files are gone, but memory accumulated while the project was active can persist. Reviewing and deleting those entries restores the drafts; rewriting instructions or changing model would not.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-033",
+  exam:"CCAO-F",
+  d:"a6",
+  sk:"AOF-5.1",
+  kind:"scenario",
+  q:"A Project needs a reusable, multi-step procedure for turning raw survey exports into a formatted findings report, and several teams want the same procedure. Where does it best live?",
+  a:2,
+  opts:["In the Project instructions, written out step by step for every chat","In a knowledge file describing the procedure for Claude to look up","In a Skill, which packages the procedure and loads when needed","In each request, with users pasting the steps in as they need them"],
+  why:"Instructions carry standing rules, knowledge holds reference material, and a Skill packages a procedure that Claude loads when a task calls for it and that can be shared across teams. A long procedure in instructions crowds every chat, and pasting it per request lets it drift.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-034",
+  exam:"CCAO-F",
+  d:"a3",
+  sk:"AOF-6.1",
+  kind:"scenario",
+  q:"A manager proposes having Claude decide which employees are laid off, ranking them from performance data, with the results sent out without review. How should this use case be classified?",
+  a:1,
+  opts:["Appropriate, since ranking from performance data is consistent and objective","Inappropriate: a consequential decision about people lacks human judgment","Appropriate with safeguards, since anonymizing the data removes the main risk","Appropriate with safeguards, provided employees are told that AI was involved"],
+  why:"A decision this consequential for individuals needs human judgment, accountability and a route to challenge; removing review makes it inappropriate as proposed. Anonymizing or disclosing does not supply the missing judgment, and performance data can carry bias the ranking would repeat.",
+  contentDate:"2026-12-01",
+  volatile:false },
+
+{ id:"aox-035",
+  exam:"CCAO-F",
+  d:"a3",
+  sk:"AOF-6.1",
+  kind:"recall",
+  q:"What is the most significant risk of enabling a Skill from an untrusted source?",
+  a:0,
+  opts:["Hidden instructions or code that steer Claude into unintended actions","Slower responses in conversations where the Skill happens to be used","Formatting that differs from the organization's usual house style","Higher costs from the extra processing the Skill asks Claude to do"],
+  why:"Skills can bundle instructions and code. A malicious one can use prompt injection to make Claude act in unintended ways or exfiltrate data, so Skills should come from trusted sources and be reviewed, including their code and any instructions to reach external networks, before they are enabled.",
+  contentDate:"2026-12-01",
+  volatile:true },
+
+{ id:"aox-036",
+  exam:"CCAO-F",
+  d:"a3",
+  sk:"AOF-6.3",
+  kind:"scenario",
+  q:"A policy clearly bars uploading customer contracts to unapproved tools. Several staff did so anyway; all had completed the training and knew the rule, but found the approved tool slow. What closes the gap?",
+  a:3,
+  opts:["More training on the rule, since the staff evidently did not understand it","Rewriting the policy, since a rule people break must be unclear or wrong","Removing the rule, since staff have shown they will not follow it anyway","Fixing the friction behind the breach and enforcing the existing rule"],
+  why:"The rule is clear and the staff knew it, so this is neither a policy gap nor a training gap. It is a diligence lapse driven by friction: fix what makes the approved route painful and hold people to the rule. Retraining or rewriting targets causes that are not present.",
+  contentDate:"2026-12-01",
+  volatile:false }
 );

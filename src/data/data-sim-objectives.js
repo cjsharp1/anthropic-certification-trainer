@@ -71,7 +71,16 @@ const RETIRED_OBJECTIVES = {
   "AO-5.3": "System-level instructions", "AO-5.4": "Keeping configurations current",
   "AO-6.1": "Appropriate use", "AO-6.2": "Data sensitivity and privacy",
   "AO-6.3": "Organizational AI policy", "AO-6.4": "Ethics",
-  "AO-7.1": "Diagnosing problems", "AO-7.2": "Adjusting from feedback", "AO-7.3": "Optimizing workflows"
+  "AO-7.1": "Diagnosing problems", "AO-7.2": "Adjusting from feedback", "AO-7.3": "Optimizing workflows",
+  "DV-1.1": "Agent Architecture", "DV-1.2": "Agent Construction with Claude", "DV-1.3": "Agent Patterns and Frameworks",
+  "DV-2.1": "Understanding Requirements", "DV-2.2": "Systems Life Cycle", "DV-2.3": "Claude API Mechanics",
+  "DV-2.4": "Software Engineering Foundations", "DV-2.5": "Claude Application Design", "DV-2.6": "Configuration Management",
+  "DV-3.1": "Claude Code Operation", "DV-4.1": "Debugging and Error Handling", "DV-5.1": "LLM Fundamentals",
+  "DV-5.2": "Technical Fundamentals", "DV-5.3": "Model Selection and Tradeoffs", "DV-5.4": "Cost and Token Management",
+  "DV-6.1": "Context Engineering", "DV-6.2": "Prompt Engineering", "DV-6.3": "Output Handling",
+  "DV-7.1": "AI Application Security", "DV-7.2": "Guardrails and Safe Deployment", "DV-7.3": "Claude Hooks",
+  "DV-7.4": "Identity, Secrets, and Key Management", "DV-8.1": "Tool Implementation", "DV-8.2": "MCP Server Development",
+  "DV-8.3": "Agentic Customization"
 };
 
 const SIM_SOURCES = [

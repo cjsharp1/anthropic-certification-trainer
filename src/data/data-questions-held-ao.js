@@ -5,14 +5,23 @@
  * answer was the longest option 96% of the time, which let it be picked
  * without reading. Distractors here are full, plausible claims.
  *
- *   a4 Prompting (14%)        a1 Output Evaluation (21%)
- *   a5 Product & Model (12%)  a2 Workflow Integration (16%)
- *   a6 Configuration (12%)    a3 Governance (15%)
- *   a7 Troubleshooting (10%)
+ * Domains and weights follow guide v1.1, effective 2026-12-07 (guide
+ * domain number in brackets):
+ *
+ *   a4 [1] Task Definition and Prompting (15%)
+ *   a1 [2] Output Evaluation and Quality Control (20%)
+ *   a5 [3] Capability, Model, and Context Selection (15%)
+ *   a2 [4] Workflow Design and Integration (18%)
+ *   a6 [5] Configuration and Knowledge Management (15%)
+ *   a3 [6] Responsible Use, Data Protection, and Governance (17%)
+ *
+ * The July guide's a7 Troubleshooting domain is gone; its questions keep
+ * their hao-a7-* ids and now sit in the domain their content belongs to
+ * (see the section at the end).
  */
 QUESTIONS.push(
 
-/* ---- a1: Output Evaluation and Validation (21%) ---- */
+/* ---- a1: Output Evaluation and Quality Control (20%) ---- */
 
 { id:"hao-a1-01", exam:"CCAO-F", d:"a1", heldOut:true, kind:"scenario",
   q:"Claude drafts a client email that reads well and contains one date you cannot immediately verify. What is the proportionate response?",
@@ -128,7 +137,16 @@ QUESTIONS.push(
         "Suggest they run the review twice and see whether it agrees with itself"],
   why:"A review by the same model draws on the same information and reasoning, so an error grounded in either survives it. A different model helps a little, but what the check needs is the source material rather than another opinion."},
 
-/* ---- a2: Workflow Integration and Solution Design (16%) ---- */
+{ id:"hao-a1-15", exam:"CCAO-F", d:"a1", heldOut:true, kind:"scenario",
+  q:"The same Claude-drafted analysis is going to two places: your team's working notes and a published client report. What should differ between the two?",
+  a:3,
+  opts:["Nothing, since accuracy matters equally wherever the analysis is read",
+        "The tone of each, since accuracy was settled when the analysis was drafted",
+        "Who reads it first, since a colleague's read counts as checking the sources",
+        "The depth of checking, since an error in the client report costs far more"],
+  why:"Review depth should follow the consequence of an error and the audience. Working notes will be discussed and corrected by people who know the context; a published client report is relied on by people who cannot see behind it, and you are accountable for it. Treating both alike either wastes effort on the notes or under-checks the report, and a colleague's read is not a substitute for checking claims against sources."},
+
+/* ---- a2: Workflow Design and Integration (18%) ---- */
 
 { id:"hao-a2-01", exam:"CCAO-F", d:"a2", heldOut:true, kind:"scenario",
   q:"A proposed workflow would save an hour a week but take two days to set up and maintain. How should you judge it?",
@@ -229,7 +247,16 @@ QUESTIONS.push(
         "It reduces the number of support questions the author receives"],
   why:"A workflow carries no visible edge: someone handed a useful tool will reach for it on a case it was never built for, and nothing in the tool says otherwise. Writing the limit down is the only way it travels."},
 
-/* ---- a3: Governance, Risk, and Responsible Use (15%) ---- */
+{ id:"hao-a2-12", exam:"CCAO-F", d:"a2", heldOut:true, kind:"scenario",
+  q:"In a client-complaint workflow, which step should stay with a person even though Claude could draft it well?",
+  a:3,
+  opts:["Sorting incoming complaints by product line and urgency for the queue",
+        "Summarizing each complaint thread into a short note for the case file",
+        "Drafting a first reply that acknowledges the issue and sets out next steps",
+        "Deciding compensation and speaking with a customer who is distressed"],
+  why:"Delegation turns on reversibility, stakes, the need for human judgment or empathy, and accountability. A compensation decision commits the organization, and a distressed customer needs a person; both stay human. Sorting and summarizing are low-stakes and checkable, and a first reply can be drafted by Claude as long as a person reviews it before it goes out."},
+
+/* ---- a3: Responsible Use, Data Protection, and Governance (17%) ---- */
 
 { id:"hao-a3-01", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario",
   q:"You want to paste a supplier contract into a chat to summarize its terms. What governs whether you can?",
@@ -315,7 +342,34 @@ QUESTIONS.push(
   opts:["An exhaustive list of every prohibited data type and every use case","A requirement that each new use be approved before it ever begins","A short statement of principle, leaving all the detail to judgment","A principle with worked examples, and a named person for unclear cases"],
   why:"Guidance has to be applicable to situations nobody anticipated, which needs a principle, examples that show how it applies, and somewhere to take the edge cases. Exhaustive lists date quickly, approval for everything stops the work, and a bare principle leaves people guessing."},
 
-/* ---- a4: Prompting and Task Execution (14%) ---- */
+{ id:"hao-a3-11", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario",
+  q:"A team proposes using Claude for first-pass translations of public marketing pages, each reviewed by a fluent speaker before publishing. How should the use case be classified?",
+  a:0,
+  opts:["Appropriate with safeguards, since fluent review catches errors before publishing",
+        "Appropriate with no conditions, since public marketing pages hold no sensitive data",
+        "Inappropriate, since any translation error could misrepresent the company publicly",
+        "Inappropriate, since translation needs cultural judgment that a model cannot apply"],
+  why:"The task suits Claude, and the risk, an error reaching the public, is handled by the fluent review step, so it is appropriate with that safeguard named and documented. Calling it unconditional drops the review that makes it safe; calling it inappropriate ignores that the safeguard already addresses the risk."},
+
+{ id:"hao-a3-12", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
+  q:"A colleague wants to connect Claude to an unofficial connector, found on a forum, that promises access to the company's ticketing system. What is the main concern?",
+  a:3,
+  opts:["Whether the connector will slow down responses in the chats that use it",
+        "Whether other users on the forum have rated the connector highly enough",
+        "Whether the ticketing data is formatted in a way that Claude can read",
+        "Whether an unverified server can be trusted with access and instructions"],
+  why:"A third-party connector can reach services Anthropic has not verified, and a malicious server can carry hidden instructions that steer Claude into unintended actions, all with access to company data. Trust in the source has to be established, and approved under policy, before it is connected. Speed, popularity and data format are secondary to that."},
+
+{ id:"hao-a3-13", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario",
+  q:"Staff used a newly released AI feature in a risky way. The organization's policy predates the feature and says nothing about it. What kind of gap is this?",
+  a:2,
+  opts:["A training gap, since staff should have applied the policy's spirit to it",
+        "An individual gap, since each person chose how to use the feature themselves",
+        "A policy gap, since the rules never addressed the feature staff were using",
+        "A tooling gap, since the feature should not have been made available at all"],
+  why:"When people follow the policy as written and risk still arises, the policy is what is missing: it has to be extended to cover the feature. A training gap is the reverse case, where a sound rule exists but people do not know or apply it. Blaming individuals or withdrawing the feature leaves the rule unwritten."},
+
+/* ---- a4: Task Definition and Prompting (15%) ---- */
 
 { id:"hao-a4-01", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
   q:"Your prompt produces the right content but in paragraphs when you need a table. What is the most direct fix?",
@@ -404,7 +458,7 @@ QUESTIONS.push(
   opts:["Document, then instruction, then question, so the material is read first","Instruction first, document next, with the question restated after it","Question, then instruction, then document, so purpose frames everything","Document, then instruction and question together, both at the very end"],
   why:"Material in the middle of a long prompt competes with everything around it, so the instruction belongs at a position of prominence and the specific ask is worth restating after a long document. Burying either in the middle is what degrades the result."},
 
-/* ---- a5: Product and Model Selection (12%) ---- */
+/* ---- a5: Capability, Model, and Context Selection (15%) ---- */
 
 { id:"hao-a5-01", exam:"CCAO-F", d:"a5", heldOut:true, kind:"scenario",
   q:"You need to tag several thousand short product reviews by sentiment. What should drive the choice of model?",
@@ -472,7 +526,16 @@ QUESTIONS.push(
   opts:["A more capable tier, which sustains a long conversation rather better","Periodically asking Claude to summarize the conversation so far in it","Keeping the conversation, but pasting the key context in again each day","Separate conversations per piece of work, with Projects for standing context"],
   why:"One long conversation accumulates unrelated material that competes with whatever is current. Separating by task keeps each one focused, and anything that genuinely should persist belongs in a Project rather than in history."},
 
-/* ---- a6: Configuration and Knowledge Management (12%) ---- */
+{ id:"hao-a5-09", exam:"CCAO-F", d:"a5", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
+  q:"Claude keeps assuming a working preference you held last year but have since dropped. What is the most direct fix?",
+  a:0,
+  opts:["Review your memory and edit or delete the outdated entry about it",
+        "Restate your current preference at the start of every conversation",
+        "Switch to incognito chats permanently so stored memory is not used",
+        "Move to a more capable model that weighs recent statements more"],
+  why:"Memory can be reviewed, edited and deleted, and a correction there applies to every later conversation. Restating the preference works around the stale entry on every request, incognito discards all useful memory to fix one item, and model choice does not change what memory holds."},
+
+/* ---- a6: Configuration and Knowledge Management (15%) ---- */
 
 { id:"hao-a6-01", exam:"CCAO-F", d:"a6", heldOut:true, kind:"scenario",
   q:"A Project is used for two related but distinct kinds of work, and both sets of instructions are present. What is the cost?",
@@ -542,6 +605,24 @@ QUESTIONS.push(
         "The instruction appearing later in the text takes precedence",
         "The model asks which of the two instructions it should follow"],
   why:"A contradiction gives the model no basis to choose, so the point is resolved differently from one conversation to the next. Nothing flags the conflict — it surfaces as inconsistency someone has to trace back."},
+
+{ id:"hao-a6-09", exam:"CCAO-F", d:"a6", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
+  q:"A Project's drafts began using a heading style nobody asked for, the same week the team's shared formatting Skill was updated. Instructions and knowledge are unchanged. Where do you look first?",
+  a:0,
+  opts:["The Skill's recent update, the only layer that changed that week",
+        "The Project instructions, since formatting rules usually live in them",
+        "The knowledge files, since an old template may have been picked up again",
+        "The model selection, since another tier may format headings differently"],
+  why:"Attribute a change in output to the layer that changed. Instructions and knowledge are untouched, and the shift coincides with a new Skill version, which recipients of a shared Skill pick up automatically. Checking what the update changed comes before rewriting instructions or swapping models."},
+
+{ id:"hao-a6-10", exam:"CCAO-F", d:"a6", heldOut:true, kind:"recall",
+  q:"Every response in a Project must name the document it draws on. Where does that requirement belong?",
+  a:2,
+  opts:["In a knowledge file, next to the documents the answers will draw on",
+        "In a Skill, so that Claude loads it whenever a citation seems needed",
+        "In the Project instructions, as a standing rule for every reply",
+        "In each request, so every user decides whether a citation is needed"],
+  why:"Instructions carry rules that apply to every response; knowledge holds reference material; a Skill packages a procedure Claude loads when a task calls for it. A rule that must always hold belongs in the instructions, and leaving it to each request lets it drift between users."},
 
 /* ---- formerly a7, Troubleshooting and Optimization ----
    Guide v1.1 (2026-12-07) dropped this domain and spread its skills over
