@@ -1264,8 +1264,19 @@ function renderAllCerts(wrap) {
 
   const all = el('table', 'statstable certtable');
   const ah = el('tr');
-  ['Certification', 'Answers', 'Covered', 'Projected', 'Sessions', 'Fee'].forEach(h =>
-    ah.appendChild(el('th', null, h)));
+  /* Questions and Sim say how much material stands behind each exam, so a
+     low Covered figure can be read against the size of the bank. Questions
+     counts every domain question the exam can serve (drill, held-out and
+     hard tier); Sim is its separate Exam Simulation bank. */
+  const HEAD_TIPS = {
+    Questions: 'Domain questions in the bank: drill, held-out and hard tier',
+    Sim: 'Questions in the Exam Simulation bank'
+  };
+  ['Certification', 'Questions', 'Sim', 'Answers', 'Covered', 'Projected', 'Sessions', 'Fee'].forEach(h => {
+    const th = el('th', null, h);
+    if (HEAD_TIPS[h]) th.title = HEAD_TIPS[h];
+    ah.appendChild(th);
+  });
   all.appendChild(ah);
 
   EXAM_ORDER.forEach(code => {
@@ -1279,6 +1290,9 @@ function renderAllCerts(wrap) {
     c1.appendChild(el('div', 'muted small', EXAMS[code].name));
     tr.appendChild(c1);
 
+    tr.appendChild(el('td', 'num', String(allFor(code).length)));
+    const nSim = simAvailable(code) ? SIM_QUESTIONS.filter(q => q.exam === code).length : 0;
+    tr.appendChild(el('td', 'num', nSim ? String(nSim) : '—'));
     tr.appendChild(el('td', 'num', String(na)));
     // Coverage credits shared questions: a question tagged to two
     // certifications means drilling one genuinely covers part of the other.
@@ -1300,7 +1314,10 @@ function renderAllCerts(wrap) {
     if (code === exam) tr.className = 'rowon';
     all.appendChild(tr);
   });
-  wrap.appendChild(all);
+  // Eight columns overflow a phone; scroll the table rather than the page.
+  const scroll = el('div', 'tscroll');
+  scroll.appendChild(all);
+  wrap.appendChild(scroll);
 
   // Explain the marker, but only when something is actually marked.
   const anyShared = EXAM_ORDER.some(code =>

@@ -307,7 +307,24 @@ H('The table is simplified to the comparable figures');
   ok(by('lvlrow').length === 0, 'no level band rows');
   ok(by('pexp').length === 0, 'no recommended-experience lines');
   const heads = NODES.filter(n => n.tag === 'th').map(n => n.textContent);
-  ok(heads.length === 6, '6 columns, got ' + heads.length + ': ' + heads.join(', '));
+  ok(heads.length === 8, '8 columns, got ' + heads.length + ': ' + heads.join(', '));
+  /* Bank sizes sit beside the progress figures so a low coverage reads
+     against how much material there is. CCAR-P has no simulation bank, so
+     its Sim cell must say so rather than show 0, which reads as "none yet
+     answered". */
+  ok(heads[1] === 'Questions' && heads[2] === 'Sim', 'Questions and Sim follow Certification');
+  const bodyRows = NODES.filter(n => n.tag === 'tr').slice(1);
+  const cells = r => r.children.filter(c => c.tag === 'td').map(c => c.textContent);
+  const prRow = bodyRows[A.EXAM_ORDER.indexOf('CCAR-P')];
+  ok(prRow && cells(prRow)[2] === '—', 'an exam with no simulation shows a dash, got ' + (prRow && cells(prRow)[2]));
+  ok(prRow && Number(cells(prRow)[1]) > 0, 'and still counts its domain questions, got ' + (prRow && cells(prRow)[1]));
+  // This suite loads no simulation bank, so lend it a two-question one.
+  LAST_CTX.SIM_QUESTIONS = [{ id: 'X1', exam: 'CCAR-F' }, { id: 'X2', exam: 'CCAR-F' }];
+  NODES.length = 0;
+  A.renderAllCerts(mk('div'));
+  delete LAST_CTX.SIM_QUESTIONS;
+  const arRow = NODES.filter(n => n.tag === 'tr').slice(1)[A.EXAM_ORDER.indexOf('CCAR-F')];
+  ok(arRow && cells(arRow)[2] === '2', 'an exam with a bank shows its size, got ' + (arRow && cells(arRow)[2]));
   ok(heads[0] === 'Certification' && heads[heads.length - 1] === 'Fee',
      'from Certification to Fee');
   // one row per exam, plus the header
