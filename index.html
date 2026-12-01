@@ -240,22 +240,22 @@ footer{
 <div class="wrap">
 
 <header class="mast">
-  <p class="kicker">Project overview · 2026-11-20</p>
+  <p class="kicker">Project overview · 2026-12-01</p>
   <h1>Anthropic Certification Trainer</h1>
-  <p class="standfirst">A single-file study app for the four Anthropic certification exams. 843 questions, 27 study notes and 19 build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
+  <p class="standfirst">A single-file study app for the five Anthropic certification exams, on the blueprints that apply from 2026-12-07. 1,147 questions, 34 study notes and 23 build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
   <p class="cta"><a href="app/">Open the app →</a> <a href="https://github.com/cjsharp1/anthropic-certification-trainer/releases/latest/download/anthropic-certification-trainer.html" download>Download the single file</a></p>
 </header>
 
 <div class="facts">
-  <div class="fact"><span class="n">843</span><span class="l">Questions</span></div>
+  <div class="fact"><span class="n">1,147</span><span class="l">Questions</span></div>
   <div class="fact"><span class="n">0</span><span class="l">Dependencies</span></div>
-  <div class="fact"><span class="n">15,408</span><span class="l">Lines of JS</span></div>
-  <div class="fact"><span class="n">21/21</span><span class="l">Suites passing</span></div>
+  <div class="fact"><span class="n">31,858</span><span class="l">Lines of JS</span></div>
+  <div class="fact"><span class="n">22/22</span><span class="l">Suites passing</span></div>
 </div>
 
 <section>
   <h2>What it is</h2>
-  <p class="lede">Exam preparation for the Anthropic Partner certifications: Associate (CCAO-F), Developer (CCDV-F), Architect Foundations (CCAR-F) and Architect Professional (CCAR-P). It holds a question bank, concept-first study notes, Leitner flashcards, hands-on labs and a readiness model that tries to say whether a projected score can be trusted yet.</p>
+  <p class="lede">Exam preparation for the Anthropic Partner certifications: Associate (CCAO-F), Developer Foundations (CCDV-F), Architect Foundations (CCAR-F), Architect Professional (CCAR-P) and Developer Professional (CCDV-P). It holds a question bank, concept-first study notes, Leitner flashcards, hands-on labs and a readiness model that tries to say whether a projected score can be trusted yet.</p>
   <p>It is built to be passed to a colleague. The whole app ships as one HTML file: double-click it and it runs. Progress lives in that browser's <code>localStorage</code>, so sending someone a newer build never disturbs what they have already answered.</p>
 
   <div class="callout">
@@ -318,31 +318,33 @@ footer{
       <caption>Certifications</caption>
       <thead><tr><th>Code</th><th>Certification</th><th class="n">Questions</th><th class="n">Domains</th><th class="n">Exam</th></tr></thead>
       <tbody>
-        <tr><td class="mono">CCAO-F</td><td>Associate — Foundations</td><td class="n">194</td><td class="n">7</td><td class="n">60q / 120m</td></tr>
-        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n">302</td><td class="n">8</td><td class="n">53q / 120m</td></tr>
+        <tr><td class="mono">CCAO-F</td><td>Associate — Foundations</td><td class="n">218</td><td class="n">6</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n">320</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
         <tr><td class="mono">CCAR-F</td><td>Architect — Foundations</td><td class="n">237</td><td class="n">5</td><td class="n">60q / 120m</td></tr>
-        <tr><td class="mono">CCAR-P</td><td>Architect — Professional</td><td class="n">156</td><td class="n">7</td><td class="n">63q / 120m</td></tr>
+        <tr><td class="mono">CCAR-P</td><td>Architect — Professional</td><td class="n">208</td><td class="n">7</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCDV-P</td><td>Developer — Professional</td><td class="n">210</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="sub" style="font-size:0.88rem">Per-exam counts sum above 843 because 46 questions are tagged to both CCAR-F and CCDV-F. Pass mark is 720/1000 on all four.</p>
+  <p class="sub" style="font-size:0.88rem">Per-exam counts sum above 1,147 because 46 questions are tagged to both CCAR-F and CCDV-F. Pass mark is 720/1000 on all five. The 70-item exams score 60 items; practice papers here score all 70.</p>
 
   <div class="tw">
     <table>
       <caption>Content units</caption>
       <thead><tr><th>Unit</th><th class="n">Count</th><th>What it is</th></tr></thead>
       <tbody>
-        <tr><td>Recall questions</td><td class="n">843</td><td>511 drill, 267 held-out for practice exams, 65 hard tier</td></tr>
+        <tr><td>Recall questions</td><td class="n">1,147</td><td>682 drill, 382 held-out for practice exams, 83 hard tier</td></tr>
         <tr><td>Simulation questions</td><td class="n">303</td><td>Separate CCAR-F bank, scenario-shaped, never mixed into drills</td></tr>
-        <tr><td>CCDV-F simulation questions</td><td class="n">62</td><td>First set: domain-weighted papers, multiple-response items and code exhibits</td></tr>
-        <tr><td>CCAO-F simulation questions</td><td class="n">60</td><td>First set: one domain-weighted 60-item paper, with multiple-response items</td></tr>
-        <tr><td>Study notes</td><td class="n">27</td><td>One per domain, concept-first rather than bullet lists</td></tr>
-        <tr><td>Takeaways</td><td class="n">234</td><td>Pulled-out conclusions, collected at the top of each note</td></tr>
-        <tr><td>Flashcards</td><td class="n">194</td><td>Atomic facts, Leitner spacing across five boxes</td></tr>
-        <tr><td>Self-checks</td><td class="n">109</td><td>Questions embedded in the notes</td></tr>
-        <tr><td>Confusions</td><td class="n">92</td><td>Named pairs the exam likes to conflate</td></tr>
-        <tr><td>Labs</td><td class="n">19</td><td>Hands-on build projects, 8 with starter files</td></tr>
-        <tr><td>Score objectives</td><td class="n">37</td><td>CCAR-F score-report objectives for the drill picker</td></tr>
+        <tr><td>CCDV-F simulation questions</td><td class="n">98</td><td>Domain-weighted 70-item papers, multiple-response items and code exhibits</td></tr>
+        <tr><td>CCAO-F simulation questions</td><td class="n">83</td><td>Domain-weighted 70-item papers across six domains, with multiple-response items</td></tr>
+        <tr><td>CCDV-P simulation questions</td><td class="n">91</td><td>Domain-weighted 70-item papers with trace, config and usage-data exhibits</td></tr>
+        <tr><td>Study notes</td><td class="n">34</td><td>One per domain, concept-first rather than bullet lists</td></tr>
+        <tr><td>Takeaways</td><td class="n">450</td><td>Pulled-out conclusions, collected at the top of each note</td></tr>
+        <tr><td>Flashcards</td><td class="n">462</td><td>Atomic facts, Leitner spacing across five boxes</td></tr>
+        <tr><td>Self-checks</td><td class="n">202</td><td>Questions embedded in the notes</td></tr>
+        <tr><td>Confusions</td><td class="n">206</td><td>Named pairs the exam likes to conflate</td></tr>
+        <tr><td>Labs</td><td class="n">23</td><td>Hands-on build projects, 12 with starter files</td></tr>
+        <tr><td>Score objectives</td><td class="n">107</td><td>CCAR-F score-report objectives and the CCAO-F, CCDV-F and CCDV-P sub-skills, for results and the drill picker</td></tr>
       </tbody>
     </table>
   </div>
@@ -385,13 +387,13 @@ footer{
 
   <ol class="seq">
     <li><b>Blueprints first.</b>
-      <p>The four exam blueprints in <code>data-exams.js</code> — domains, weights, question counts, pass marks — came before any question. Domain weights must sum to 100.0 per exam, and <code>validate.js</code> still asserts it on every run.</p></li>
+      <p>The exam blueprints in <code>data-exams.js</code> — domains, weights, question counts, pass marks — came before any question. Domain weights must sum to 100.0 per exam, and <code>validate.js</code> fails the run when they do not. When the guides changed on 2026-12-07 the blueprints were replaced first and everything else followed.</p></li>
     <li><b>Recall bank, written in batches.</b>
-      <p>843 questions across 30 data files. A question carrying a domain id that does not exist in its exam would be silently excluded from drills rather than error, so the validator checks domain ids against the blueprint.</p></li>
+      <p>1,147 questions across the question files. A question carrying a domain id that does not exist in its exam would be silently excluded from drills rather than error, so the validator checks domain ids against the blueprint.</p></li>
     <li><b>Held-out and hard tiers split off.</b>
-      <p>267 questions reserved so a practice exam can draw material the drills never show, plus a 65-question hard tier. Every hard-tier answer is checked against a primary source before shipping, logged in <code>docs/VERIFICATION.md</code>.</p></li>
+      <p>382 questions reserved so a practice exam can draw material the drills never show, plus an 83-question hard tier. Every hard-tier answer is checked against a primary source before shipping, logged in <code>docs/VERIFICATION.md</code>.</p></li>
     <li><b>Notes, flashcards and labs.</b>
-      <p>27 notes covering 100% of exam weight, 194 flashcards, 19 labs. Card progress is keyed on exam, domain and the first 40 characters of the front, so colliding fronts would overwrite each other's progress — the validator checks for that collision.</p></li>
+      <p>34 notes covering 100% of exam weight, 462 flashcards, 23 labs. Card progress is keyed on exam, domain and the first 40 characters of the front, so colliding fronts would overwrite each other's progress — the validator checks for that collision.</p></li>
     <li><b>Exam Simulation, after a real sitting.</b>
       <p>The real CCAR-F exam did not resemble the practice material. A separate 270-question bank was built to match it, with per-option explanations, a tiebreaker naming what separates the best answer from the runner-up, and the 37 score-report objectives.</p></li>
     <li><b>Import pipeline retired.</b>
@@ -436,21 +438,21 @@ footer{
 <section>
   <h2>Current state</h2>
   <div class="chips">
-    <span class="chip ok">tests <b>21/21</b></span>
+    <span class="chip ok">tests <b>22/22</b></span>
     <span class="chip ok">validate <b>clean</b></span>
     <span class="chip ok">coverage <b>clean</b></span>
     <span class="chip ok">notes-consistency <b>clean</b></span>
     <span class="chip ok">ui-audit <b>clean</b></span>
-    <span class="chip note">dupcheck <b>1 pair</b></span>
-    <span class="chip">build <b>1.9 MB</b></span>
+    <span class="chip note">dupcheck <b>2 pairs</b></span>
+    <span class="chip">build <b>3.5 MB</b></span>
   </div>
 
-  <p>The full toolchain runs clean. One near-duplicate pair is outstanding: <code>dv-v2-11</code> and <code>dv-v2-18</code> both ask about model selection in a two-step pipeline, at 0.65 similarity. Pre-existing and unresolved.</p>
+  <p>The full toolchain runs clean. Two near-duplicate pairs are outstanding, both pre-existing: <code>dv-v2-11</code> and <code>dv-v2-18</code> both ask about model selection in a two-step pipeline (0.65), and <code>dv-v5-01</code> and <code>dvx-056</code> both ask for the MCP transports (0.71). The second surfaced when <code>dupcheck.js</code> started reading every bank the app registers.</p>
 
   <h3>Caveats</h3>
   <p>Verification is partial by design. Of the 270 simulation questions in the bank at the time of the fact-based pass, 118 rest on a documented fact and have been checked against the product documentation; the 13 added in the accuracy review and the 20 CI questions added on 2026-11-20 were written against it. The other 152 turn on a judgement about architecture, where the answer is a defensible design call rather than something a source can confirm. Those have not been through a verification pass, and the status table in <code>docs/VERIFICATION.md</code> says so rather than implying the whole bank is verified.</p>
   <p>Provenance is the weaker half. 129 of 303 simulation questions cite only the exam guide, which establishes what is in scope but rarely settles whether an answer is right. 60 of those citations point at third-party mirrors of the guide rather than at Anthropic's own partner site.</p>
-  <p>The material has a shelf life. Pearson VUE lists an exam update for <b>2026-12-07</b>, with refreshed guides due <b>2026-11-17</b>. Claude Code moves faster than the exam guide: the fact-check already found the Task tool renamed to Agent, and three documentation URLs consolidated. The CLI, hooks, subagent and MCP clusters are the ones to re-check first.</p>
+  <p>The material has a shelf life. The exams changed on <b>2026-12-07</b>: CCAO-F, CCDV-F and CCAR-P moved to v1.1 guides and CCDV-P was added, and the material for those blueprints was written in the week before, so it has had less use than the CCAR-F bank. Claude Code moves faster than the exam guide: the fact-check already found the Task tool renamed to Agent, and three documentation URLs consolidated. The CLI, hooks, subagent and MCP clusters are the ones to re-check first.</p>
 </section>
 
 <footer>

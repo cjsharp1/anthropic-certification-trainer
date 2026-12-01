@@ -112,15 +112,18 @@ H('1. The imported bank');
    make the suite pass. */
 ok(AR.length === 303, 'holds 303 CCAR-F questions, found ' + AR.length);
 ok(AR_OBJ.length === 37, 'holds 37 CCAR-F test objectives, found ' + AR_OBJ.length);
-/* 62 CCDV-F questions and 25 sub-skills since 2026-11-24 (set 1 from the
-   architect handoff). The same rule applies: a changed count means
-   questions arrived or vanished, so update it deliberately. */
-ok(DVQ.length === 62, 'holds 62 CCDV-F questions, found ' + DVQ.length);
-ok(DV_OBJ.length === 25, 'holds 25 CCDV-F sub-skills, found ' + DV_OBJ.length);
-/* 60 CCAO-F questions and 27 sub-skills since 2026-11-24 (set 1 from the
-   architect handoff): one 60-item paper's worth, exactly a quota per domain. */
-ok(AOQ.length === 60, 'holds 60 CCAO-F questions, found ' + AOQ.length);
-ok(AO_OBJ.length === 27, 'holds 27 CCAO-F sub-skills, found ' + AO_OBJ.length);
+/* 62 CCDV-F questions and 25 sub-skills from 2026-11-24 (set 1 from the
+   architect handoff); 98 and 24 since 2026-12-01, when guide v1.1 replaced
+   the sub-skills and set 2 filled the grown Claude Code and Eval domains to
+   a 70-item quota. The same rule applies: a changed count means questions
+   arrived or vanished, so update it deliberately. */
+ok(DVQ.length === 98, 'holds 98 CCDV-F questions, found ' + DVQ.length);
+ok(DV_OBJ.length === 24, 'holds 24 CCDV-F sub-skills, found ' + DV_OBJ.length);
+/* 60 CCAO-F questions and 27 sub-skills from 2026-11-24; 83 and 21 since
+   2026-12-01, when guide v1.1 dropped a domain, replaced the sub-skills and
+   raised the paper to 70 items. */
+ok(AOQ.length === 83, 'holds 83 CCAO-F questions, found ' + AOQ.length);
+ok(AO_OBJ.length === 21, 'holds 21 CCAO-F sub-skills, found ' + AO_OBJ.length);
 ok(AR.length + DVQ.length + AOQ.length + DPQ.length === QS.length, 'and nothing from any other exam');
 ok(new Set(QS.map(q => q.id)).size === QS.length, 'every question id is unique across every exam');
 ok(new Set(OBJ.map(o => o.id)).size === OBJ.length, 'every objective id is unique across all three exams');
@@ -419,8 +422,10 @@ const dvBad = [];
 /* Every domain-paper question is checked here, and its id joins `ids`, so
    the objectives index below can resolve CCAO-F's question lists as well
    as CCDV-F's. Before CCAO-F arrived this loop read CCDV-F alone, and its
-   objectives read as dangling. */
-for (const q of [...DVQ, ...AOQ]) {
+   objectives read as dangling; CCDV-P's did the same until it was added.
+   DOMAIN_BANKS lists them, so a new domain-paper exam is covered here. */
+const DOMAIN_QS = DOMAIN_BANKS.flatMap(([, qs]) => qs);
+for (const q of DOMAIN_QS) {
   if (ids.has(q.id)) dvBad.push(q.id + ': id clashes'); else ids.add(q.id);
   const keys = (q.options || []).map(o => o.key);
   if ((q.options || []).some(o => !o.text || !String(o.explanation || '').trim())) dvBad.push(q.id + ': option missing text/explanation');
@@ -438,7 +443,7 @@ for (const q of [...DVQ, ...AOQ]) {
   if (typeof q.volatile !== 'boolean' || !/^\d{4}-\d{2}-\d{2}$/.test(q.contentDate || '')) dvBad.push(q.id + ': lost volatile/contentDate');
   if (!q.stem || !q.tiebreaker || !q.rationale || !q.set || !(q.sources || []).length) dvBad.push(q.id + ': missing a required field');
 }
-ok(!dvBad.length, 'all ' + (DVQ.length + AOQ.length) + ' CCDV-F and CCAO-F questions are well formed'
+ok(!dvBad.length, 'all ' + DOMAIN_QS.length + ' domain-paper questions are well formed'
    + (dvBad.length ? ' — ' + dvBad.slice(0, 5).join('; ') : ''));
 ok(DVQ.some(q => q.format === 'multi_select') && DVQ.some(q => q.exhibit),
    'the CCDV-F bank holds multi-select items (' + DVQ.filter(q => q.format === 'multi_select').length
@@ -484,39 +489,56 @@ const arCfg = O.simConfig('CCAR-F');
 ok(arCfg.mode === 'scenario' && arCfg.blocks === 4 && arCfg.perBlock === 15
    && arCfg.target === 60 && arCfg.minutes === 120 && arCfg.multi === false,
    'CCAR-F resolves to 4 blocks of 15, 60 questions, 120 minutes, single-select');
-/* CCAR-P is the exam left without a sim block since CCAO-F gained one. */
+/* CCAR-P is the exam left without a sim block since CCAO-F gained one;
+   CCDV-P arrived with one. */
 const bare = O.simConfig('CCAR-P');
 ok(!EXAMS['CCAR-P'].sim && bare.mode === 'scenario' && bare.target === 60 && bare.minutes === 120,
    'an exam with no sim block falls back to the CCAR-F paper');
+/* Guide v1.1 (2026-12-07) moved CCDV-F from 53 items to 70, of which 60 are
+   scored. The paper uses all 70: the pacing is the real one, and nobody can
+   know which ten would go unscored. */
 const dvCfg = O.simConfig('CCDV-F');
-ok(dvCfg.mode === 'domain' && dvCfg.target === 53 && dvCfg.minutes === 120 && dvCfg.multi,
-   'CCDV-F is a 53-item, 120-minute domain paper with multi-select');
+ok(dvCfg.mode === 'domain' && dvCfg.target === 70 && dvCfg.minutes === 120 && dvCfg.multi,
+   'CCDV-F is a 70-item, 120-minute domain paper with multi-select');
 
-/* Largest remainder, not rounding. Rounding each share of 53 gives 52 and
-   rounding up gives 56; the blueprint table is the largest-remainder result,
-   so a builder that rounds would draw a paper one item short or three over. */
-const quotas = O.simDomainQuotas('CCDV-F', 53);
-const BLUEPRINT = { v1: 17, v2: 9, v3: 8, v4: 6, v5: 6, v6: 4, v7: 2, v8: 1 };
-ok(Object.keys(BLUEPRINT).every(d => quotas[d] === BLUEPRINT[d]),
-   'quotas for 53 items match the blueprint table: ' + JSON.stringify(quotas));
-const q70 = O.simDomainQuotas('CCDV-F', 70);
-ok(Object.values(q70).reduce((a, b) => a + b, 0) === 70,
-   'a 70-item paper (the reported change) still sums exactly to 70');
+/* Largest remainder, not rounding. Rounding each share of 70 gives 71
+   (v3, v7, v4 and v6 all round up); the blueprint table is the
+   largest-remainder result, so a builder that rounds would draw a paper an
+   item over. */
+const quotas = O.simDomainQuotas('CCDV-F', 70);
+const BLUEPRINT = { v3: 12, v1: 14, v7: 6, v8: 7, v2: 8, v4: 10, v6: 6, v5: 7 };
+ok(Object.keys(BLUEPRINT).every(d => quotas[d] === BLUEPRINT[d])
+   && Object.values(quotas).reduce((a, b) => a + b, 0) === 70,
+   'quotas for 70 items match the blueprint table: ' + JSON.stringify(quotas));
 
-/* CCAO-F's guide weights land on whole numbers at 60 items, so every quota
-   is exact. Set 1 holds exactly one quota per domain, so a quota that drifts
-   by one would leave a domain short or a paper over, with nothing visible. */
+/* CCAO-F guide v1.1 (2026-12-07): six domains, 70 items. Three domains sit
+   at 15%, which is 10.5 items each, so the tie for the last spare item is
+   broken by weight and then by blueprint order: a4 takes it, a5 and a6 do
+   not. A builder that broke ties differently would still sum to 70, so the
+   table is pinned. */
 const aoCfg = O.simConfig('CCAO-F');
-ok(aoCfg.mode === 'domain' && aoCfg.target === 60 && aoCfg.minutes === 120 && aoCfg.multi,
-   'CCAO-F is a 60-item, 120-minute domain paper with multi-select');
-const aoQuotas = O.simDomainQuotas('CCAO-F', 60);
-const AO_BLUEPRINT = { a4: 8, a1: 13, a5: 7, a2: 10, a6: 7, a3: 9, a7: 6 };
+ok(aoCfg.mode === 'domain' && aoCfg.target === 70 && aoCfg.minutes === 120 && aoCfg.multi,
+   'CCAO-F is a 70-item, 120-minute domain paper with multi-select');
+const aoQuotas = O.simDomainQuotas('CCAO-F', 70);
+const AO_BLUEPRINT = { a4: 11, a1: 14, a5: 10, a2: 13, a6: 10, a3: 12 };
 ok(Object.keys(AO_BLUEPRINT).every(d => aoQuotas[d] === AO_BLUEPRINT[d])
-   && Object.keys(aoQuotas).length === 7,
-   'CCAO-F quotas for 60 items match the blueprint table: ' + JSON.stringify(aoQuotas));
+   && Object.keys(aoQuotas).length === 6,
+   'CCAO-F quotas for 70 items match the blueprint table: ' + JSON.stringify(aoQuotas));
 const aoPaper = O.buildSitting({ exam: 'CCAO-F' });
-ok(aoPaper.total === 60 && aoPaper.filled === 0 && aoPaper.list.every(it => it.q.exam === 'CCAO-F'),
-   'a CCAO-F paper draws 60 CCAO-F questions with no filler');
+ok(aoPaper.total === 70 && aoPaper.filled === 0 && aoPaper.list.every(it => it.q.exam === 'CCAO-F'),
+   'a CCAO-F paper draws 70 CCAO-F questions with no filler');
+
+/* CCDV-P, new for 2026-12-07: eight domains, 70 items, no scenarios. */
+const dpCfg = O.simConfig('CCDV-P');
+ok(dpCfg.mode === 'domain' && dpCfg.target === 70 && dpCfg.minutes === 120 && dpCfg.multi,
+   'CCDV-P is a 70-item, 120-minute domain paper with multi-select');
+const dpQuotas = O.simDomainQuotas('CCDV-P', 70);
+const DP_BLUEPRINT = { e1: 12, e2: 14, e3: 8, e4: 7, e5: 8, e6: 6, e7: 8, e8: 7 };
+ok(Object.keys(DP_BLUEPRINT).every(d => dpQuotas[d] === DP_BLUEPRINT[d]),
+   'CCDV-P quotas for 70 items match the blueprint table: ' + JSON.stringify(dpQuotas));
+const dpPaper = O.buildSitting({ exam: 'CCDV-P' });
+ok(dpPaper.total === 70 && dpPaper.filled === 0 && dpPaper.list.every(it => it.q.exam === 'CCDV-P'),
+   'a CCDV-P paper draws 70 CCDV-P questions with no filler');
 
 QS.push(...DV.questions());
 OBJ.push(...DV.objectives().filter(o => !OBJ.some(x => x.id === o.id)));
@@ -525,7 +547,7 @@ O.S.simAttempts = [];
 /* A question from one certification must never land in another's paper,
    in either direction, now that the bank holds two. */
 const dvPaper = O.buildSitting({ exam: 'CCDV-F' });
-ok(dvPaper.total === 53 && dvPaper.filled === 0, 'a CCDV-F paper has 53 questions and no filler');
+ok(dvPaper.total === 70 && dvPaper.filled === 0, 'a CCDV-F paper has 70 questions and no filler');
 ok(dvPaper.list.every(it => it.q.exam === 'CCDV-F'), 'a domain-mode paper never contains a CCAR-F question');
 const arPaper = O.buildSitting({ exam: 'CCAR-F' });
 ok(arPaper.total === 60 && arPaper.list.every(it => it.q.exam === 'CCAR-F'),
@@ -536,7 +558,7 @@ ok(Object.keys(BLUEPRINT).every(d => perDom[d] === BLUEPRINT[d]),
    'each domain supplies exactly its quota');
 ok(dvPaper.blocks.length === 1 && dvPaper.blocks[0].scn === null && !dvPaper.blocks[0].filler,
    'the paper is one block with no scenario, so block lookups keep working');
-/* Grouped by domain, 53 items change domain 7 times. The real exam mixes
+/* Grouped by domain, 70 items change domain 7 times. The real exam mixes
    them, and grouping would tell the candidate each item's domain. Any
    random order of these quotas changes far more often than 7 times. */
 let switches = 0;
@@ -549,8 +571,8 @@ const v8 = QS.filter(q => q.exam === 'CCDV-F' && q.domains[0] === 'v8');
 // (Real v8 questions and fixture ones alike, so the domain is truly empty.)
 v8.forEach(q => QS.splice(QS.indexOf(q), 1));
 const topped = O.buildSitting({ exam: 'CCDV-F' });
-ok(topped.total === 53 && topped.filled === 1 && topped.blocks[1] && topped.blocks[1].filler,
-   'with no v8 questions the paper still reaches 53, with 1 filler in its own block');
+ok(topped.total === 70 && topped.filled === 7 && topped.blocks[1] && topped.blocks[1].filler,
+   'with no v8 questions the paper still reaches 70, with 7 filler in their own block');
 QS.push(...v8);
 
 /* An objective drill asks for a handful of sub-skills, so a quota would push
@@ -559,7 +581,7 @@ const skillN = QS.filter(q => (q.objectives || []).includes('DVF-8.1')).length;
 const dvDrill = O.buildSitting({ exam: 'CCDV-F', objectives: ['DVF-8.1'], blocks: 6, perBlock: skillN, target: skillN });
 ok(dvDrill.total === skillN && dvDrill.filled === 0 && dvDrill.list.every(it => it.q.objectives.includes('DVF-8.1')),
    'a domain-mode objective drill holds only that sub-skill, with no filler block');
-ok(O.simObjectives('CCDV-F').every(o => o.exam === 'CCDV-F') && O.simObjectives('CCDV-F').length === 25
+ok(O.simObjectives('CCDV-F').every(o => o.exam === 'CCDV-F') && O.simObjectives('CCDV-F').length === 24
    && O.simObjectives('CCAR-F').length === 37,
    'each exam\'s drill picker lists only its own objectives');
 

@@ -1,6 +1,6 @@
 # Working in this repo
 
-A single-page browser study app for the four Anthropic Claude certifications.
+A single-page browser study app for the five Anthropic Claude certifications.
 No framework, no bundler, no runtime dependencies — `app/index.html` loads
 plain `<script>` tags in order. Node is used only for build, tests and audits.
 

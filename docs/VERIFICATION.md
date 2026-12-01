@@ -7,8 +7,9 @@ length, and the candidate has less ability to tell it is wrong.
 
 **Primary sources, in order of authority**
 
-1. The official Anthropic exam guides (Partner Academy, v1.0 July 2026) — the
-   blueprint, domain weights and task objectives. These define what is *in
+1. The official Anthropic exam guides (Partner Academy: CCAR-F v1.0, July
+   2026; CCAO-F, CCDV-F and CCAR-P v1.1, effective 2026-12-07; CCDV-P v1.0,
+   November 2026) — the blueprint, domain weights and task objectives. These define what is *in
    scope*; they rarely settle a factual claim.
 2. [platform.claude.com/docs](https://platform.claude.com/docs) — the product
    and API documentation. This settles factual claims about behaviour,
@@ -26,13 +27,25 @@ derived from them by short uncontroversial steps, does not ship.
 | CCAO-F hard | 16 | 16 |
 | CCAR-F hard | 18 | 18 |
 | CCDV-F hard | 16 | 16 |
-| CCAR-P hard | 15 | 15 |
+| CCAR-P hard | 19 | 19 |
+| CCDV-P hard | 14 | 14 |
 | Exam Simulation — fact-bearing | 118 | 118 |
 | Exam Simulation — judgement | 152 | not verified |
 | CCDV-F simulation set 1 | 62 | facts checked 2026-11-24 (see below) |
 | CCDV-F drill set 1 | 59 | facts checked 2026-11-24 (see below) |
 | CCAO-F simulation set 1 | 60 | facts checked 2026-11-24 (see below) |
 | CCAO-F drill set 1 | 20 | facts checked 2026-11-24 (see below) |
+| CCDV-F simulation set 2 | 36 | written against the docs 2026-12-01; no second pass |
+| CCAO-F simulation set 2 | 23 | written against the help center 2026-12-01; no second pass |
+| CCDV-P simulation set 1 | 91 | written against the docs 2026-12-01; no second pass |
+| CCDV-P drill and held-out | 196 | written against the docs 2026-12-01; no second pass |
+| Dec 7 additions to CCAO-F, CCDV-F and CCAR-P drill and held-out banks | 90 | written against the docs 2026-12-01; no second pass |
+
+The rows dated 2026-12-01 came with the blueprints that apply from
+2026-12-07. Their authors checked each product fact against the page it
+rests on as they wrote, and marked product-detail questions `volatile`.
+Nobody has yet answered them blind and re-checked the key, which is what the
+hard tier gets; until that pass, treat them as one check, not two.
 
 The hard-tier rows are verified one question at a time. The simulation rows
 are the pass recorded under *Exam Simulation bank* below: its fact-bearing
@@ -374,6 +387,18 @@ in-process where a gateway's extra hop does not fit a latency budget.
 prompt version, not only the inputs and the output. `inference` from the
 audit objectives, consistent with the p1 notes. **Verified as inference.**
 
+**hd-p1-04** — without provider-side idempotency, the caller supplies it: an
+intent record keyed before the side effect, and a reconcile query before any
+retry. Scope: guide v1.1, *Production Reliability Controls* ("idempotency for
+side-effecting tools ... without introducing duplicate effects"); the guide's
+own Sample 2 turns on the same mechanism with a provider-side key. This
+question removes that key, so the stem now states that the provider can list
+recent charges with their reference (added 2026-12-01): without some lookup
+the reconcile step would rest on an unstated capability. The design is
+`inference` from those premises: a timeout leaves the outcome unknown, so
+only a query against the provider resolves it; a longer timeout narrows the
+window without closing it. **Verified as inference.**
+
 **hd-p2-01** — surface the tradeoff, recommend the simpler design, build what
 the client then chooses. The guide's Solution Design objectives on advising
 stakeholders. The "present it as what it is not" distractor is rejected on
@@ -387,6 +412,36 @@ consistent with the p2 notes. **Verified as inference.**
 single agent holding the union of privileges would not. `inference`, the same
 reasoning as the capability-combination questions. **Verified as inference.**
 
+**hd-p2-04** — hosted Claude Managed Agents keeps conversation history,
+sandbox state and outputs server-side and is not eligible for zero data
+retention; the exception is self-hosted Managed Agents. *Sources*, checked
+2026-12-01:
+[Managed Agents overview](https://platform.claude.com/docs/en/managed-agents/overview):
+> "Claude Managed Agents is stateful by design: sessions ... store
+> conversation history, sandbox state, and outputs server-side. Because of
+> this, Managed Agents is not currently eligible for Zero Data Retention ...
+> The exception for Zero Data Retention is self-hosted Claude Managed Agents"
+
+[API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention):
+the code execution tool is "No" for Legacy ZDR ("Container data retained up
+to 30 days"); client-side tools such as Bash run in the customer's
+environment and are eligible.
+[Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws):
+Anthropic operates it, AWS Marketplace bills it, it "follows the same data
+retention policy as the first-party Claude API" with ZDR on request, and it
+offers code execution and Managed Agents (so the fourth option is false).
+
+**Rewritten 2026-12-01.** The earlier version put the proposal "in
+Anthropic's cloud sandbox, through Amazon Bedrock". That premise is wrong on
+two counts: on Bedrock, AWS operates and bills Managed Agents and its
+built-in tools run in the customer's AWS account
+([Claude in Amazon Bedrock](https://platform.claude.com/docs/en/build-with-claude/claude-in-amazon-bedrock),
+*Claude Managed Agents*), and on Bedrock AWS is the data processor, so
+Anthropic's ZDR arrangement does not apply there at all. The scenario now
+uses Claude Platform on AWS, where the ZDR exclusion is the deciding fact.
+Scope: guide v1.1, *Deployment Surface and Agent Runtime Selection*.
+**Verified.** Volatile: re-check Managed Agents ZDR eligibility.
+
 **hd-p3-01** — two points on 60 cases is about one item. Arithmetic: 1/60 is
 1.67 points, so a two-point gap is roughly one case changing hands.
 **Verified by arithmetic.**
@@ -394,6 +449,24 @@ reasoning as the capability-combination questions. **Verified as inference.**
 **hd-p3-02** — calibrating a judge on a sample drawn from the same
 distribution cannot reveal a blind spot shared with the generator.
 `inference`. **Verified as inference.**
+
+**hd-p3-03** — with 15% run-to-run label flips, repeated trials per case on a
+paired, stratified set beat a larger single-trial set. Arithmetic: 200 cases
+x 3 trials x 2 prompts = 1,200 calls; 600 x 2 = 1,200; 40 x 15 x 2 = 1,200;
+1,200 split between prompts is 600 each, unpaired. Scope: guide v1.1,
+*Experimental Design for Configuration Comparison*, which names "the number
+of trials per case needed to separate the configuration effect from
+run-to-run variance".
+
+**Fixed 2026-12-01.** As first written the key was contestable: for
+estimating the *average* difference, 600 paired cases run once has at least
+as small a standard error as 200 cases run three times, because more
+distinct cases shrink between-case variance as well as run-to-run variance.
+The stem now adds the requirement that settles it: the review must show
+which individual cases each prompt gets right reliably rather than by chance.
+One trial per case cannot separate a reliable fix from a 15% flip, which the
+three-trial design can; the explanation was changed to match. `inference`
+from the guide objective and standard sampling arithmetic. **Verified.**
 
 **hd-p4-01** — an approval gate is a control only where refusal is a live
 possibility. `inference` from the governance objectives. **Verified as
@@ -403,6 +476,26 @@ inference.**
 because an aggregate score hides movement in low-volume, high-consequence
 categories. `inference`, consistent with the p4 notes. **Verified as
 inference.**
+
+**hd-p4-03** — location, retention and isolation each need their own control.
+Scope: guide v1.1, *Architectural Controls for Compliance Obligations* (data
+residency, ZDR configuration, redaction, audit logging, tenant isolation).
+*Sources*, checked 2026-12-01:
+[Data residency](https://platform.claude.com/docs/en/manage-claude/data-residency):
+`inference_geo: "us"` means "Inference runs only in US-based
+infrastructure", on the Claude API, Claude Platform on AWS and Google Cloud
+(Anthropic managed); on Bedrock and Google-managed Vertex the region comes
+from the endpoint or inference profile, and on Azure-hosted Foundry from the
+US Data Zone deployment type. `allowed_inference_geos` lets a workspace
+enforce it, and the `usage.inference_geo` response field evidences it.
+[API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention):
+Legacy ZDR covers only features marked eligible ("Features that use
+`/v1/messages` but are marked 'No' ... are not covered"), and Covered Models
+require 30-day retention, so "ZDR covering every feature in use" is the
+phrasing the answer needs. Isolation enforced by the server rather than the
+prompt is `inference`. The explanation now also says why the fourth option
+fails on retention (redaction changes what is sent, not what is kept).
+**Verified.** Volatile.
 
 **hd-p5-01** — a defensible projection is a range with its drivers named.
 Arithmetic: 90,000 x $0.012 = $1,080. The reasoning about why a pilot figure
@@ -423,6 +516,207 @@ consistent with the p6 notes. **Verified as inference.**
 **hd-p7-01** — adoption, line counts and sentiment all measure activity
 rather than outcome. `inference` from the p7 objectives on measuring
 developer productivity. **Verified as inference.**
+
+## CCDV-P
+
+Developer Professional is an operations exam: each item is an operating
+decision under a stated constraint. Scope for every entry below is the
+CCDV-P guide v1.0 (November 2026); the objective named is the one the item
+sits under. Where the answer turns on documented API behaviour it is quoted
+and marked volatile; where it turns on a design tradeoff it is `inference`
+from the named premises. All entries checked 2026-12-01; each question was
+answered independently before its key and explanation were read.
+
+**hddp-e1-01** — scale subagent fan-out to query complexity rather than
+dropping multi-agent or downgrading every subagent. Scope: *Multi-Agent
+Orchestration* (parallel subagent dispatch) and *Architecture Selection at
+Scale*. *Source:* Anthropic Engineering,
+[How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system):
+> "Simple fact-finding requires just 1 agent with 3-10 tool calls"
+
+> "multi-agent research systems excel especially for breadth-first queries"
+
+and multi-agent runs use "about 15× more tokens than chats".
+**Fixed 2026-12-01:** with narrow questions at 60% of traffic, routing them
+to one subagent cuts average cost from 6x to about 3x baseline before
+supervisor overhead, so "at least half" was not reliably met. The share is
+now 75%: about 2.25x baseline if a one-subagent run costs the baseline, and
+still 3x if it costs double, so the cut is half or more; the explanation
+states the arithmetic. **Verified.**
+
+**hddp-e1-02** — a crash between a side effect and its checkpoint is closed
+by an idempotency key recorded before the send and reconciled on resume, not
+by checkpointing more often. Scope: *Durable Execution and State Management*
+(checkpointing, resumability). The same mechanism is the guide-level answer
+in the CCAR-P guide v1.1 Sample 2 (idempotency key on a side-effecting
+tool). **Fixed 2026-12-01:** the stem said the provider offers no
+deduplication yet the answer reconciles against "the send log"; it now
+states the delivery log can be searched by a custom header set on each
+message, so the reconcile step rests on a stated capability. `inference`
+from those premises. **Verified as inference.**
+
+**hddp-e1-03** — frequent small tool-result clearing passes each break the
+prompt cache; raise the trigger and set a minimum clearing amount. Scope:
+*Context and Memory Architecture* (context editing, cache-safe changes).
+*Source:* [Context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing):
+> "**Tool result clearing:** Invalidates cached prompt prefixes when content
+> is cleared. To account for this, clear enough tokens to make the cache
+> invalidation worthwhile. Use the `clear_at_least` parameter to ensure a
+> minimum number of tokens is cleared each time."
+
+> `clear_at_least` ... "This helps determine whether context clearing is
+> worth breaking your prompt cache."
+
+The `exclude_tools` distractor is a real parameter ("tool names whose tool
+uses and results should never be cleared"), rejected because excluding the
+tool that produces 70% of tokens defeats the clearing. That turning clearing
+off eventually exhausts the window over 180 turns is `inference`.
+**Verified.** Volatile.
+
+**hddp-e2-01** — 429, 529, refusal and context-window stops each need a
+different response. Scope: *Reliability Engineering for Claude Services*,
+which names distinguishing "rate limits from safety refusals from
+context-window stops". *Sources:*
+[API errors](https://platform.claude.com/docs/en/api/errors):
+> "429 - `rate_limit_error`: Your organization has hit a rate limit"
+
+> "529 - `overloaded_error`: The API is temporarily overloaded."
+
+> "If the response has a `retry-after` header, the SDK waits as long as the
+> header says."
+
+[Handling stop reasons](https://platform.claude.com/docs/en/build-with-claude/handling-stop-reasons):
+> "Safety classifiers return this stop reason as a normal HTTP 200 response,
+> not an error."
+
+> "You can usually get a response to a refused request by retrying it on
+> another Claude model."
+
+> `model_context_window_exceeded`: "Claude stopped because it reached the
+> model's context window limit."
+
+The explanation said retrying on another model "often" succeeds; changed to
+"usually" to match the page. **Verified.** Volatile.
+
+**hddp-e2-02** — when two plans meet the deadline, the Batches API with
+caching is cheapest. Scope: *Scale and Throughput Management* (identifying
+whether batch economics is the binding constraint). *Source:*
+[Batch processing](https://platform.claude.com/docs/en/build-with-claude/batch-processing):
+> "reducing costs by 50 percent"
+
+> "A Message Batch is limited to either 100,000 Message requests or 256 MB in
+> size, whichever is reached first."
+
+> "most batches completing within 1 hour ... Batches expire if processing
+> does not complete within 24 hours."
+
+> "The pricing discounts from prompt caching and Message Batches can stack
+> ... cache hits are provided on a best-effort basis."
+
+The explanation previously called a 24-hour expiry "comfortably inside 72";
+it now says most batches finish within an hour, that expired requests can be
+resubmitted inside the window, and that batch cache hits are best-effort.
+**Verified.** Volatile.
+
+**hddp-e2-03** — stage-wise diagnosis puts 60% of failures at candidate
+generation, where acronym/spelled-out mismatch defeats embeddings; lexical
+search with expansion addresses that stage. Scope: *Retrieval and Knowledge
+Grounding at Scale* (hybrid search, reranking, "diagnosing retrieval-quality
+failures by stage"). *Source:* Anthropic,
+[Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval):
+> "While embedding models excel at capturing semantic relationships, they
+> can miss crucial exact matches."
+
+BM25 is "particularly effective for queries that include unique identifiers
+or technical terms", and reranking runs over candidates already retrieved,
+which is why its ceiling here is the 25%. **Verified.**
+
+**hddp-e3-01** — ZDR governs Anthropic's retention, not a tracing vendor's;
+loop detection needs structure and argument hashes, not content. Scope:
+*Telemetry and Instrumentation* ("content-capture configuration under
+privacy constraints such as zero-data-retention"). *Source:*
+[API and data retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention),
+*What Legacy ZDR does not cover*:
+> "**Third-party integrations:** Data processed by third-party websites,
+> tools, or other integrations is not covered"
+
+and for OpenTelemetry export: "After delivery, the data is held by the
+service that you chose, outside Anthropic". That a probabilistic redactor
+cannot satisfy an absolute policy is `inference`. The stem's "protected
+health information" was changed to "patient data": the same page says an
+organization handling PHI should use HIPAA readiness rather than ZDR, and the
+question is not about that choice. **Verified.**
+
+**hddp-e4-01** — shared shell state in the harness leaks one agent's `cd`
+into another's tool calls; isolate it in the harness rather than prompting
+around it. Scope: *Complex Failure Diagnosis* (non-deterministic and
+multi-agent failures; isolating origin "among model output, agent harness,
+tools, and data"). `inference` from the trace evidence in the stem.
+**Verified as inference.**
+
+**hddp-e5-01** — overall judge agreement hides a 41% catch rate on the
+minority class a release gate exists to catch. Scope: *LLM-as-Judge
+Engineering* (calibration against human-labeled data). Arithmetic: 12% of
+500 is 60 unacceptable and 440 acceptable; 96% of 440 plus 41% of 60 is
+about 447 agreements, 89.4%. **Fixed 2026-12-01:** the stem gave overall
+agreement as 88%, which those per-class figures do not produce; it now says
+89%, and the option and explanation that quote it were updated. The
+conclusion is `inference` from that arithmetic. **Verified.**
+
+**hddp-e5-02** — an aggregate-only gate on a set that under-samples a
+traffic segment averages away that segment's regression; stratify to traffic
+and gate per segment. Scope: *Evaluation System Design* (release criteria,
+"coverage gaps"). Arithmetic: multi-turn is 4% of the set, so even a large
+regression there moves the aggregate little. `inference`. **Verified as
+inference.**
+
+**hddp-e6-01** — per-user content ahead of the breakpoint gives every user
+their own cache entry; move it after the static prefix. Scope: *Cost
+Architecture at Scale* ("caching strategy and cache diagnostics"). *Source:*
+[Prompt caching](https://platform.claude.com/docs/en/build-with-claude/prompt-caching):
+> "Cache hits require 100 percent identical prompt segments, including all
+> text and images up to and including the block marked with cache control."
+
+> "For a prompt with a varying suffix (timestamps, per-request context, the
+> incoming message), place the breakpoint at the end of the static prefix,
+> not on the varying block."
+
+`cache_creation_input_tokens` is "Number of tokens written to the cache when
+creating a new entry"; the default lifetime is 5 minutes with a 1-hour
+option, which does not help a prefix that differs by user. **Verified.**
+Volatile.
+
+**hddp-e7-01** — with private data and untrusted input both required, the
+fix removes the outbound channel. Scope: *Threat Defense and Adversarial
+Testing for Agentic Systems* ("the high-risk combination of private data
+access, untrusted input, and external communication"). **Fixed 2026-12-01:**
+the keyed option restricted "outbound calls" to the chat channel and the
+vendor endpoint, which either breaks the open browsing the stem requires or
+leaves browsing as an exfiltration path (a fetched URL can carry data in its
+query string). It now fixes the webhook's parameters and limits fetches to
+URLs already in context. *Source:*
+[Web fetch tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-fetch-tool):
+> "To minimize exfiltration risks, Claude cannot fetch URLs that appear only
+> in its own output. Claude can only fetch URLs that have previously
+> appeared in the conversation"
+
+The page also warns of exfiltration risk wherever untrusted input meets
+sensitive data, which the explanation's ranking of classifiers and prompt
+rules below structural controls follows. **Verified.**
+
+**hddp-e7-02** — per-agent workload identity with scoped roles and
+short-lived federated credentials meets attribution, blast radius and
+maintenance together. Scope: *Identity, Secrets, and Audit at Scale*, which
+names "agent identity, workload identity federation replacing static API
+keys, ... least-privilege tool permissioning, and audit logging". The
+comparison among the options is `inference` from that objective.
+**Verified as inference.**
+
+**hddp-e8-01** — gating decisions follow per-category calibration: gate on
+the category that earned it, keep the rest advisory. Scope: *Verification
+and AI Code Review Operations* ("AI code review introduced in shadow mode,
+calibration against human review before merge gating"). `inference` from
+the measured rates in the stem. **Verified as inference.**
 
 ## Exam Simulation bank — fact-based verification
 
