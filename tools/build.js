@@ -50,17 +50,19 @@ tags.forEach(([tag, src]) => {
 });
 
 /* A build stamp, so a colleague can tell which copy they have when they ask
-   whether their version includes something. The version comes from
-   package.json because that is what a release tag is checked against, so a
-   file downloaded from a release names the same version as its tag. */
+   whether their version includes something. Built from the release tag with
+   nothing changed, it names that release, which is the version the release
+   workflow checks the tag against. Built from anything else, it names a
+   prerelease carrying the commit, so a copy passed around between releases
+   cannot pass for one (tools/version.js). */
 const stamp = new Date().toISOString().slice(0, 10);
-const version = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).version;
+const { label } = require('./version').buildLabel();
 html = html.replace('</head>',
-  '<meta name="generator" content="build.js v' + version + ' ' + stamp + '">\n</head>');
-// The same stamp, visible in the sidebar, since nobody reads <meta> tags.
-const VER_SLOT = 'id="appVer">development copy<';
-if (!html.includes(VER_SLOT)) die('version placeholder #appVer is missing from index.html');
-html = html.replace(VER_SLOT, 'id="appVer" title="Built ' + stamp + '">v' + version + '<');
+  '<meta name="generator" content="build.js ' + label + ' ' + stamp + '">\n</head>');
+// The same label, visible in Settings, since nobody reads <meta> tags.
+const VER_SLOT = /id="appVer">[^<]*</;
+if (!VER_SLOT.test(html)) die('version slot #appVer is missing from index.html');
+html = html.replace(VER_SLOT, 'id="appVer" title="Built ' + stamp + '">' + label + '<');
 
 if (!fs.existsSync(OUT_DIR)) fs.mkdirSync(OUT_DIR, { recursive: true });
 fs.writeFileSync(OUT, html);

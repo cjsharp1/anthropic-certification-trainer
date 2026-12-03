@@ -3,21 +3,30 @@
  * Source: the official Anthropic exam guides, downloaded from the Partner Academy
  * certifications page and read directly:
  *   anthropic-partners.skilljar.com/page/partner-certifications
- * All four verified line-by-line against their official Exam Guide v1.0
- * (July 2026) on 2026-10-27: blueprint, weights, item counts, fees, domain
- * numbering and task objectives.
+ * Exams changed on 2026-12-07. Verified on 2026-12-01 against the guides
+ * that apply from that date:
+ *   CCAR-F  Exam Guide v1.0 (July 2026) — unchanged; the certifications page
+ *           lists the same guide for both dates
+ *   CCAO-F  Exam Guide v1.1 (effective 2026-12-07)
+ *   CCDV-F  Exam Guide v1.1 (effective 2026-12-07)
+ *   CCAR-P  Exam Guide v1.1 (effective 2026-12-07)
+ *   CCDV-P  Exam Guide v1.0 (November 2026), a new certification
+ * Checked: blueprint, weights, item counts, fees and domain numbering. The
+ * earlier blueprints were replaced rather than kept alongside: the trainer
+ * prepares people for the exam they will sit, and from that date it is this
+ * one.
  *
- * No exam has prerequisites. Each guide states: "There are no mandatory
- * prerequisites or courses required to sit this exam." Eligibility is
+ * No exam has prerequisites. The Professional guides recommend the matching
+ * Foundations credential but do not require it. Eligibility is
  * organizational — you must work at a Claude Partner Network member.
  *
- * Listed in EXAM_ORDER; the app treats all four equally. Notes and flashcards
- * currently cover CCAR-F and CCDV-F because those were built out first.
+ * Listed in EXAM_ORDER; the app treats all five equally.
  *
- * All four exams: 120 minutes, scaled 100-1000, 720 to pass, 12-month validity.
- *
- * NOTE: Pearson VUE states exams update 2026-12-07, with refreshed guides due
- * 2026-11-17. Re-verify before sitting an exam after that date.
+ * All five: 120 minutes, scaled 100-1000, 720 to pass, 12-month validity.
+ * The four revised or new guides set 70 items, of which 60 are scored and 10
+ * are unscored trial items that are not identified. Practice papers here use
+ * all 70 and score every one: the pacing is the real exam's, and there is no
+ * way to know which ten would not count.
  */
 const EXAMS = {
   "CCAR-F": {
@@ -112,7 +121,7 @@ const EXAMS = {
     name: "Claude Certified Developer",
     tier: "Foundations",
     track: "developer",
-    questions: 53,
+    questions: 70,
     minutes: 120,
     pass: 720,
     fee: "$125 USD",
@@ -120,22 +129,23 @@ const EXAMS = {
     audience: "AI engineers / software developers, 1-5 yrs experience, 6+ months with Claude.",
     /* CCDV-F names no scenarios, so a paper is drawn by domain quota: each
        domain's weight times `items`, rounded by largest remainder. */
-    sim: { mode: "domain", items: 53, minutes: 120, multi: true,
-           // Guide v1.0 says 53. A prep site reports 70 items (60 scored) from
-           // 2026-12-07. Change this one number if the official guide confirms it.
-           itemsNote: "Guide v1.0 (July 2026): 53 items" },
+    sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
     // Numbered to match the official guide's domain order, which is not by weight.
     // The id strings are internal keys and intentionally stable — v1 has always
-    // meant Applications and Integration in the question bank.
+    // meant Applications and Integration in the question bank. Guide v1.1
+    // kept all eight domains and reweighted them: Applications and
+    // Integration fell from 33.1% to 20%, while Claude Code and Eval roughly
+    // tripled.
     domains: [
-      { id: "v3", num: 1, name: "Agents and Workflows",            weight: 14.7 },
-      { id: "v1", num: 2, name: "Applications and Integration",    weight: 33.1 },
-      { id: "v7", num: 3, name: "Claude Code",                     weight: 3.1 },
-      { id: "v8", num: 4, name: "Eval, Testing, and Debugging",    weight: 2.6 },
-      { id: "v2", num: 5, name: "Model Selection and Optimization", weight: 16.8 },
-      { id: "v4", num: 6, name: "Prompt and Context Engineering",  weight: 11.0 },
-      { id: "v6", num: 7, name: "Security and Safety",             weight: 8.1 },
-      { id: "v5", num: 8, name: "Tools and MCPs",                  weight: 10.6 }
+      { id: "v3", num: 1, name: "Agents and Workflows",            weight: 17 },
+      { id: "v1", num: 2, name: "Applications and Integration",    weight: 20 },
+      { id: "v7", num: 3, name: "Claude Code",                     weight: 8 },
+      { id: "v8", num: 4, name: "Eval, Testing, and Debugging",    weight: 10 },
+      { id: "v2", num: 5, name: "Model Selection and Optimization", weight: 12 },
+      { id: "v4", num: 6, name: "Prompt and Context Engineering",  weight: 15 },
+      { id: "v6", num: 7, name: "Security and Safety",             weight: 8 },
+      { id: "v5", num: 8, name: "Tools and MCP",                   weight: 10 }
     ]
   },
   "CCAR-P": {
@@ -146,20 +156,59 @@ const EXAMS = {
     name: "Claude Certified Architect",
     tier: "Professional",
     track: "architect",
-    questions: 63,
+    questions: 70,
     minutes: 120,
     pass: 720,
     fee: "$175 USD",
     blurb: "Design and govern production-grade Claude systems end-to-end.",
     audience: "Solution architects and senior engineers. 3+ yrs systems architecture, 6+ months with Claude in production. No prerequisite certification.",
+    /* Like the Developer and Associate exams, CCAR-P names no scenarios, so a
+       paper is drawn by domain quota. Its items are scenario-based in style
+       and may ask for more than one response. No hardInSim: its hard tier
+       was written separately and stays a drill mode. */
+    sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
+    // Guide v1.1 kept the seven domains and halved Stakeholder Communication
+    // (14% to 7%), moving the weight to Integration and Governance.
     domains: [
-      { id: "p2", num: 1, name: "Solution Design & Architecture",                weight: 17 },
-      { id: "p6", num: 2, name: "Claude Models, Prompting & Context Engineering", weight: 13 },
-      { id: "p1", num: 3, name: "Integration",                                    weight: 19 },
-      { id: "p3", num: 4, name: "Evaluation, Testing & Optimization",             weight: 16 },
-      { id: "p4", num: 5, name: "Governance, Safety & Risk Management",           weight: 14 },
-      { id: "p5", num: 6, name: "Stakeholder Communication & Lifecycle Management", weight: 14 },
-      { id: "p7", num: 7, name: "Developer Productivity & Operational Enablement", weight: 7 }
+      { id: "p2", num: 1, name: "Solution Design and Architecture",                weight: 18 },
+      { id: "p6", num: 2, name: "Claude Models, Prompting, and Context Engineering", weight: 13 },
+      { id: "p1", num: 3, name: "Integration",                                      weight: 21 },
+      { id: "p3", num: 4, name: "Evaluation, Testing, and Optimization",            weight: 17 },
+      { id: "p4", num: 5, name: "Governance, Safety, and Risk Management",          weight: 16 },
+      { id: "p5", num: 6, name: "Stakeholder Communication and Lifecycle Management", weight: 7 },
+      { id: "p7", num: 7, name: "Developer Productivity and Operational Enablement", weight: 8 }
+    ]
+  },
+  "CCDV-P": {
+    code: "CCDV-P",
+    level: 3,
+    levelName: "Senior",
+    experience: "Senior engineer operating Claude systems in production",
+    name: "Claude Certified Developer",
+    tier: "Professional",
+    track: "developer",
+    questions: 70,
+    minutes: 120,
+    pass: 720,
+    fee: "$175 USD",
+    blurb: "Operate Claude applications, agents and coding-agent fleets in production at scale.",
+    audience: "Senior and staff engineers, platform and SRE engineers who own live Claude systems. CCDV-F recommended, not required; its scope is assumed knowledge.",
+    /* Like the other Developer exam, CCDV-P names no scenarios, so a paper is
+       drawn by domain quota. Its items are scenario-based in style, which
+       the simulation bank's long stems carry. */
+    sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           itemsNote: "Guide v1.0 (November 2026): 70 items, 60 scored" },
+    // A fresh exam, so the ids simply follow the guide's numbering.
+    domains: [
+      { id: "e1", num: 1, name: "Advanced Agent Architecture and Orchestration",                weight: 17 },
+      { id: "e2", num: 2, name: "Production Integration, Reliability, and Knowledge Grounding", weight: 20 },
+      { id: "e3", num: 3, name: "Observability and Production Monitoring",                      weight: 12 },
+      { id: "e4", num: 4, name: "Advanced Debugging and Incident Response",                     weight: 10 },
+      { id: "e5", num: 5, name: "Evaluation Engineering and Quality Assurance",                 weight: 12 },
+      { id: "e6", num: 6, name: "Cost and Latency Optimization at Scale",                       weight: 8 },
+      { id: "e7", num: 7, name: "Runtime Guardrails and Production Security",                   weight: 11 },
+      { id: "e8", num: 8, name: "Agent Fleet Operations for Software Delivery",                 weight: 10 }
     ]
   },
   "CCAO-F": {
@@ -170,26 +219,28 @@ const EXAMS = {
     name: "Claude Certified Associate",
     tier: "Foundations",
     track: "associate",
-    questions: 60,
+    questions: 70,
     minutes: 120,
     pass: 720,
     fee: "$99 USD",
     blurb: "Operate Claude professionally; turn business problems into dependable workflows.",
     audience: "Practitioners using Claude as a daily productivity tool. No prerequisites.",
     /* CCAO-F, like CCDV-F, names no scenarios, so a paper is drawn by domain
-       quota. Guide v1.1: 60 items, multiple-choice and multiple-response.
-       No hardInSim: its 16 hard drill questions are not in this bank, so the
-       hard-mode button stays, as CCDV-F's did. */
-    sim: { mode: "domain", items: 60, minutes: 120, multi: true,
-           itemsNote: "Guide v1.1 (November 2026): 60 items" },
+       quota. No hardInSim: its hard drill questions are not in this bank, so
+       the hard-mode button stays, as CCDV-F's did. */
+    sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
+    // Guide v1.1 (effective 2026-12-07) has six domains. It removed
+    // Troubleshooting and Optimization (a7) and spread its skills over a4,
+    // a5 and a6; questions that carried a7 were re-homed by content. The
+    // remaining ids keep their meaning, though several domains were renamed.
     domains: [
-      { id: "a4", num: 1, name: "Prompting and Task Execution",            weight: 14 },
-      { id: "a1", num: 2, name: "Output Evaluation and Validation",        weight: 21 },
-      { id: "a5", num: 3, name: "Product and Model Selection",             weight: 12 },
-      { id: "a2", num: 4, name: "Workflow Integration and Solution Design", weight: 16 },
-      { id: "a6", num: 5, name: "Configuration and Knowledge Management",  weight: 12 },
-      { id: "a3", num: 6, name: "Governance, Risk, and Responsible Use",   weight: 15 },
-      { id: "a7", num: 7, name: "Troubleshooting and Optimization",        weight: 10 }
+      { id: "a4", num: 1, name: "Task Definition and Prompting",                    weight: 15 },
+      { id: "a1", num: 2, name: "Output Evaluation and Quality Control",            weight: 20 },
+      { id: "a5", num: 3, name: "Capability, Model, and Context Selection",         weight: 15 },
+      { id: "a2", num: 4, name: "Workflow Design and Integration",                  weight: 18 },
+      { id: "a6", num: 5, name: "Configuration and Knowledge Management",           weight: 15 },
+      { id: "a3", num: 6, name: "Responsible Use, Data Protection, and Governance", weight: 17 }
     ]
   }
 };
@@ -198,4 +249,4 @@ const EXAMS = {
  * Professional asks for 3+ years of systems architecture. This is a readiness
  * progression, NOT a prerequisite chain: every guide states there are no
  * mandatory prerequisites and any exam can be taken in any order. */
-const EXAM_ORDER = ["CCAO-F", "CCDV-F", "CCAR-F", "CCAR-P"];
+const EXAM_ORDER = ["CCAO-F", "CCDV-F", "CCAR-F", "CCAR-P", "CCDV-P"];

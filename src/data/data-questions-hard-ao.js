@@ -129,18 +129,24 @@ QUESTIONS.push(
   opts:["The accuracy figures: three points on 8,000 items is 240 fewer errors a month, which is the clearer measure.","The two costs compared directly, weighing the tier's price difference against 240 items at four minutes each","The cheaper tier, since 94% clears the bar for a task whose errors are caught downstream anyway.","The capable tier, because accuracy on a classification feeding other work compounds through everything after it."],
   why:"The figures are all there to be compared, which is what this question is testing: 240 items at four minutes is sixteen hours a month of someone's time, and that is the number to weigh against the tier's price difference. The first option stops at the error count without costing it, the third treats \"caught downstream\" as free when the catching is the cost, and the fourth invokes compounding that does not apply when every error is caught immediately."},
 
-/* ---- a7: Troubleshooting and Optimization ---- */
+/* ---- formerly a7, Troubleshooting and Optimization ----
+   Guide v1.1 (2026-12-07) dropped this domain and spread its skills over
+   a4 (prompt diagnosis), a5 (context management), a6 (configuration
+   drift) and a2 (repeatable workflows). Each question below now carries the
+   domain its content belongs to. The ids keep "a7" on purpose: saved
+   history and seen-sets are keyed by question id, so renaming would
+   orphan them. */
 
-{ id:"hd-a7-01", exam:"CCAO-F", d:"a7", difficulty:"hard", kind:"scenario",
+{ id:"hd-a7-01", exam:"CCAO-F", d:"a6", difficulty:"hard", kind:"scenario",
   q:"A prompt that worked well for months now produces weaker output. Nothing in the prompt changed. The team's first three hypotheses are: the model was updated, the task drifted, the team's standards rose. How do you tell them apart?",
   a:3,
   opts:["Check which model version is in use, since a version change is the only one of the three with a specific date to correlate against.","Ask the prompt's original author to review the current output, because they hold the standard the prompt was originally built to meet.","Re-run the prompt on a current input and judge the result, which is the most direct available evidence of its quality right now.","Re-run it on an input that worked well before: same output means the inputs or standards moved, worse output means something upstream did."],
   why:"The fourth option is the only one that isolates a variable. Holding the input constant separates a change in the system from a change in what is being fed to it, and the result points at the next test rather than the answer. Judging current output on a current input confounds all three hypotheses at once. Checking the version is worth doing and only rules one in or out. Asking the author surfaces a standard but cannot distinguish a rising standard from falling quality — which is the hardest of the three to see from inside."},
 
-{ id:"hd-a7-02", exam:"CCAO-F", d:"a7", difficulty:"hard", kind:"scenario",
+{ id:"hd-a7-02", exam:"CCAO-F", d:"a5", difficulty:"hard", kind:"scenario",
   q:"Output in a long working session has become vague. A colleague suggests starting fresh; another says the prompt needs rewriting; a third says to add \"be specific and detailed\" to the instruction. What distinguishes the right answer?",
   a:0,
-  opts:["Whether detail you supplied early is still being honoured: if it is being dropped, the session is saturated and a rewrite fixes nothing.","The length of the session, since vagueness after an hour of work is saturation while vagueness from the first reply is a prompt problem.","Whether the prompt has ever produced specific output, because a prompt that never worked in the first place cannot have degraded.","Nothing distinguishes them, since starting fresh with a rewritten and more emphatic prompt happens to address all three causes at once."],
+  opts:["Whether detail you supplied early is still being honored: if it is being dropped, the session is saturated and a rewrite fixes nothing.","The length of the session, since vagueness after an hour of work is saturation while vagueness from the first reply is a prompt problem.","Whether the prompt has ever produced specific output, because a prompt that never worked in the first place cannot have degraded.","Nothing distinguishes them, since starting fresh with a rewritten and more emphatic prompt happens to address all three causes at once."],
   why:"The diagnostic is behavioral rather than temporal: check whether something you established early is still being applied. If early detail is being ignored, the context is saturated and no prompt wording recovers it. The second option uses elapsed time as a proxy, which fails because saturation depends on how much has accumulated rather than how long you have been there. The third is a reasonable sanity check that does not separate the two live hypotheses. The fourth is the real-world temptation — do everything — and it is how you learn nothing about which fix mattered."},
 
 /* ---- a6: Configuration and Knowledge Management ---- */

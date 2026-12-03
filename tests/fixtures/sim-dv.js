@@ -12,16 +12,17 @@
  * prove exhibits are rendered as text.
  */
 
-// Each domain gets its 53-item share plus two spare, so a full paper never
-// needs topping up unless a test removes questions to force it.
-const PER_DOMAIN = { v1: 19, v2: 11, v3: 10, v4: 8, v5: 8, v6: 6, v7: 4, v8: 3 };
+// Each domain gets its 70-item share (guide v1.1) plus two spare, so a full
+// paper never needs topping up unless a test removes questions to force it.
+const PER_DOMAIN = { v1: 16, v2: 10, v3: 14, v4: 12, v5: 9, v6: 8, v7: 8, v8: 9 };
 
 /* Sub-skill ids by internal domain id, two per domain, matching the
-   DV-<guide domain>.<n> scheme. Enough to test the objective drill. */
+   guide v1.1 DVF-<guide domain>.<n> scheme. Enough to test the objective
+   drill. */
 const SKILL = {
-  v3: ['DV-1.1', 'DV-1.2'], v1: ['DV-2.1', 'DV-2.3'], v7: ['DV-3.1', 'DV-3.1'],
-  v8: ['DV-4.1', 'DV-4.1'], v2: ['DV-5.1', 'DV-5.2'], v4: ['DV-6.1', 'DV-6.2'],
-  v6: ['DV-7.1', 'DV-7.3'], v5: ['DV-8.1', 'DV-8.2']
+  v3: ['DVF-1.1', 'DVF-1.2'], v1: ['DVF-2.1', 'DVF-2.3'], v7: ['DVF-3.1', 'DVF-3.2'],
+  v8: ['DVF-4.1', 'DVF-4.2'], v2: ['DVF-5.1', 'DVF-5.2'], v4: ['DVF-6.1', 'DVF-6.2'],
+  v6: ['DVF-7.1', 'DVF-7.3'], v5: ['DVF-8.1', 'DVF-8.2']
 };
 
 const SCRIPT_EXHIBIT = '<script>window.__pwned = true</script>\n<b>not bold</b> & "quoted"';

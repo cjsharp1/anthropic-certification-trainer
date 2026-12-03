@@ -1,40 +1,41 @@
 /* CCAO-F sub-skills, used as simulation objectives.
  *
- * Exam guide v1.1 weights only its seven domains, so these 27 sub-skills,
- * drawn from the skills each domain's description lists, carry no `weight`.
- * The results screen shows them beneath the domain breakdown, and the drill
- * picker offers them. `domain` is the internal domain id (see
- * data-exams.js), `questions` the bank ids that test it (tests/sim-test.js
- * checks none dangle).
+ * Exam guide v1.1 (effective 2026-12-07) weights only its six domains, so
+ * these 21 sub-skills, one per skill the guide names under each domain,
+ * carry no `weight`. The results screen shows them beneath the domain
+ * breakdown, and the drill picker offers them. `domain` is the internal
+ * domain id (see data-exams.js), `questions` the bank ids that test it
+ * (tests/sim-test.js checks none dangle).
+ *
+ * The ids are AOF-, not the AO- of the July guide's 27 sub-skills. Saved
+ * simulation attempts record results per objective id, and several old ids
+ * would otherwise land on a sub-skill with a different meaning: AO-7.x
+ * belonged to the Troubleshooting domain the new guide removed. A fresh
+ * prefix leaves old attempts pointing at ids no current objective claims;
+ * RETIRED_OBJECTIVES (data-sim-objectives.js) keeps their names readable.
  *
  * Loaded after data-sim-objectives-dv.js.
  */
 SIM_OBJECTIVES.push(
-{"id":"AO-1.1","exam":"CCAO-F","domain":"a4","name":"Effective prompts","text":"Write effective prompts for business and technical tasks: audience, purpose, constraints and the facts to include.","questions":["AO-001","AO-005"]},
-{"id":"AO-1.2","exam":"CCAO-F","domain":"a4","name":"Decomposing requests","text":"Break complex requests into steps whose outputs can be checked before the next builds on them.","questions":["AO-002","AO-006"]},
-{"id":"AO-1.3","exam":"CCAO-F","domain":"a4","name":"Iterating on prompts","text":"Improve prompts through targeted changes tested on representative examples.","questions":["AO-003","AO-007"]},
-{"id":"AO-1.4","exam":"CCAO-F","domain":"a4","name":"Strategy by task type","text":"Adapt the prompting approach to analysis, research, drafting or brainstorming.","questions":["AO-004","AO-008"]},
-{"id":"AO-2.1","exam":"CCAO-F","domain":"a1","name":"Accuracy and completeness","text":"Check outputs for factual accuracy and for missing information.","questions":["AO-011","AO-016","AO-021"]},
-{"id":"AO-2.2","exam":"CCAO-F","domain":"a1","name":"Hallucination, inconsistency and bias","text":"Spot fabricated details, internal contradictions and biased language.","questions":["AO-010","AO-012","AO-015","AO-019"]},
-{"id":"AO-2.3","exam":"CCAO-F","domain":"a1","name":"Fact-checking and human review","text":"Verify claims against sources and decide when a person must review.","questions":["AO-009","AO-014","AO-018"]},
-{"id":"AO-2.4","exam":"CCAO-F","domain":"a1","name":"Audience, comparison and format","text":"Edit and compare outputs for the target audience and choose the output format.","questions":["AO-013","AO-017","AO-020"]},
-{"id":"AO-3.1","exam":"CCAO-F","domain":"a5","name":"Choosing features","text":"Choose among chat, Projects, Research and artifacts for a task.","questions":["AO-024","AO-025","AO-027"]},
-{"id":"AO-3.2","exam":"CCAO-F","domain":"a5","name":"Choosing models","text":"Distinguish Haiku, Sonnet and Opus and match them to cost, speed and quality needs.","questions":["AO-022","AO-023"]},
-{"id":"AO-3.3","exam":"CCAO-F","domain":"a5","name":"Context and memory limits","text":"Manage context limits: when to restart, summarize or persist information.","questions":["AO-026","AO-028"]},
-{"id":"AO-4.1","exam":"CCAO-F","domain":"a2","name":"Analyzing requirements","text":"Analyze requirements and use cases before designing a solution.","questions":["AO-029","AO-035"]},
-{"id":"AO-4.2","exam":"CCAO-F","domain":"a2","name":"Research, planning and process improvement","text":"Use Claude for research, planning and process optimization.","questions":["AO-032","AO-037"]},
-{"id":"AO-4.3","exam":"CCAO-F","domain":"a2","name":"Integrating into workflows","text":"Design and iterate workflows that integrate Claude with appropriate review.","questions":["AO-031","AO-034"]},
-{"id":"AO-4.4","exam":"CCAO-F","domain":"a2","name":"Communicating value and limits","text":"Explain Claude's value and limitations to stakeholders honestly.","questions":["AO-030","AO-036"]},
-{"id":"AO-4.5","exam":"CCAO-F","domain":"a2","name":"Organizing information","text":"Organize information and pick output formats for how it will be used.","questions":["AO-033","AO-038"]},
-{"id":"AO-5.1","exam":"CCAO-F","domain":"a6","name":"Projects: instructions and knowledge","text":"Set up Projects with instructions and knowledge sources.","questions":["AO-039","AO-044"]},
-{"id":"AO-5.2","exam":"CCAO-F","domain":"a6","name":"Uploads and connectors","text":"Manage uploads and connectors such as Google Drive and Gmail.","questions":["AO-040","AO-043"]},
-{"id":"AO-5.3","exam":"CCAO-F","domain":"a6","name":"System-level instructions","text":"Write system-level instructions and know what Skills and similar configuration provide.","questions":["AO-042"]},
-{"id":"AO-5.4","exam":"CCAO-F","domain":"a6","name":"Keeping configurations current","text":"Maintain Project instructions and knowledge as processes change.","questions":["AO-041","AO-045"]},
-{"id":"AO-6.1","exam":"CCAO-F","domain":"a3","name":"Appropriate use","text":"Identify appropriate and inappropriate use cases and where oversight is required.","questions":["AO-047","AO-052"]},
-{"id":"AO-6.2","exam":"CCAO-F","domain":"a3","name":"Data sensitivity and privacy","text":"Apply data-sensitivity, privacy and regulatory requirements.","questions":["AO-046","AO-049","AO-051","AO-054"]},
-{"id":"AO-6.3","exam":"CCAO-F","domain":"a3","name":"Organizational AI policy","text":"Follow organizational AI policies, including approved tools and review rules.","questions":["AO-048","AO-053"]},
-{"id":"AO-6.4","exam":"CCAO-F","domain":"a3","name":"Ethics","text":"Consider the ethical implications of AI use, such as deception.","questions":["AO-050"]},
-{"id":"AO-7.1","exam":"CCAO-F","domain":"a7","name":"Diagnosing problems","text":"Diagnose underperforming prompts, outputs and features from what changed.","questions":["AO-055","AO-058","AO-059"]},
-{"id":"AO-7.2","exam":"CCAO-F","domain":"a7","name":"Adjusting from feedback","text":"Adjust based on feedback, one change at a time.","questions":["AO-056"]},
-{"id":"AO-7.3","exam":"CCAO-F","domain":"a7","name":"Optimizing workflows","text":"Improve efficiency without adding unnecessary complexity or removing oversight.","questions":["AO-057","AO-060"]}
+{"id":"AOF-1.1","exam":"CCAO-F","domain":"a4","name":"Prompt construction","text":"Structure a prompt around the objective, audience, constraints and source material, supplying the context Claude does not have, so the first response is fit for purpose.","questions":["AO-001","AO-005","AO-061","AO-062","AO-101","AO-102","AO-103","AO-104","AO-105","AO-106","AO-107","AO-108","AO-109","AO-110","AO-111"]},
+{"id":"AOF-1.2","exam":"CCAO-F","domain":"a4","name":"Task decomposition and sequencing","text":"Break a large deliverable into staged prompts with checkpoints between steps, and adapt the strategy to the type of task.","questions":["AO-002","AO-004","AO-006","AO-008","AO-064","AO-112","AO-113","AO-114","AO-115","AO-116","AO-117","AO-118","AO-119","AO-120","AO-121","AO-122"]},
+{"id":"AOF-1.3","exam":"CCAO-F","domain":"a4","name":"Prompt diagnosis and iteration","text":"Trace a weak output to the specification gap behind it and decide whether to iterate, restart or change approach.","questions":["AO-003","AO-007","AO-056","AO-063","AO-123","AO-124","AO-125","AO-126","AO-127","AO-128","AO-129","AO-130","AO-131","AO-132"]},
+{"id":"AOF-2.1","exam":"CCAO-F","domain":"a1","name":"Fitness for purpose","text":"Judge an output against its requirements and sources, and classify it as ready to use, needing revision, or needing human correction.","questions":["AO-011","AO-016","AO-021","AO-133","AO-134","AO-135","AO-136","AO-137","AO-138","AO-139","AO-140","AO-141","AO-142","AO-143","AO-170"]},
+{"id":"AOF-2.2","exam":"CCAO-F","domain":"a1","name":"Hallucination detection and verification","text":"Spot fabricated citations, invented specifics, contradictions and bias, and verify claims against sources before use.","questions":["AO-009","AO-010","AO-012","AO-015","AO-019","AO-144","AO-145","AO-146","AO-147","AO-148","AO-149","AO-150","AO-151","AO-152","AO-153","AO-154"]},
+{"id":"AOF-2.3","exam":"CCAO-F","domain":"a1","name":"Review depth and escalation","text":"Match review depth to the consequence of error and the audience, and decide what must be verified or escalated to a person.","questions":["AO-014","AO-018","AO-065","AO-066","AO-139","AO-155","AO-156","AO-157","AO-158","AO-159","AO-160","AO-161","AO-162","AO-163","AO-164","AO-165","AO-174"]},
+{"id":"AOF-2.4","exam":"CCAO-F","domain":"a1","name":"Output adaptation and format","text":"Edit and reformat raw output for its audience and channel, using code execution where figures must be exact.","questions":["AO-013","AO-017","AO-020","AO-067","AO-166","AO-167","AO-168","AO-169","AO-170","AO-171","AO-172","AO-173","AO-174","AO-175","AO-176"]},
+{"id":"AOF-3.1","exam":"CCAO-F","domain":"a5","name":"Capability selection","text":"Choose among chat, Projects, Artifacts, Research, code execution, Skills, connectors and memory for a task.","questions":["AO-024","AO-025","AO-027","AO-058","AO-071","AO-201","AO-202","AO-203","AO-204","AO-205","AO-206","AO-207","AO-208","AO-209","AO-210","AO-211"]},
+{"id":"AOF-3.2","exam":"CCAO-F","domain":"a5","name":"Model and effort selection","text":"Match model tier and effort level to a task's stakes, speed and cost, including when the faster option is the right one.","questions":["AO-022","AO-023","AO-068","AO-206","AO-212","AO-213","AO-214","AO-215","AO-216","AO-217","AO-218","AO-219","AO-220","AO-221","AO-222"]},
+{"id":"AOF-3.3","exam":"CCAO-F","domain":"a5","name":"Context and memory management","text":"Decide when to restart, summarize, persist to a Project or rely on memory, and keep memory accurate.","questions":["AO-026","AO-028","AO-069","AO-070","AO-223","AO-224","AO-225","AO-226","AO-227","AO-228","AO-229","AO-230","AO-231","AO-232","AO-233"]},
+{"id":"AOF-4.1","exam":"CCAO-F","domain":"a2","name":"End-to-end deliverables","text":"Carry a research, analysis or planning deliverable from requirements through cited research and analysis to an actionable result.","questions":["AO-029","AO-032","AO-033","AO-035","AO-038","AO-234","AO-235","AO-236","AO-237","AO-238","AO-239","AO-240","AO-241","AO-242","AO-243"]},
+{"id":"AOF-4.2","exam":"CCAO-F","domain":"a2","name":"Delegation and workflow redesign","text":"Assign each step of a workflow to Claude, a person, or Claude with review, weighing reversibility, stakes and accountability.","questions":["AO-037","AO-060","AO-072","AO-073","AO-240","AO-244","AO-245","AO-246","AO-247","AO-248","AO-249","AO-250","AO-251","AO-252","AO-253"]},
+{"id":"AOF-4.3","exam":"CCAO-F","domain":"a2","name":"Repeatable workflow design","text":"Turn a recurring manual task into a consistent workflow that others can run and own.","questions":["AO-031","AO-034","AO-057","AO-252","AO-254","AO-255","AO-256","AO-257","AO-258","AO-259","AO-260","AO-261","AO-262","AO-263"]},
+{"id":"AOF-4.4","exam":"CCAO-F","domain":"a2","name":"Capability communication","text":"Explain to non-specialists what Claude can and cannot reliably do for a use case, without over- or understating it.","questions":["AO-030","AO-036","AO-074","AO-264","AO-265","AO-266","AO-267","AO-268","AO-269","AO-270","AO-271","AO-272"]},
+{"id":"AOF-5.1","exam":"CCAO-F","domain":"a6","name":"Project configuration","text":"Configure a Project's instructions, knowledge, Skills and memory for a recurring use case, keeping unrelated work apart.","questions":["AO-039","AO-044","AO-075","AO-301","AO-302","AO-303","AO-304","AO-305","AO-306","AO-307","AO-308"]},
+{"id":"AOF-5.2","exam":"CCAO-F","domain":"a6","name":"Connectors and knowledge","text":"Choose between uploads and connectors and keep connected knowledge current and free of noise.","questions":["AO-040","AO-043","AO-076","AO-309","AO-310","AO-311","AO-312","AO-313","AO-314","AO-315","AO-316"]},
+{"id":"AOF-5.3","exam":"CCAO-F","domain":"a6","name":"Persistent-instruction design","text":"Divide work between persistent instructions and per-request prompts so repeated outputs stay consistent.","questions":["AO-042","AO-077","AO-078","AO-317","AO-318","AO-319","AO-320","AO-321","AO-322","AO-323","AO-324"]},
+{"id":"AOF-5.4","exam":"CCAO-F","domain":"a6","name":"Configuration lifecycle and degradation","text":"Trace a decline in an established setup to the layer responsible (instructions, knowledge, Skill version or memory) and restore it.","questions":["AO-041","AO-045","AO-055","AO-059","AO-325","AO-326","AO-327","AO-328","AO-329","AO-330","AO-331","AO-332"]},
+{"id":"AOF-6.1","exam":"CCAO-F","domain":"a3","name":"Use-case appropriateness","text":"Classify a use case as appropriate, appropriate with safeguards, or inappropriate, including trust in third-party Skills and connectors.","questions":["AO-047","AO-052","AO-079","AO-080","AO-333","AO-334","AO-335","AO-336","AO-337","AO-338","AO-339","AO-340","AO-341","AO-342","AO-343","AO-344"]},
+{"id":"AOF-6.2","exam":"CCAO-F","domain":"a3","name":"Data protection in practice","text":"Classify, redact and limit sensitive data, and use memory and incognito controls in line with policy.","questions":["AO-046","AO-049","AO-051","AO-054","AO-081","AO-345","AO-346","AO-347","AO-348","AO-349","AO-350","AO-351","AO-352","AO-353","AO-354","AO-355","AO-356","AO-357"]},
+{"id":"AOF-6.3","exam":"CCAO-F","domain":"a3","name":"Policy, ethics, and diligence","text":"Find compliance gaps, ethical risks and lapses in diligence, and tell a policy gap from a training gap.","questions":["AO-048","AO-050","AO-053","AO-082","AO-083","AO-358","AO-359","AO-360","AO-361","AO-362","AO-363","AO-364","AO-365","AO-366","AO-367","AO-368","AO-369"]}
 );

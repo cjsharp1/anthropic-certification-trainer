@@ -490,8 +490,8 @@ O.renderSim();
 const dvStart = textOf(BY_ID.simStartBody);
 /* The lede used to be one hard-coded sentence about drawing 4 of 6
    scenarios. On CCDV-F, which names none, that would describe the wrong exam. */
-ok(/53 questions in 120 minutes across eight domains/.test(dvStart),
-   'the start screen describes a 53-question, 120-minute paper across eight domains');
+ok(/70 questions in 120 minutes across eight domains/.test(dvStart),
+   'the start screen describes a 70-question, 120-minute paper across eight domains');
 ok(/select more than one answer/.test(dvStart), 'and says some questions ask for more than one answer');
 ok(!/scenarios and asks/.test(dvStart), 'and says nothing about drawing scenarios');
 ok(/every domain can fill its share/.test(dvStart), 'the bank line counts domains against their shares');
@@ -501,10 +501,10 @@ ok(BY_ID.simSub.textContent === 'Weighted by domain, as the real CCDV-F paper is
 
 O.simStart('practice', {});
 const DP = O.getSIM();
-ok(DP.total === 53 && DP.list.every(it => it.q.exam === 'CCDV-F'), 'a practice paper has 53 CCDV-F questions');
+ok(DP.total === 70 && DP.list.every(it => it.q.exam === 'CCDV-F'), 'a practice paper has 70 CCDV-F questions');
 ok(BY_ID.simBlockLabel.hidden === true && BY_ID.simScenario.hidden === true,
    'with no scenario, the question shows only "Question n of N"');
-ok(/Question 1 of 53/.test(BY_ID.simProg.textContent), 'and the count reads ' + BY_ID.simProg.textContent);
+ok(/Question 1 of 70/.test(BY_ID.simProg.textContent), 'and the count reads ' + BY_ID.simProg.textContent);
 
 /* Multi-select in practice. Grading waits until the reader holds as many
    picks as the question asks for; grading on the first click, as a

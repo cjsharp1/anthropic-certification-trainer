@@ -3,14 +3,17 @@
  *
  * Option lengths are balanced deliberately so "pick the longest" does not pay.
  *
- *   v3 Agents and Workflows (14.7%)      v1 Applications and Integration (33.1%)
- *   v7 Claude Code (3.1%)                v8 Eval, Testing, Debugging (2.6%)
- *   v2 Model Selection (16.8%)           v4 Prompt and Context Eng. (11%)
- *   v6 Security and Safety (8.1%)        v5 Tools and MCPs (10.6%)
+ * Domain weights are exam guide v1.1's (effective 2026-12-07); entries added
+ * for it carry volatile and contentDate where they rest on product details.
+ *
+ *   v3 Agents and Workflows (17%)        v1 Applications and Integration (20%)
+ *   v7 Claude Code (8%)                  v8 Eval, Testing, and Debugging (10%)
+ *   v2 Model Selection (12%)             v4 Prompt and Context Eng. (15%)
+ *   v6 Security and Safety (8%)          v5 Tools and MCP (10%)
  */
 QUESTIONS.push(
 
-/* ---- v1: Applications and Integration (33.1%) ---- */
+/* ---- v1: Applications and Integration (20%) ---- */
 
 { id:"hdv-v1-01", exam:"CCDV-F", d:"v1", heldOut:true, kind:"recall",
   q:"Your application receives <code>stop_reason: \"max_tokens\"</code>. What has happened?",
@@ -174,7 +177,17 @@ QUESTIONS.push(
   opts:["Treat it as a client bug, since something in the request provoked it","Back off and retry, since the service is temporarily overloaded","Fail over to a smaller tier, since capacity there is less contended","Reduce the request size, since volume is what triggers the overload"],
   why:"<code>529</code> reports transient overload on the service side, so backoff and retry is the designed response. It is not caused by the request's size or shape, and permanently downgrading tier over a transient condition is an overreaction."},
 
-/* ---- v2: Model Selection and Optimization (16.8%) ---- */
+{ id:"hdv-v1-21", exam:"CCDV-F", d:"v1", heldOut:true, kind:"scenario",
+  q:"A spreadsheet uploaded through the Files API fails with a <code>400</code> when its <code>file_id</code> is referenced in a <code>document</code> block. What is the correct way to give Claude the data?",
+  a:1,
+  opts:["Upload it again with an <code>application/pdf</code> content type so the block accepts it",
+        "Pass it to the code execution tool in a <code>container_upload</code> block, or convert it to text",
+        "Retry the request with backoff, since file references fail transiently after an upload",
+        "Reference the same <code>file_id</code> in an <code>image</code> block instead of a document block"],
+  why:"<code>document</code> blocks accept PDF and plain text, and <code>image</code> blocks accept images. A spreadsheet is analyzed with code execution through a <code>container_upload</code> block, or converted to text first. Relabeling the file or retrying sends the same mismatch again.",
+  volatile:true, contentDate:"2026-12-01" },
+
+/* ---- v2: Model Selection and Optimization (12%) ---- */
 
 { id:"hdv-v2-01", exam:"CCDV-F", d:"v2", heldOut:true, kind:"scenario",
   q:"A classification step runs on every inbound message at high volume. How should the tier be chosen?",
@@ -263,7 +276,7 @@ QUESTIONS.push(
         "Combine both steps into one call so the context is shared"],
   why:"Mixed tiers are the point of having a range: the volume step runs cheaply and the judgment step gets the capability it needs. Uniform tiering overpays or underperforms, and merging the steps forces one choice on both."},
 
-/* ---- v3: Agents and Workflows (14.7%) ---- */
+/* ---- v3: Agents and Workflows (17%) ---- */
 
 { id:"hdv-v3-01", exam:"CCDV-F", d:"v3", heldOut:true, kind:"recall",
   q:"What distinguishes an agent from a prompt chain?",
@@ -334,7 +347,35 @@ QUESTIONS.push(
   opts:["In your code, outside the loop, where the model cannot route around it","In the system prompt, near the top, where the model is told to always do it","As a required tool, declared first, which the agent must call before finishing","In a check afterwards, outside the run, which reports whether it happened"],
   why:"A mandatory step belongs in the deterministic part of the system — an agent can always choose a different path, however the prompt is worded. Checking afterwards detects the omission once it has already happened."},
 
-/* ---- v4: Prompt and Context Engineering (11%) ---- */
+{ id:"hdv-v3-10", exam:"CCDV-F", d:"v3", heldOut:true, kind:"scenario",
+  q:"An agent must run for hours at a time, cloning repositories and running tests, and nothing requires it to run on the team's own infrastructure. The team does not want to build or operate the agent loop or the sandbox. Which execution environment fits?",
+  a:2,
+  opts:["A self-hosted Agent SDK harness on a container cluster the team builds and patches",
+        "A Messages API loop inside a serverless function with a fifteen-minute time limit",
+        "A managed agent runtime that hosts both the agent loop and a per-session sandbox",
+        "Claude Code started by cron on a developer workstation that stays on overnight"],
+  why:"A managed, sandboxed runtime such as Claude Managed Agents runs the harness and the sandbox for you, which is what the team wants when no policy requires self-hosting. A self-hosted harness fits when data, tools or execution must stay inside your own environment.",
+  volatile:true, contentDate:"2026-12-01" },
+
+{ id:"hdv-v3-11", exam:"CCDV-F", d:"v3", heldOut:true, kind:"recall",
+  q:"In a Claude Agent SDK application, what makes a required action, such as auditing every file write, happen deterministically rather than at the model's discretion?",
+  a:0,
+  opts:["A hook registered on the matching tool event, which runs code every time the event fires",
+        "A system prompt instruction that lists the action as mandatory for every file the agent writes",
+        "A dedicated tool for the action whose description tells the model to call it after each write",
+        "A larger model tier, which follows instructions about required steps more consistently"],
+  why:"Hooks such as <code>PreToolUse</code> and <code>PostToolUse</code> are run by the harness on every matching event, so the action no longer depends on the model choosing it. Prompts, tool descriptions and model choice all leave the step to the model."},
+
+{ id:"hdv-v3-12", exam:"CCDV-F", d:"v3", heldOut:true, kind:"scenario",
+  q:"A trace shows each research subagent returning its full 30,000-token search transcript to the orchestrator, which runs out of context after the fourth subagent. Which pattern is misapplied?",
+  a:3,
+  opts:["Memory: the orchestrator should store each transcript in a database before it reads it",
+        "Loop termination: the orchestrator should stop after a fixed number of subagent calls",
+        "Tool design: the search tool should return more results per call to reduce round trips",
+        "Subagent isolation: each subagent should return a condensed finding, not its transcript"],
+  why:"The point of a subagent is to do noisy work in its own context and hand back only the result. Returning the whole transcript imports that noise into the orchestrator, defeating the isolation the pattern exists to provide."},
+
+/* ---- v4: Prompt and Context Engineering (15%) ---- */
 
 { id:"hdv-v4-01", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
   q:"A prompt works on short inputs and degrades on long ones. What usually helps most?",
@@ -399,7 +440,35 @@ QUESTIONS.push(
         "Ask the model to confirm the instruction before acting on the text"],
   why:"Clear delimiting plus an explicit statement of status is the standard mitigation for injection through user content. Stripping imperatives is brittle, and the system prompt carries more authority, not less."},
 
-/* ---- v5: Tools and MCPs (10.6%) ---- */
+{ id:"hdv-v4-09", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
+  q:"A support bot must answer only from the knowledge-base articles supplied in each request. Which request design best prevents invented answers?",
+  a:1,
+  opts:["Ask the model to answer accurately and to be careful about anything it is unsure of",
+        "Limit answers to the articles, require a cited passage, and define a 'not found' reply",
+        "Ask the model to give a confidence score and hide any answer scored below a threshold",
+        "Add web search so the model can fill in any gaps that the supplied articles leave uncovered"],
+  why:"Grounding needs three parts: a rule to use only the supplied documents, a citation to the supporting passage, and an explicit response for when the documents do not contain the answer. Without a permitted 'not found', the model is pushed to fill the gap."},
+
+{ id:"hdv-v4-10", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
+  q:"A document archive of about two million pages grows every day. Should an assistant that answers questions about it receive the full archive in context or retrieved passages?",
+  a:3,
+  opts:["The full archive, cached once, since caching makes every repeated read inexpensive",
+        "The full archive, split across several parallel requests whose answers are merged",
+        "Neither: the assistant should answer from its training data and cite the archive by name",
+        "Retrieved passages, since the corpus far exceeds the context window and changes daily"],
+  why:"Supplying everything in context works when the corpus fits comfortably and changes rarely, so caching pays off. An archive far larger than any context window, changing daily, calls for retrieving only the relevant passages."},
+
+{ id:"hdv-v4-11", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
+  q:"Structured outputs guarantee that a response matches your JSON schema. Which check still belongs in your own code?",
+  a:0,
+  opts:["Business-rule validation of the values, such as totals matching their line items",
+        "Checking that every required field is present and has the type the schema declares",
+        "Stripping markdown code fences from around the JSON before parsing the response",
+        "Retrying the request whenever the response cannot be parsed as valid JSON"],
+  why:"The schema constraint already guarantees shape, required fields and types. What it cannot express is whether well-formed values are correct, so rules such as arithmetic consistency or date ranges must be validated in code.",
+  volatile:true, contentDate:"2026-12-01" },
+
+/* ---- v5: Tools and MCP (10%) ---- */
 
 { id:"hdv-v5-01", exam:"CCDV-F", d:"v5", heldOut:true, kind:"recall",
   q:"What does the model use to decide whether to call a tool?",
@@ -455,7 +524,17 @@ QUESTIONS.push(
   opts:["The model tier, which may simply not be capable enough for the task","The system prompt, which may not explain what the tool's output means","The result's own shape, meaning whether it says plainly what happened","The input schema, which may be permitting malformed arguments through"],
   why:"Misreading usually traces to a result that is ambiguous, unlabelled or buried in structure. Making the outcome explicit fixes it more often than a stronger model or more prompt text does."},
 
-/* ---- v6: Security and Safety (8.1%) ---- */
+{ id:"hdv-v5-08", exam:"CCDV-F", d:"v5", heldOut:true, kind:"scenario",
+  q:"An MCP server must be shared over the network by many users, each of whom may see only their own records. Which transport and authentication fit?",
+  a:3,
+  opts:["stdio, with a shared service token copied into every user's client configuration",
+        "stdio, launched on a shared host that every user connects to over remote desktop",
+        "Streamable HTTP, with a single shared API key that every client sends on each request",
+        "Streamable HTTP, with OAuth-based authorization issuing tokens scoped to each user"],
+  why:"stdio suits a local server launched by one client. A shared remote server uses Streamable HTTP, and the MCP authorization flow, built on OAuth, ties each request to a user so the server can enforce per-user access. A shared key or token cannot distinguish users.",
+  volatile:true, contentDate:"2026-12-01" },
+
+/* ---- v6: Security and Safety (8%) ---- */
 
 { id:"hdv-v6-01", exam:"CCDV-F", d:"v6", heldOut:true, kind:"recall",
   q:"What is prompt injection?",
@@ -499,7 +578,17 @@ QUESTIONS.push(
         "Deleting the conversation history once the response is received"],
   why:"Minimizing what is sent reduces exposure at the point it is created, which the other measures do not. Transport is already encrypted, a policy clause is disclosure rather than protection, and deletion comes after the data has left."},
 
-/* ---- v7: Claude Code (3.1%) ---- */
+{ id:"hdv-v6-06", exam:"CCDV-F", d:"v6", heldOut:true, kind:"scenario",
+  q:"A production service needs to call the Messages API. Which credential fits?",
+  a:2,
+  opts:["The organization's Admin API key, kept in an environment variable on the server",
+        "One API key shared by development, staging and production, rotated once a year",
+        "An API key scoped to the production workspace, held server-side and monitored",
+        "A personal API key belonging to the engineer who owns the production service"],
+  why:"Admin keys manage the organization and cannot call the Messages API. A workspace-scoped key per environment limits the blast radius of a leak, keeps environments separate and can be rotated and monitored without touching anything else.",
+  volatile:true, contentDate:"2026-12-01" },
+
+/* ---- v7: Claude Code (8%) ---- */
 
 { id:"hdv-v7-01", exam:"CCDV-F", d:"v7", heldOut:true, kind:"recall",
   q:"What is <code>CLAUDE.md</code> used for?",
@@ -519,7 +608,47 @@ QUESTIONS.push(
         "A review step that checks generated code against the conventions"],
   why:"Committing the file makes the context travel with the repository, so every session picks it up without anyone remembering. Personal configuration drifts and per-session restatement fails under time pressure."},
 
-/* ---- v8: Eval, Testing, and Debugging (2.6%) ---- */
+{ id:"hdv-v7-03", exam:"CCDV-F", d:"v7", heldOut:true, kind:"recall",
+  q:"Which Claude Code permission mode denies anything that would prompt for approval while still allowing pre-approved tools, making it suited to locked-down CI?",
+  a:3,
+  opts:["<code>acceptEdits</code>",
+        "<code>plan</code>",
+        "<code>bypassPermissions</code>",
+        "<code>dontAsk</code>"],
+  why:"<code>dontAsk</code> runs only reads and tools you have pre-approved, and denies everything else instead of prompting. <code>acceptEdits</code> auto-approves edits, <code>plan</code> is for exploring before changing anything, and <code>bypassPermissions</code> lets everything run and belongs only in isolated sandboxes.",
+  volatile:true, contentDate:"2026-12-01" },
+
+{ id:"hdv-v7-04", exam:"CCDV-F", d:"v7", heldOut:true, kind:"scenario",
+  q:"A project's <code>CLAUDE.md</code> says never to edit files under <code>migrations/</code>, yet Claude Code occasionally does. What actually enforces the rule?",
+  a:0,
+  opts:["A permission deny rule or a <code>PreToolUse</code> hook that blocks edits to that path",
+        "Moving the rule to the top of <code>CLAUDE.md</code> and writing it in capital letters",
+        "Copying the rule into <code>CLAUDE.local.md</code> so it is read after the project file",
+        "Restating the rule in a skill that Claude loads whenever it plans a database change"],
+  why:"<code>CLAUDE.md</code>, local instructions and skills are context that Claude follows as guidance, not enforcement. A deny rule in settings or a <code>PreToolUse</code> hook blocks the edit no matter what Claude decides.",
+  volatile:true, contentDate:"2026-12-01" },
+
+{ id:"hdv-v7-05", exam:"CCDV-F", d:"v7", heldOut:true, kind:"scenario",
+  q:"Most of a 400-line <code>CLAUDE.md</code> is frontend conventions that matter only under <code>web/</code>. What keeps them available without loading them into backend work?",
+  a:2,
+  opts:["Pulling them back into <code>CLAUDE.md</code> from a separate file with an <code>@path</code> import",
+        "Moving them into <code>.claude/settings.json</code> so they apply without using context",
+        "A rule file in <code>.claude/rules/</code> whose <code>paths</code> frontmatter matches <code>web/</code>",
+        "A skill with model invocation disabled, which a developer runs when doing frontend work"],
+  why:"Path-scoped rules load only when Claude works with matching files. Imports still load every session, settings hold configuration rather than guidance, and a user-only skill applies only when someone remembers to invoke it.",
+  volatile:true, contentDate:"2026-12-01" },
+
+{ id:"hdv-v7-06", exam:"CCDV-F", d:"v7", heldOut:true, kind:"recall",
+  q:"When does the full content of a Claude Code skill enter the context window?",
+  a:1,
+  opts:["At the start of every session, along with the content of every <code>CLAUDE.md</code> file",
+        "Only when it is invoked or judged relevant; until then, only its description loads",
+        "Only when a hook fires that names the skill in its configuration for that event",
+        "Never: a skill runs as a separate process and returns only its final output"],
+  why:"Skills load progressively: names and descriptions are in context so Claude knows they exist, and the full instructions load when a user invokes the skill or Claude judges it relevant. That is why skills suit occasional procedures better than <code>CLAUDE.md</code>.",
+  volatile:true, contentDate:"2026-12-01" },
+
+/* ---- v8: Eval, Testing, and Debugging (10%) ---- */
 
 { id:"hdv-v8-01", exam:"CCDV-F", d:"v8", heldOut:true, kind:"scenario",
   q:"You are building an evaluation set for a production prompt. What matters most?",
@@ -531,6 +660,51 @@ QUESTIONS.push(
   q:"Why is an eval set run before changing a prompt or model?",
   a:3,
   opts:["It establishes whether the change reduces token cost","It is required before a model version can be pinned","It demonstrates that the configuration currently in production is correct","Without a baseline there is nothing to compare the change against"],
-  why:"Improvement is only visible relative to a measured starting point — without one, a change that fixes two cases and breaks three looks like progress. The baseline is what makes the comparison possible."}
+  why:"Improvement is only visible relative to a measured starting point — without one, a change that fixes two cases and breaks three looks like progress. The baseline is what makes the comparison possible."},
+
+{ id:"hdv-v8-03", exam:"CCDV-F", d:"v8", heldOut:true, kind:"scenario",
+  q:"A team uses an LLM-as-judge to score its assistant's answers, but nobody knows whether the scores mean anything. What establishes that they do?",
+  a:1,
+  opts:["Running the judge on a more capable model tier than the assistant it is grading",
+        "Comparing its scores with human labels on a sample and measuring their agreement",
+        "Asking the judge to explain each score and checking that the explanations sound right",
+        "Averaging several judge runs per answer so that random variation cancels out"],
+  why:"A judge is calibrated against human-labeled data: people score a representative sample with the same rubric, and the judge's agreement with them shows whether, and where, it can be trusted. Capability, explanations and averaging do not show that it measures the right thing."},
+
+{ id:"hdv-v8-04", exam:"CCDV-F", d:"v8", heldOut:true, kind:"recall",
+  q:"What is a golden set?",
+  a:3,
+  opts:["The outputs the current production prompt produces, saved as the expected answers for later runs",
+        "A list of the best responses the model has produced, used as few-shot examples",
+        "A large synthetic dataset that the model generates to cover every field of the output schema",
+        "A fixed, representative set of inputs with verified expected outputs, scored on every change"],
+  why:"A golden set is a stable yardstick: real, representative inputs, including hard cases, whose expected outputs were verified independently. Saving current outputs as truth locks in today's errors, and synthetic data alone misses real-world variety."},
+
+{ id:"hdv-v8-05", exam:"CCDV-F", d:"v8", heldOut:true, kind:"scenario",
+  q:"An agent tells a user \"Done, your meeting is booked,\" but no calendar event exists, and the trace shows no tool call at all. What failure mode is this?",
+  a:0,
+  opts:["Model output: it claimed an action it never took, a hallucinated completion",
+        "Integration layer: the calendar tool failed and its handler hid the error from it",
+        "Integration layer: the tool result was dropped before it reached the model",
+        "Context loss: the booking request fell out of context before it was handled"],
+  why:"With no tool call in the trace, nothing in the integration layer ran or failed. The model reported a completion it never performed, which is a model-output failure; the fix targets when and how it acts and requires confirmations to come from tool results."},
+
+{ id:"hdv-v8-06", exam:"CCDV-F", d:"v8", heldOut:true, kind:"scenario",
+  q:"Every failing request in a log ends with <code>stop_reason: \"end_turn\"</code> and valid JSON containing all fields, yet the stored records are missing fields. Where is the fault?",
+  a:2,
+  opts:["In the model output, which is drifting from the schema on longer requests",
+        "In the prompt, which needs clearer instructions about which fields are required",
+        "In the integration layer, which loses fields between parsing and storage",
+        "In the model's sampling, which produces different fields on each request"],
+  why:"The model returned complete, valid output, so the defect lies downstream, in the code that parses, maps or writes it. Checking what the model actually returned against what was stored isolates the layer before any fix is chosen."},
+
+{ id:"hdv-v8-07", exam:"CCDV-F", d:"v8", heldOut:true, kind:"recall",
+  q:"Which TWO of these are failure modes that originate in the model's output rather than in the integration layer?",
+  multi:true, a:[0,3],
+  opts:["Refusing a task that is permitted and within the application's scope",
+        "A tool handler that reports success after the downstream API returns 500",
+        "A retry loop that resends a <code>400</code> request until the limit is hit",
+        "Output whose format drifts from the format the prompt specified"],
+  why:"Refusal and format drift are behaviors of the model's response. A handler that masks a downstream failure and a retry loop that resends a permanently invalid request are defects in the code around the model, and are fixed there."}
 
 );

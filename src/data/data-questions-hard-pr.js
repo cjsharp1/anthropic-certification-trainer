@@ -8,7 +8,7 @@
  */
 QUESTIONS.push(
 
-/* ---- p1: Integration (19%) ---- */
+/* ---- p1: Integration (21%) ---- */
 
 { id:"hd-p1-01", exam:"CCAR-P", d:"p1", difficulty:"hard", kind:"scenario",
   q:"A design puts a 2-second SLA on a user-facing path backed by a model call whose p99 is 6 seconds. The team proposes a 2-second timeout with a cached previous answer as the fallback. What should the review raise?",
@@ -31,7 +31,16 @@ QUESTIONS.push(
   opts:["The model version and the prompt version in force at the time, without which you cannot show that today's reconstruction matches what actually ran.","The reasoning the model gave at the time, without which you can show what was produced but never show why it was produced that way.","Nothing material is missing: the inputs and the response together are the decision, and re-running them today demonstrates the same behavior.","An approver's sign-off, without which the record shows what the system did but not that any person accepted it at the time."],
   why:"A template and a response do not identify what ran: the template has changed since, and so has the model. Re-running today produces a result from today's system, which is a different claim from the one the audit is asking you to support. The fourth option names something that should also exist and is about authorization rather than reconstruction. The second is the tempting one — the model's stated reasoning reads like an explanation and is a plausible narrative, not a record of what determined the output."},
 
-/* ---- p2: Solution Design & Architecture (17%) ---- */
+{ id:"hd-p1-04", exam:"CCAR-P", d:"p1", difficulty:"hard", kind:"scenario",
+  q:"A payments agent calls a charge tool whose provider offers no idempotency support, though its API can list an account's recent charges with the reference attached to each. Traces show 0.3% of charges time out, and the loop retries them, which occasionally produces a double charge. The provider cannot be changed this quarter. Which control should the review require?",
+  a:0,
+  opts:["Record each intent under a client-generated key before calling, and on a timeout ask the provider whether that charge landed before retrying.",
+        "Disable retries on the charge tool and send every timeout to a human operator, since a missed charge is cheaper to fix than a duplicate one.",
+        "Raise the tool timeout well above the provider's p99, so the timeouts that trigger a retry become rare enough that duplicates stop mattering.",
+        "Put each charge behind a human approval step, so that a person confirms it and can spot a likely duplicate before it reaches the provider."],
+  why:"Without provider-side idempotency the system has to supply it: a local intent record keyed before the side effect, and a reconcile step that asks whether the charge already landed before any retry. That keeps the retry for the common case where the call genuinely failed. The second option is defensible and over-corrects, turning 0.3% of charges into manual work and treating a recoverable ambiguity as unrecoverable. The third narrows the window without closing it. The fourth adds a gate that cannot see what the provider did with the timed-out call."},
+
+/* ---- p2: Solution Design and Architecture (18%) ---- */
 
 { id:"hd-p2-01", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario",
   q:"A client asks for a multi-agent system. The work is a five-step pipeline with a known order. They have read about agents and are enthusiastic. What does the engagement call for?",
@@ -54,7 +63,16 @@ QUESTIONS.push(
   opts:["When the privileges genuinely differ, because a single agent holds the union of them and one confused run or injection can reach all eight tools.","When the team is large enough that three agents can be owned and operated separately without the coordination overhead becoming its own bottleneck.","When the task is complex enough that a single agent's context would otherwise fill with material drawn from unrelated parts of the same work.","Whenever billing is involved at all, since financial operations should always be isolated from the rest of a system as a matter of standing policy."],
   why:"Splitting by privilege converts a design question into a containment one: with one agent, a successful injection during a support interaction reaches billing authority it never needed. The third option is a genuine reason to split and a weaker one, since context can be managed within a single agent. The second is about team structure rather than the system. The fourth reaches the right answer here by a rule that would also split things that do not need splitting."},
 
-/* ---- p3: Evaluation, Testing & Optimization (16%) ---- */
+{ id:"hd-p2-04", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario", volatile:true, contentDate:"2026-12-01",
+  q:"A financial services client uses Claude Platform on AWS under a zero-data-retention arrangement with Anthropic, and wants an agent that runs multi-hour reconciliation jobs that execute code. It wants to keep AWS billing and has a small platform team. The proposal is hosted Claude Managed Agents on that platform, with sessions in Anthropic's cloud sandbox. What should the review conclude?",
+  a:1,
+  opts:["Approve it: the platform bills through AWS, and the managed harness spares a small team from running an agent loop and a sandbox of its own.",
+        "Reject the hosted runtime: its sessions persist server-side outside ZDR, so the loop must run on infrastructure the client itself controls.",
+        "Approve it with PII redaction on every input, since the ZDR arrangement is met so long as no personal data ever enters an agent session.",
+        "Reject the platform: only the first-party Anthropic API supports agent loops that execute code, so AWS billing has to be given up here."],
+  why:"The binding constraint is the ZDR arrangement: hosted Managed Agents stores conversation history, sandbox state and outputs server-side and is not ZDR-eligible, and neither is the server-side code execution tool, so the convenience of the harness cannot win. A runtime the client hosts, such as an Agent SDK loop running code in its own sandbox and calling the Messages API on Claude Platform on AWS, or self-hosted Managed Agents, keeps agent state in the client's custody and keeps AWS billing. The first option is right about everything except the constraint that decides it. Redaction lowers sensitivity without changing what is retained, and the fourth is simply untrue, since the platform serves the Messages API, code execution and Managed Agents alike."},
+
+/* ---- p3: Evaluation, Testing, and Optimization (17%) ---- */
 
 { id:"hd-p3-01", exam:"CCAR-P", d:"p3", difficulty:"hard", kind:"scenario",
   q:"Prompt A scores 91% and prompt B 93% on a 60-case eval. A team proposes shipping B. What is the sound reading?",
@@ -68,7 +86,16 @@ QUESTIONS.push(
   opts:["Thirty cases is far too small a sample to validate a judge, and the agreement rate needs several hundred before it can mean very much.","Agreement at 29 of 30 sits within noise of the 96% the judge reported, so the sample has confirmed the judge's number rather than its judgment.","The sample should have been drawn from the cases the judge marked as failures, since agreement on the passes is by far the easier half.","It validates the judge on the distribution sampled, so a blind spot shared with the generator stays invisible"],
   why:"Calibrating a judge against human labels is the right practice and what it establishes depends entirely on what was sampled. A judge sharing the generator's blind spot is systematically wrong in the same direction, and a sample from the same distribution agrees with it in the same direction. The third option is a good idea and addresses a different weakness. The first names a real concern about sample size that is secondary to what the sample was drawn from."},
 
-/* ---- p4: Governance, Safety & Risk Management (14%) ---- */
+{ id:"hd-p3-03", exam:"CCAR-P", d:"p3", difficulty:"hard", kind:"scenario",
+  q:"Two prompts for a classification task must be compared within a budget of 1,200 model calls. Pilot runs show the same prompt flips its label on about 15% of cases between runs, and deployed traffic spans 12 categories of very different frequency. The review must also show which individual cases each prompt gets right reliably rather than by chance. Which design gives the most interpretable comparison?",
+  a:3,
+  opts:["1,200 distinct cases drawn at random from traffic, run once and split evenly between the prompts, so coverage of the distribution is widest.",
+        "40 cases from the hardest categories, each run 15 times under both prompts, since a variance estimate is only trustworthy with many trials.",
+        "600 cases stratified across the categories and run once under both prompts, letting the larger set average the label flips away as noise.",
+        "200 cases stratified across the 12 categories, run three times under both prompts and compared case by case on per-case pass rates."],
+  why:"With 15% of labels flipping between runs, one trial per case mixes the prompt's effect with sampling noise; three trials under each prompt give per-case rates and a measured variance, and a paired comparison on the same cases is far more sensitive than two separate samples. Stratifying keeps rare categories represented. The 600-case design is the strongest distractor: more distinct cases do tighten the aggregate estimate, but with one trial per case it cannot tell a case a prompt reliably fixes from one that flipped by chance, which the review explicitly needs. The 40-case design measures variance well on a distribution that is not the deployed one."},
+
+/* ---- p4: Governance, Safety, and Risk Management (16%) ---- */
 
 { id:"hd-p4-01", exam:"CCAR-P", d:"p4", difficulty:"hard", kind:"scenario",
   q:"A system recommends which loan applications proceed to manual underwriting. A human approves every recommendation before it takes effect. In practice approval takes a few seconds and is almost never refused. Is the control sound?",
@@ -85,7 +112,16 @@ QUESTIONS.push(
   opts:["A rollback plan, since an aggregate score cannot anticipate every possible behavior change, and the ability to revert is what makes adoption safe.","A period of parallel running, with both of the versions scored against live production traffic before the older one is retired completely.","Re-validating the safety cases specifically, because the controls were tuned against the old version's behavior on exactly the edges an aggregate hides.","Sign-off from the risk function, since a version change inside a regulated domain is a change of record whatever the evaluations happen to show."],
   why:"An aggregate holds while a low-volume, high-consequence category moves — and in a regulated domain those categories are the ones the controls exist for. The safeguards were tuned against the old version's behavior on those edges, so the same score does not mean the same safety. The other three are all things a mature process would also do, and each is a procedural wrapper around the technical question rather than an answer to it."},
 
-/* ---- p5: Stakeholder Communication & Lifecycle (14%) ---- */
+{ id:"hd-p4-03", exam:"CCAR-P", d:"p4", difficulty:"hard", kind:"scenario", volatile:true, contentDate:"2026-12-01",
+  q:"A multi-tenant HR platform must evidence to auditors that each tenant's employee data is processed only in the US, is not retained by the model provider, and is never visible to another tenant. Which control set evidences all three obligations?",
+  a:2,
+  opts:["Encryption in transit and at rest, PII redaction before each request, role-based access for staff, and a signed data processing agreement.",
+        "A US-region deployment, thirty-day log retention with automated deletion, a shared index with tenant tags, and quarterly access reviews.",
+        "US-pinned inference, ZDR covering every feature in use, tenant scoping enforced by the server, and audit logs kept per tenant.",
+        "A system prompt forbidding cross-tenant disclosure, US-only inference, redaction of names and identifiers, and audit logs of each request."],
+  why:"Each obligation needs its own control and its own evidence: inference geography or the surface's regional configuration for processing location, a ZDR arrangement checked against the features actually used for retention, and isolation the server enforces from the authenticated tenant for visibility, with audit logs showing each held. The fourth option is closest and fails on isolation, because a prompt instruction is a behavior rather than a control, and on retention, because redaction changes what is sent, not what the provider keeps. The first never addresses where processing happens or provider retention. The second retains data for thirty days and relies on tags in a shared index the application may or may not filter on."},
+
+/* ---- p5: Stakeholder Communication and Lifecycle Management (7%) ---- */
 
 { id:"hd-p5-01", exam:"CCAR-P", d:"p5", difficulty:"hard", kind:"scenario",
   q:"An executive asks for the cost of a rollout. Your pilot ran 400 requests at $0.012 each. Projected volume is 90,000 a month. What do you present?",
@@ -102,7 +138,7 @@ QUESTIONS.push(
   opts:["The inputs or the expectations have moved, which is what pinning cannot protect against and what continuous measurement exists to catch.","The pinned version has been silently migrated, since providers retire versions over time and route pinned requests on to a successor model.","The evaluation suite stopped running at some point, and a regression has been quietly accumulating ever since without anyone noticing it.","Usage has grown to the point where latency has degraded, and users are reporting that slowdown to you as a drop in output quality."],
   why:"Pinning holds the system still; it does nothing about the world moving around it. Six months is ample for the input mix to broaden and for expectations to rise as people get used to the thing. The second option describes something that would be announced rather than silent. The third and fourth are worth checking and each would leave a trace — a stopped job, a latency graph — whereas drift leaves nothing but the complaints."},
 
-/* ---- p6: Claude Models, Prompting & Context Engineering (13%) ---- */
+/* ---- p6: Claude Models, Prompting, and Context Engineering (13%) ---- */
 
 { id:"hd-p6-01", exam:"CCAR-P", d:"p6", difficulty:"hard", kind:"scenario",
   q:"Four teams have written their own prompt for the same underlying task, with varying quality. An architect proposes a central team owning all prompts. What is the better structure?",
@@ -119,7 +155,7 @@ QUESTIONS.push(
         "Evaluation coverage, since a suite written against current behavior cannot tell which of eighteen months of exceptions are still doing work."],
   why:"Accumulated exceptions do not sit inertly: they dilute the directives that still matter, which makes behavior less predictable and every subsequent change harder to reason about. The second option states the real cost of pruning and uses it to argue for never pruning, which is how prompts become unmaintainable. Token cost and eval coverage are both true and both consequences of the same underlying problem rather than the problem itself."},
 
-/* ---- p7: Developer Productivity & Operational Enablement (7%) ---- */
+/* ---- p7: Developer Productivity and Operational Enablement (8%) ---- */
 
 { id:"hd-p7-01", exam:"CCAR-P", d:"p7", difficulty:"hard", kind:"scenario",
   q:"Leadership wants the ROI of an AI tooling rollout. Adoption is 85%, generated line counts are up sharply, and developer survey sentiment is positive. What is missing from this picture?",

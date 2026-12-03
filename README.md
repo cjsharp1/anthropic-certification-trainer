@@ -1,6 +1,6 @@
 # Anthropic Certification Trainer
 
-A self-contained study app for the four Anthropic Claude certifications. Open
+A self-contained study app for the five Anthropic Claude certifications. Open
 `app/index.html` in a browser — no install, no server, no build step. Progress
 saves to browser localStorage, so use the same browser each time.
 
@@ -25,30 +25,36 @@ readiness progression, not a required sequence.
 
 | Level | Code | Certification | Items | Fee | Recommended experience |
 |---|---|---|---|---|---|
-| 1 | **CCAO-F** | Associate — Foundations | 60 | $99 | None |
-| 2 | **CCDV-F** | Developer — Foundations | 53 | $125 | 1-5 yrs SWE, 6+ months Claude |
+| 1 | **CCAO-F** | Associate — Foundations | 70 | $99 | None |
+| 2 | **CCDV-F** | Developer — Foundations | 70 | $125 | 1-5 yrs SWE, 6+ months Claude |
 | 2 | **CCAR-F** | Architect — Foundations | 60 | $125 | 6+ months Claude (API/SDK/Code/MCP) |
-| 3 | **CCAR-P** | Architect — Professional | 63 | $175 | 3+ yrs systems architecture |
+| 3 | **CCAR-P** | Architect — Professional | 70 | $175 | 3+ yrs systems architecture |
+| 3 | **CCDV-P** | Developer — Professional | 70 | $175 | Senior engineers operating Claude in production |
+
+**These are the exams from 2026-12-07.** That day CCAO-F, CCDV-F and CCAR-P
+moved to revised guides (v1.1) and CCDV-P was introduced; CCAR-F kept its
+guide. The trainer follows the new blueprints only. The four 70-item exams
+score 60 items and carry 10 unidentified trial items; practice papers here use
+all 70 and score every one.
 
 Developer and Architect Foundations are siblings rather than a sequence: they
 overlap heavily (46 bank questions count toward both), so studying one advances
-the other.
+the other. CCDV-P treats the CCDV-F scope as assumed knowledge and moves on to
+operating Claude systems in production.
 
-> **Scope: CCAR-F is the developed track.** Most of the work so far has gone
-> into **CCAR-F (Architect — Foundations)** — it has the deepest question
-> coverage, the fullest study notes, and the largest exam simulation. CCDV-F
-> and CCAO-F gained a first simulation set in November 2026. The others are usable but
-> less complete, and will be brought up to the same standard later. If you are studying for CCAO-F, CCDV-F or CCAR-P, treat
-> this as a work in progress rather than finished material.
+> **Scope.** **CCAR-F (Architect — Foundations)** has the largest exam
+> simulation and the most mileage. Every certification now has a 300-question
+> simulation bank, notes and flashcards for every domain, and enough held-out
+> questions for a full paper. Material for the new Dec 7 blueprints was
+> written in December 2026 and has had less real-world use than CCAR-F's.
 
-All four: 120 minutes, scaled 100-1000, **720 to pass**, 12-month validity.
+All five: 120 minutes, scaled 100-1000, **720 to pass**, 12-month validity.
 Credentials expire after 12 months; on-time renewal is a free non-proctored
 assessment, but a lapsed credential means retaking the full exam at full fee.
 
-CCAR-F and CCDV-F have more questions in the bank than the real exam has
-items, so a full mock draws a fresh selection each time. CCAR-P and CCAO-F run
-shorter mocks until their banks grow — the app caps at pool size rather than
-repeating questions within one session.
+Every certification has more held-out questions than the real exam has items,
+so a full-length paper draws a fresh selection each time. The app caps at pool
+size rather than repeating questions within one session.
 
 ## What it does
 
@@ -58,11 +64,11 @@ gap is always at the top, and mastered domains sink. Each step is a button that
 goes straight to the thing.
 
 **Study notes.** Concept-first explanations covering **100% of exam weight for
-all four certifications** (27 domains, ~300 minutes of reading). These teach the
+all five certifications** (34 domains, ~600 minutes of reading). These teach the
 reasoning the scenario questions test rather than listing facts. Each note
 layers its content so you can read it at three depths:
 
-- **Takeaways** — 234 pulled-out conclusions across the notes, highlighted
+- **Takeaways** — 450 pulled-out conclusions across the notes, highlighted
   inline and collected in a list at the top of each domain. Once you've marked
   a domain read, that list opens by default, so re-review is a 30-second scan
   rather than a re-read.
@@ -76,7 +82,7 @@ layers its content so you can read it at three depths:
 Each note also ends with an "easily confused" section pairing the concepts the
 exams deliberately conflate, and self-check prompts to answer before quizzing.
 
-**Flashcards.** 194 atomic facts with Leitner spacing across five boxes — got it
+**Flashcards.** 462 atomic facts with Leitner spacing across five boxes — got it
 promotes, missed resets to box 1 and is due again immediately. Box 5 is
 effectively retired at 21 days. For the recall-level facts that benefit from
 repetition rather than re-reading.
@@ -92,14 +98,14 @@ well as the drill pool, since there is no longer a recall sitting to reserve it
 for. The hard tier has moved into the simulation bank, where its long scenario
 questions get a per-option explanation instead of one shared note.
 
-**CCDV-F** and **CCAO-F** have a simulation too, since their first sets
-arrived, and their full-length recall modes retire the same way. Their hard
-tiers stay: both simulations were written fresh and hold none of those
+**CCDV-F**, **CCAO-F**, **CCDV-P** and **CCAR-P** have a simulation too, and
+their full-length recall modes retire the same way. Their hard
+tiers stay: those simulations were written fresh and hold none of those
 questions, so the exam's `sim` block in `data-exams.js` says whether a
 simulation absorbed the hard tier (`hardInSim`, CCAR-F only).
 
-CCAR-P is unchanged — it keeps both full-length modes and its own hard tier
-until it gains a simulation bank of its own. Nothing in the
+CCAR-P gained its simulation bank on 2026-12-01, so its full-length recall
+modes retired too; its hard tier stays a drill mode. Nothing in the
 saved progress of any certification is affected.
 
 Right-click an option to rule it out, and right-click again to restore it — the
@@ -119,22 +125,37 @@ sitting draws 4 of the 6 documented scenarios and asks 15 questions on each —
 options often work and one is best. Scenario context is shown at the head of
 each block.
 
-**CCDV-F.** 62 questions so far (set 1), drawn to the guide's format: 53
+**CCDV-F, CCAO-F, CCDV-P and CCAR-P.** 300 questions each, like CCAR-F's
+bank, split across domains by blueprint weight so every domain holds about
+four papers' worth. Every question added on 2026-12-01 was answered blind by a
+second reviewer and its facts re-checked against the documentation before it
+shipped.
+
+**CCDV-F.** Drawn to the guide's format: 70
 questions in 120 minutes, with each domain giving its blueprint share of the
-paper (largest-remainder rounding of weight × 53) and the order shuffled
+paper (largest-remainder rounding of weight × 70) and the order shuffled
 across domains. CCDV-F names no scenarios. Some items are multiple-response
 ("Select TWO", no partial credit) and some show an exhibit — code, a stream, a
 config file or a trace — under the stem. Results lead with percent correct by
-domain, as the real CCDV-F score report does, then by sub-skill. The item
-count is one number in the config: a prep site reports 70 items from
-December 2026, which the official guide has not yet confirmed.
+domain, as the real CCDV-F score report does, then by the guide's 24
+sub-skills.
 
-**CCAO-F.** 60 questions so far (set 1), exactly one 60-item paper: the
-guide's domain weights land on whole numbers at 60, so each domain supplies
-its share with no rounding. Built the same way as CCDV-F's, with
-multiple-response items and results by domain and then by the 27 sub-skills
-drawn from the guide's domain descriptions. The guide weights only domains,
-so the sub-skills carry no weight of their own.
+**CCAO-F.** Built the same way as CCDV-F's for a
+70-item paper across the guide's six domains, with results by domain and then
+by its 21 sub-skills. The guide weights only domains, so the sub-skills carry
+no weight of their own.
+
+**CCDV-P.** A 70-item paper across eight domains, with
+multiple-response items and exhibits (traces, usage data, alert and eval
+configs, hook scripts), and results by domain and then by the guide's 25
+sub-skills.
+
+**CCAR-P.** A 70-item paper across seven domains, with multiple-response
+items and exhibits (draft SLAs, ADR excerpts, handoff checklists, traces), and
+results by domain and then by the guide's 39 sub-skills.
+
+Sub-skills that a guide revision retired keep their names in saved results,
+so a sitting from before 2026-12-07 still reads correctly in the history.
 
 Run it timed with no feedback until you submit, or in practice mode with
 feedback after each answer: why your option falls short, why the best one wins,
@@ -195,10 +216,9 @@ served by one of them: drill questions by quizzes and drills, held-out
 questions by the full mock, and the Exam Simulation bank by sittings and
 objective drills. The simulation chart counts sittings rather than individual
 answers, and scores each question from the most recent sitting that asked it.
-It appears under CCAR-F, CCDV-F and CCAO-F, the three certifications with a
-simulation bank.
+It appears under every certification, since all five have a simulation bank.
 
-**Hands-on labs.** 19 build projects, filtered to the active certification and
+**Hands-on labs.** 23 build projects, filtered to the active certification and
 grouped Core → Depth → Optional. Every domain of every exam has at least one. The Developer exam
 assumes ~6 months of real building and the Architect exams are scenario-based,
 so some of this is only learnable by building. Each lab states what it proves, what to build, verifiable checkpoints, a stretch
@@ -207,7 +227,7 @@ TypeScript** (the Developer exam lists TypeScript proficiency under recommended
 experience); the hooks lab stays in bash, since Claude Code hooks are shell
 commands whatever the project is written in. Each also carries a
 collapsed **Getting started** block (setup, the first move, and a code skeleton)
-and a **hint for every checkpoint** — 104 in total, hidden until you ask.
+and a **hint for every checkpoint** — 133 in total, hidden until you ask.
 Checkpoint progress is tracked.
 
 Keyboard: in quizzes `1`–`6` select an option and `Enter` advances; in
@@ -217,19 +237,18 @@ flashcards `space` flips and then `1` / `2` grade.
 
 Columns follow the pathway order used in the app.
 
-| | CCAO-F | CCDV-F | CCAR-F | CCAR-P |
-|---|---|---|---|---|
-| Questions | 174 | 243 | 237 | 156 |
-| Labs | 3 | 12 | 9 | 9 |
-| Lab domain coverage | 7/7 | 8/8 | 5/5 | 7/7 |
-| Notes (domains) | 7/7 | 8/8 | 5/5 | 7/7 |
-| Exam weight in notes | 100% | 100% | 100% | 100% |
-| Reading time | 72 min | 76 min | 73 min | 79 min |
-| Flashcards | 35 | 40 | 70 | 49 |
+| | CCAO-F | CCDV-F | CCAR-F | CCAR-P | CCDV-P |
+|---|---|---|---|---|---|
+| Questions | 218 | 320 | 237 | 208 | 210 |
+| Simulation questions | 300 | 300 | 303 | 300 | 300 |
+| Labs | 3 | 13 | 9 | 9 | 13 |
+| Lab domain coverage | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
+| Notes (domains) | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
+| Exam weight in notes | 100% | 100% | 100% | 100% | 100% |
+| Reading time | 132 min | 146 min | 73 min | 136 min | 119 min |
+| Flashcards | 102 | 128 | 70 | 87 | 75 |
 
-Notes, flashcards and labs now cover **every domain of every certification**.
-CCAR-P and CCAO-F have lighter question banks than the two focus exams; their
-notes and labs carry more of the teaching load there.
+Notes, flashcards and labs cover **every domain of every certification**.
 
 ## Sources
 
@@ -238,9 +257,11 @@ Partner Academy certifications page and read directly:
 
 - [anthropic-partners.skilljar.com/page/partner-certifications](https://anthropic-partners.skilljar.com/page/partner-certifications)
 
-**All four** were checked line-by-line against their official Exam Guide v1.0
-(July 2026) on **2026-10-27**: blueprint, weights, item counts, fees, domain
-numbering, and task objectives all confirmed against the source PDFs.
+The blueprints follow the guides that apply from **2026-12-07**, read on
+**2026-12-01**: CCAR-F Exam Guide v1.0 (July 2026, unchanged), CCAO-F, CCDV-F
+and CCAR-P Exam Guide v1.1, and CCDV-P Exam Guide v1.0 (November 2026).
+Blueprint, weights, item counts, fees and domain numbering were checked
+against the source PDFs.
 
 Material in sibling folders of this repo is not used as a source of truth.
 
@@ -262,7 +283,7 @@ flags these in the explanation.
 ## Adding questions
 
 Append to any `src/data/data-questions-*.js` file, or create
-`src/data/data-questions-10.js` and add a `<script>` tag for it in
+`src/data/data-questions-13.js` and add a `<script>` tag for it in
 `app/index.html`. Each file calls `QUESTIONS.push(...)`
 except the first, which declares the array.
 

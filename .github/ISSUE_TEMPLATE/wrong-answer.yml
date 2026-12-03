@@ -18,6 +18,8 @@ body:
         - Practice exam
         - Exam Simulation (CCAR-F)
         - Exam Simulation (CCDV-F)
+        - Exam Simulation (CCAO-F)
+        - Exam Simulation (CCDV-P)
         - Flashcard
         - Study note
         - Lab
@@ -33,6 +35,7 @@ body:
         - CCDV-F (Developer, Foundations)
         - CCAR-F (Architect, Foundations)
         - CCAR-P (Architect, Professional)
+        - CCDV-P (Developer, Professional)
         - Not sure
     validations:
       required: true

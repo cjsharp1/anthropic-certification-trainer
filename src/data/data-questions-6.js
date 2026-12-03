@@ -368,27 +368,33 @@ QUESTIONS.push(
   opts:["It cannot be forgotten on a busy day","Everyone on the team gets the same behavior","It can be improved in one place","It makes the model more capable"],
   why:"Configuration removes reliance on memory, gives the team one consistent baseline, and creates a single place to improve. It does not change what the model can do — it changes what it reliably knows about your situation."},
 
-/* ---- a7: Troubleshooting and Optimization (10%) ---- */
+/* ---- formerly a7, Troubleshooting and Optimization ----
+   Guide v1.1 (2026-12-07) dropped this domain and spread its skills over
+   a4 (prompt diagnosis), a5 (context management), a6 (configuration
+   drift) and a2 (repeatable workflows). Each question below now carries the
+   domain its content belongs to. The ids keep "a7" on purpose: saved
+   history and seen-sets are keyed by question id, so renaming would
+   orphan them. */
 
-{ id:"as-a7-05", exam:"CCAO-F", d:"a7", kind:"scenario",
+{ id:"as-a7-05", exam:"CCAO-F", d:"a5", kind:"scenario",
   q:"Responses in a long conversation have become vague and ignore details you gave earlier. What is happening?",
   a:1,
   opts:["The model has lost the thread — a long topic drifts out of focus over time","The conversation has saturated — earlier detail competes with all that followed","The model is not capable enough — quality falls off in any long exchange","The prompt has drifted — repeated edits have blunted what it once said"],
   why:"This is the signature of a saturated conversation: the symptom is vaguer answers that drop detail you supplied early on. The fix is a fresh conversation with the essentials restated, not a stronger model or a rewritten prompt."},
 
-{ id:"as-a7-06", exam:"CCAO-F", d:"a7", kind:"scenario",
+{ id:"as-a7-06", exam:"CCAO-F", d:"a5", kind:"scenario",
   q:"You start a new conversation to escape saturation. What should you carry over?",
   a:2,
   opts:["The entire previous conversation, so nothing is lost in the move","Nothing at all — the point of starting fresh is to start clean","Only the conclusions and constraints that still matter","The last few exchanges, which carry the most recent context"],
   why:"Re-pasting the history recreates the problem immediately, and starting with nothing throws away decisions you already made. Restating just the live conclusions and constraints is what makes the new conversation work."},
 
-{ id:"as-a7-08", exam:"CCAO-F", d:"a7", kind:"recall",
+{ id:"as-a7-08", exam:"CCAO-F", d:"a4", kind:"recall",
   q:"What should you do before rewriting a prompt that is underperforming?",
   a:3,
   opts:["Switch to a more capable model and see whether that resolves it","Add more detail to the prompt so less is left to interpretation","Start a new conversation in case the current one has saturated","Work out which part of the output is actually wrong"],
   why:"Diagnosing which aspect fails — format, scope, accuracy, tone — tells you what to change, and often the fix is one sentence rather than a rewrite. Changing model, adding detail or restarting are all actions taken before knowing what the problem is."},
 
-{ id:"as-a7-09", exam:"CCAO-F", d:"a7", kind:"scenario",
+{ id:"as-a7-09", exam:"CCAO-F", d:"a4", kind:"scenario",
   q:"The output is correct but far too long. What is the most direct fix?",
   a:1,
   opts:["Ask for a summary of the output that you got","State the length or format you need, concretely","Use a faster model tier for making the request","Break the task down into several smaller pieces"],

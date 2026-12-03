@@ -138,13 +138,15 @@ QUESTIONS.push(
   opts:["In an onboarding slide deck, so that everyone sees them when they first join","Somewhere people encounter them at the moment of use, not only at onboarding","In the IT policy wiki, alongside all of the organization's other data rules","In a yearly training module that every member of staff must complete"],
   why:"Guidance consulted once at onboarding is not recalled months later under time pressure. Put it where the decision happens — in the tool's configuration, in the workspace, in a template — so the right behavior is the easy path. Wikis and annual modules serve as reference, not as the primary control."},
 
-{ id:"as-a7-03", exam:"CCAO-F", d:"a7", kind:"scenario",
+/* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
+{ id:"as-a7-03", exam:"CCAO-F", d:"a6", kind:"scenario",
   q:"A prompt that worked well last month now gives worse results on similar inputs. What is worth checking first?",
   a:1,
   opts:["Assume the model has got worse and switch to a more capable tier","Whether the inputs have actually changed in some way the prompt did not anticipate","Rewrite the prompt completely, since the old version has clearly stopped working","Switch to a different tool, since the prompt is no longer producing value"],
   why:"'Similar inputs' often turn out not to be — a new document format, longer content, or a case the prompt never covered. Compare a failing input against one that used to work before concluding anything about the model. A full rewrite discards what was working and makes the cause harder to identify."},
 
-{ id:"as-a7-04", exam:"CCAO-F", d:"a7", kind:"recall",
+/* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
+{ id:"as-a7-04", exam:"CCAO-F", d:"a4", kind:"recall",
   q:"Which adjustments typically improve a weak prompt?",
   multi:true, a:[0,1,3],
   opts:["Stating the audience and purpose","Giving an example of the desired output","Adding emphatic language","Specifying what to exclude as well as include"],

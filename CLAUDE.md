@@ -1,6 +1,6 @@
 # Working in this repo
 
-A single-page browser study app for the four Anthropic Claude certifications.
+A single-page browser study app for the five Anthropic Claude certifications.
 No framework, no bundler, no runtime dependencies — `app/index.html` loads
 plain `<script>` tags in order. Node is used only for build, tests and audits.
 
@@ -46,16 +46,21 @@ that way: `git push --follow-tags` had the tag accepted and the branch
 refused.
 
 1. On a branch, bump with `npm version patch|minor|major`. It commits
-   package.json and creates a matching tag locally.
+   package.json, restamps the version label in `app/index.html` (the
+   `version` script), and creates a matching tag locally. Bump only this
+   way: build-test fails when the label and package.json disagree.
 2. Push the branch alone (`git push -u origin <branch>`, no `--follow-tags`)
    and open a pull request into `main`.
 3. Merge it with a merge commit, not a squash. A squash leaves the tagged
    commit out of `main`'s history.
 4. Pull `main`, then `git push origin vX.Y.Z` to start the release.
 
-The workflow rejects a tag that doesn't match package.json, and build.js
-stamps that version into the file's `<meta name="generator">`. Pick the bump
-by what changed for the person studying:
+The workflow rejects a tag that doesn't match package.json. build.js labels
+the file in Settings and `<meta name="generator">`: the release version only
+when built from its tag with a clean tree, otherwise a prerelease such as
+`v1.7.1-dev.8+2dfcf97` (`tools/version.js`), and the workflow fails if the
+release build is not labelled with its tag. Pick the bump by what changed
+for the person studying:
 
 - patch: corrected answers, typos, layout fixes
 - minor: new questions, notes, labs or features

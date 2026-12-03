@@ -118,7 +118,7 @@ H('2. Renders on a full fixture without throwing');
   ok(by('matcard').length === 4, 'four study-material cards');
   ok(by('actcell').length === 30, '30-day activity strip');
   ok(by('trendbox').length === 1, 'trend chart present');
-  ok(by('statstab').length === 4, 'one tab per certification');
+  ok(by('statstab').length === A.EXAM_ORDER.length, 'one tab per certification');
 }
 
 H('3. No tile is printed twice');
@@ -211,7 +211,7 @@ H('9. Empty state offers a way in rather than a blank page');
   ok(!threw, 'no throw on empty state' + (threw ? ': ' + threw : ''));
   ok(by('emptybox').length === 1, 'empty-state box shown');
   ok(by('statcard').length === 0, 'no tiles');
-  ok(by('statstab').length === 4, 'exam tabs still render, so you can switch');
+  ok(by('statstab').length === A.EXAM_ORDER.length, 'exam tabs still render, so you can switch');
   const btn = NODES.find(n => n.tag === 'button' && typeof n.onclick === 'function'
                               && n.textContent === 'Start a quick mock');
   ok(!!btn, 'a start button is offered');
@@ -227,7 +227,7 @@ H('10. Every certification renders, not just the selected one');
     const A = boot(s2);
     try { A.renderAnalytics(); } catch (e) { bad.push(code + ': ' + e.message); }
   });
-  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'all four exams render');
+  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'every exam renders');
 }
 
 H('11. The session log names the domain that was drilled');
@@ -307,7 +307,24 @@ H('The table is simplified to the comparable figures');
   ok(by('lvlrow').length === 0, 'no level band rows');
   ok(by('pexp').length === 0, 'no recommended-experience lines');
   const heads = NODES.filter(n => n.tag === 'th').map(n => n.textContent);
-  ok(heads.length === 6, '6 columns, got ' + heads.length + ': ' + heads.join(', '));
+  ok(heads.length === 8, '8 columns, got ' + heads.length + ': ' + heads.join(', '));
+  /* Bank sizes sit beside the progress figures so a low coverage reads
+     against how much material there is. CCAR-P has no simulation bank, so
+     its Sim cell must say so rather than show 0, which reads as "none yet
+     answered". */
+  ok(heads[1] === 'Questions' && heads[2] === 'Sim', 'Questions and Sim follow Certification');
+  const bodyRows = NODES.filter(n => n.tag === 'tr').slice(1);
+  const cells = r => r.children.filter(c => c.tag === 'td').map(c => c.textContent);
+  const prRow = bodyRows[A.EXAM_ORDER.indexOf('CCAR-P')];
+  ok(prRow && cells(prRow)[2] === '—', 'an exam with no simulation shows a dash, got ' + (prRow && cells(prRow)[2]));
+  ok(prRow && Number(cells(prRow)[1]) > 0, 'and still counts its domain questions, got ' + (prRow && cells(prRow)[1]));
+  // This suite loads no simulation bank, so lend it a two-question one.
+  LAST_CTX.SIM_QUESTIONS = [{ id: 'X1', exam: 'CCAR-F' }, { id: 'X2', exam: 'CCAR-F' }];
+  NODES.length = 0;
+  A.renderAllCerts(mk('div'));
+  delete LAST_CTX.SIM_QUESTIONS;
+  const arRow = NODES.filter(n => n.tag === 'tr').slice(1)[A.EXAM_ORDER.indexOf('CCAR-F')];
+  ok(arRow && cells(arRow)[2] === '2', 'an exam with a bank shows its size, got ' + (arRow && cells(arRow)[2]));
   ok(heads[0] === 'Certification' && heads[heads.length - 1] === 'Fee',
      'from Certification to Fee');
   // one row per exam, plus the header

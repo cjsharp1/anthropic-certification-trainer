@@ -438,7 +438,8 @@ QUESTIONS.push(
   opts:["Keep pasting it, since that guarantees it is present every time","Store it as persistent project context that loads automatically","Shorten it until it fits in a single line you can paste quickly","Ask Claude to remember it for the next conversation you start"],
   why:"Recurring, stable context belongs in a configuration file that loads each session — written once, consistent for everyone on the team, and editable in one place. Pasting works but drifts as people edit their copies. Asking the model to remember doesn't persist across sessions, since each one starts fresh."},
 
-{ id:"as-a7-02", exam:"CCAO-F", d:"a7", kind:"scenario",
+/* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
+{ id:"as-a7-02", exam:"CCAO-F", d:"a4", kind:"scenario",
   q:"Claude's answer is correct but far too long for your purpose. Most direct fix?",
   a:1,
   opts:["Ask it to try again — a second attempt is often tighter than the first one was","Specify the length and format you want — word count, bullet count or structure","Switch to a model whose replies run shorter — the same request, but less text","Split the question up into smaller ones — then combine all of the answers"],

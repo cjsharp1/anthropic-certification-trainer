@@ -544,7 +544,8 @@ const QUESTIONS = [
   opts:["Ask the model rather more politely than before","Show an example of the exact output format you want","Make the prompt considerably longer than it is","Repeat the same instruction several times over"],
   why:"Format problems are usually underspecification. One concrete example of the desired output resolves ambiguity that paragraphs of description leave open — the model can match a shape far more reliably than it can infer one from adjectives. Length, repetition, and tone don't add the missing information."},
 
-{ id:"as-a7-01", exam:"CCAO-F", d:"a7", kind:"scenario",
+/* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
+{ id:"as-a7-01", exam:"CCAO-F", d:"a5", kind:"scenario",
   q:"Responses in a long chat have become vague and start ignoring details you provided early on. Best fix?",
   a:1,
   opts:["Ask Claude to try harder and to pay attention to the earlier detail","Start a fresh conversation with the essential context restated concisely","Repeat the whole history in your next message, so nothing is lost","Use shorter messages from now on, so that less context accumulates"],

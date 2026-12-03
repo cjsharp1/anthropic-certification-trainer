@@ -200,17 +200,19 @@ H('8. A bad or stale domain falls back rather than rendering blank');
 H('9. Every exam and every domain renders');
 {
   const bad = [];
-  ['CCAO-F', 'CCDV-F', 'CCAR-F', 'CCAR-P'].forEach(code => {
+  let rendered = 0;
+  ['CCAO-F', 'CCDV-F', 'CCAR-F', 'CCAR-P', 'CCDV-P'].forEach(code => {
     const st = { exam: code, history: {}, seen: {}, flags: {}, labs: {},
                  streak: { last: null, days: 0 }, sessions: [], read: {}, cards: {},
                  planOrder: 'blueprint' };
     const { api } = boot(st);
     try { api.renderNotes(); } catch (e) { bad.push(code + ' index: ' + e.message); }
     api.EXAMS[code].domains.filter(d => api.noteFor(code, d.id)).forEach(d => {
+      rendered++;
       try { api.renderNoteView(d.id); } catch (e) { bad.push(code + '/' + d.id + ': ' + e.message); }
     });
   });
-  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'all 27 notes render in their own view');
+  ok(bad.length === 0, bad.length ? bad.join(' | ') : 'all ' + rendered + ' notes render in their own view');
 }
 
 H('9b. The index is a list: every row carries number, name and meta');

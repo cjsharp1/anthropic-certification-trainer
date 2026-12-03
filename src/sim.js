@@ -149,7 +149,16 @@ function simScenarioName(id, exam) {
   const s = (ex.scenarios || []).find(x => x.id === id);
   return s ? s.t : id;
 }
-function simObjective(id) { return simAllObjectives().find(o => o.id === id) || null; }
+/* Only the results and history tables look objectives up by id, to label
+   rows from saved attempts. An attempt sat under an earlier guide carries
+   ids that guide used, so a retired id still resolves to its old name rather
+   than showing bare. */
+function simObjective(id) {
+  const live = simAllObjectives().find(o => o.id === id);
+  if (live) return live;
+  const old = typeof RETIRED_OBJECTIVES === 'undefined' ? null : RETIRED_OBJECTIVES[id];
+  return old ? { id, name: old + ' (earlier guide)', text: old } : null;
+}
 function simQuestion(id) { return simBank().find(q => q.id === id) || null; }
 /* The context paragraph is carried on every question of a scenario; any one
    of them answers for the block. */
