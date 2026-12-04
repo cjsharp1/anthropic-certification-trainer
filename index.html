@@ -242,14 +242,14 @@ footer{
 <header class="mast">
   <p class="kicker">Project overview · 2026-12-04</p>
   <h1>Anthropic Certification Trainer</h1>
-  <p class="standfirst">A single-file study app for the five Anthropic certification exams, on the blueprints that apply from 2026-12-07. 1,147 questions, 34 study notes and 23 build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
+  <p class="standfirst">A single-file study app for the five Anthropic certification exams, on the blueprints that apply from 2026-12-07. 1,147 recall and 1,601 simulation questions, 34 study notes and 23 build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
   <p class="cta"><a href="app/">Open the app →</a> <a href="https://github.com/cjsharp1/anthropic-certification-trainer/releases/latest/download/anthropic-certification-trainer.html" download>Download the single file</a></p>
 </header>
 
 <div class="facts">
-  <div class="fact"><span class="n">1,147</span><span class="l">Questions</span></div>
+  <div class="fact"><span class="n">2,748</span><span class="l">Questions</span></div>
   <div class="fact"><span class="n">0</span><span class="l">Dependencies</span></div>
-  <div class="fact"><span class="n">31,858</span><span class="l">Lines of JS</span></div>
+  <div class="fact"><span class="n">25,919</span><span class="l">Lines of JS</span></div>
   <div class="fact"><span class="n">22/22</span><span class="l">Suites passing</span></div>
 </div>
 
@@ -260,7 +260,7 @@ footer{
 
   <div class="callout">
     <p class="ct">Measured</p>
-    <p>The shipped build is 1.9 MB in a single file. It makes no network requests of any kind — no <code>fetch</code>, no <code>XMLHttpRequest</code>, no dynamic <code>import()</code>. The only external reference in the entire app is a Google Fonts stylesheet, and every family declares a local fallback, so the app is fully functional with no connection.</p>
+    <p>The shipped build is 5.5 MB in a single file, most of it the simulation banks. It makes no network requests of any kind — no <code>fetch</code>, no <code>XMLHttpRequest</code>, no dynamic <code>import()</code>. The only external reference in the entire app is a Google Fonts stylesheet, and every family declares a local fallback, so the app is fully functional with no connection.</p>
   </div>
 
   <p>The Architect Foundations track carries a second, separate bank. After a real sitting of that exam, 303 scenario questions were written to match what the exam actually asks: long plain-prose stems with numbers scattered through them, four options where two would work, and one best answer. Those questions never mix into the recall drills.</p>
@@ -316,17 +316,17 @@ footer{
   <div class="tw">
     <table>
       <caption>Certifications</caption>
-      <thead><tr><th>Code</th><th>Certification</th><th class="n">Questions</th><th class="n">Domains</th><th class="n">Exam</th></tr></thead>
+      <thead><tr><th>Code</th><th>Certification</th><th class="n">Recall</th><th class="n">Simulation</th><th class="n">Domains</th><th class="n">Exam</th></tr></thead>
       <tbody>
-        <tr><td class="mono">CCAO-F</td><td>Associate — Foundations</td><td class="n">218</td><td class="n">6</td><td class="n">70q / 120m</td></tr>
-        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n">320</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
-        <tr><td class="mono">CCAR-F</td><td>Architect — Foundations</td><td class="n">237</td><td class="n">5</td><td class="n">60q / 120m</td></tr>
-        <tr><td class="mono">CCAR-P</td><td>Architect — Professional</td><td class="n">208</td><td class="n">7</td><td class="n">70q / 120m</td></tr>
-        <tr><td class="mono">CCDV-P</td><td>Developer — Professional</td><td class="n">210</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCAO-F</td><td>Associate — Foundations</td><td class="n">218</td><td class="n">300</td><td class="n">6</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n">320</td><td class="n">398</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCAR-F</td><td>Architect — Foundations</td><td class="n">237</td><td class="n">303</td><td class="n">5</td><td class="n">60q / 120m</td></tr>
+        <tr><td class="mono">CCAR-P</td><td>Architect — Professional</td><td class="n">208</td><td class="n">300</td><td class="n">7</td><td class="n">70q / 120m</td></tr>
+        <tr><td class="mono">CCDV-P</td><td>Developer — Professional</td><td class="n">210</td><td class="n">300</td><td class="n">8</td><td class="n">70q / 120m</td></tr>
       </tbody>
     </table>
   </div>
-  <p class="sub" style="font-size:0.88rem">Per-exam counts sum above 1,147 because 46 questions are tagged to both CCAR-F and CCDV-F. Pass mark is 720/1000 on all five. The 70-item exams score 60 items; practice papers here score all 70.</p>
+  <p class="sub" style="font-size:0.88rem">Recall questions feed the drills and practice exams; simulation questions are a separate bank used only for timed sittings. Recall counts sum above 1,147 because 46 questions are tagged to both CCAR-F and CCDV-F. Pass mark is 720/1000 on all five. The 70-item exams score 60 items; practice papers here score all 70.</p>
 
   <div class="tw">
     <table>
