@@ -44,6 +44,7 @@ derived from them by short uncontroversial steps, does not ship.
 | CCAO-F simulation sets 3–5 (AO-101 to AO-369) | 217 | blind second pass 2026-12-01 |
 | CCDV-P simulation sets 2–4 (DVP-101 to DVP-356) | 209 | blind second pass 2026-12-01 |
 | CCAR-P simulation sets 1–4 (PR-001 to PR-387) | 300 | blind second pass 2026-12-01 |
+| CCDV-F simulation set 6 (DV-369 to DV-466) | 98 | drafted from anthropic-notebook-lab, facts reviewed against the docs 2026-12-04; no blind second pass |
 
 The rows marked "no second pass" came with the blueprints that apply from
 2026-12-07. Their authors checked each product fact against the page it
