@@ -43,8 +43,8 @@ the other. CCDV-P treats the CCDV-F scope as assumed knowledge and moves on to
 operating Claude systems in production.
 
 > **Scope.** **CCAR-F (Architect — Foundations)** has the largest exam
-> simulation and the most mileage. Every certification now has a 300-question
-> simulation bank, notes and flashcards for every domain, and enough held-out
+> simulation and the most mileage. Every certification now has a simulation bank of at
+> least 300 questions, notes and flashcards for every domain, and enough held-out
 > questions for a full paper. Material for the new Dec 7 blueprints was
 > written in December 2026 and has had less real-world use than CCAR-F's.
 
@@ -129,7 +129,10 @@ each block.
 bank, split across domains by blueprint weight so every domain holds about
 four papers' worth. Every question added on 2026-12-01 was answered blind by a
 second reviewer and its facts re-checked against the documentation before it
-shipped.
+shipped. CCDV-F holds 398: on 2026-12-04 it gained 98 questions drafted
+from the notebooks of
+[anthropic-notebook-lab](https://github.com/cjsharp1/anthropic-notebook-lab)
+and reviewed against the documentation (not yet answered blind).
 
 **CCDV-F.** Drawn to the guide's format: 70
 questions in 120 minutes, with each domain giving its blueprint share of the
@@ -240,7 +243,7 @@ Columns follow the pathway order used in the app.
 | | CCAO-F | CCDV-F | CCAR-F | CCAR-P | CCDV-P |
 |---|---|---|---|---|---|
 | Questions | 218 | 320 | 237 | 208 | 210 |
-| Simulation questions | 300 | 300 | 303 | 300 | 300 |
+| Simulation questions | 300 | 398 | 303 | 300 | 300 |
 | Labs | 3 | 13 | 9 | 9 | 13 |
 | Lab domain coverage | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
 | Notes (domains) | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |

@@ -119,9 +119,12 @@ ok(AR_OBJ.length === 37, 'holds 37 CCAR-F test objectives, found ' + AR_OBJ.leng
    CCAO-F: 60 and 27 from 2026-11-24; 83 and 21 under guide v1.1. Since
    2026-12-01 every domain-paper bank holds 300, CCAR-F's size, split by
    blueprint weight, so a sitting draws from about four papers' worth
-   before repeating. The same rule applies throughout: a changed count
-   means questions arrived or vanished, so update it deliberately. */
-ok(DVQ.length === 300, 'holds 300 CCDV-F questions, found ' + DVQ.length);
+   before repeating. CCDV-F has held 398 since 2026-12-04, when set dv_set6
+   (DV-369 to DV-466) arrived from anthropic-notebook-lab's notebooks; it is
+   the one bank above 300, and its split leans to v1 (guide Domain 2). The
+   same rule applies throughout: a changed count means questions arrived or
+   vanished, so update it deliberately. */
+ok(DVQ.length === 398, 'holds 398 CCDV-F questions, found ' + DVQ.length);
 ok(DV_OBJ.length === 24, 'holds 24 CCDV-F sub-skills, found ' + DV_OBJ.length);
 ok(AOQ.length === 300, 'holds 300 CCAO-F questions, found ' + AOQ.length);
 ok(AO_OBJ.length === 21, 'holds 21 CCAO-F sub-skills, found ' + AO_OBJ.length);
