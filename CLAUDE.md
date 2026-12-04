@@ -10,7 +10,7 @@ landing), not the app. It has no scripts and is not part of the build.
 ## Commands
 
 ```bash
-npm test            # build dist/, then all 22 suites (tools/run-tests.js)
+npm test            # build dist/, then all 23 suites (tools/run-tests.js)
 npm run validate    # data integrity — run after ANY data-file edit
 npm run check       # validate + UI audit + HTML check + full suite
 npm run build       # write dist/
@@ -26,6 +26,12 @@ otherwise fail silently by excluding a question from drills.
 After editing `data-tiebreakers.js`, also run `npm run docs:tiebreakers`:
 `docs/TIEBREAKERS.md` is generated from it, and a suite fails while the two
 disagree.
+
+After adding or removing questions, notes, cards, labs or test suites, run
+`npm run docs:counts`. It rewrites the README's Study coverage table and every
+`data-count` element on the overview page from the data; a suite fails while
+either is stale. Don't type a current count into either file by hand: mark it
+with `data-count` (overview) so the script owns it.
 
 ## Releases
 
@@ -73,7 +79,7 @@ for the person studying:
 - `src/app.js` — the app (~4.7k lines); `src/sim.js`, `src/strikeout.js`
 - `src/data/data-*.js` — question banks, notes, labs, flashcards, scaffolds
 - `tools/` — build and audits, never shipped
-- `tests/` — 22 suites, never shipped
+- `tests/` — 23 suites, never shipped
 - `dist/` — generated, gitignored; rebuild with `npm run build`
 
 ### Adding a data file
