@@ -709,7 +709,7 @@ function showExamReview() {
   });
   wrap.appendChild(grid);
 
-  $('#reviewClock').textContent = fmtClock(examRemaining());
+  $('#reviewClock').textContent = clockText(examRemaining());
   go('review');
 }
 
@@ -762,10 +762,40 @@ function tickExam() {
   const el2 = $('#examClock');
   if (!Q || Q.mode !== 'exam' || !el2) return;
   const left = examRemaining();
-  el2.textContent = fmtClock(left);
-  el2.classList.toggle('warn', left <= 10 * 60 * 1000 && left > 5 * 60 * 1000);
-  el2.classList.toggle('crit', left <= 5 * 60 * 1000);
+  paintClock(el2, left);
   if (left <= 0) { stopExamTimer(); submitExam(true); }
+}
+
+/* Hiding the clock is a display preference, like the theme, so it is kept
+   apart from progress: resetting progress should not bring the clock back,
+   and the choice carries from one sitting to the next. */
+function clockHidden() {
+  try { return localStorage.getItem('cct-hideclock') === '1'; } catch (e) { return false; }
+}
+function setClockHidden(v) {
+  try { localStorage.setItem('cct-hideclock', v ? '1' : '0'); } catch (e) {}
+}
+/* In the last five minutes the clock shows whatever the setting says: a
+   reader who hid it should not have the paper submitted under them unwarned. */
+const CLOCK_FORCE_MS = 5 * 60 * 1000;
+function clockText(left) {
+  return clockHidden() && left > CLOCK_FORCE_MS ? 'Hidden' : fmtClock(left);
+}
+/** Paint a countdown and its Hide/Show toggle, shared by the timed mock and
+ *  the Exam Simulation. The toggle is found by id: '<clock id>Toggle'. */
+function paintClock(c, left) {
+  const masked = clockHidden() && left > CLOCK_FORCE_MS;
+  c.textContent = clockText(left);
+  c.classList.toggle('masked', masked);
+  c.classList.toggle('warn', !masked && left <= 10 * 60 * 1000 && left > CLOCK_FORCE_MS);
+  c.classList.toggle('crit', left <= CLOCK_FORCE_MS);
+  const t = $('#' + c.id + 'Toggle');
+  if (t) {
+    const hid = clockHidden();
+    t.textContent = hid ? 'Show' : 'Hide';
+    t.setAttribute('aria-pressed', String(hid));
+    t.setAttribute('aria-label', hid ? 'Show time remaining' : 'Hide time remaining');
+  }
 }
 
 function recordAnswer(qid, correct, conf) {
@@ -4673,11 +4703,31 @@ function initRail() {
   });
 }
 
+/* On a phone the header is a sticky band across the top, and over a long
+   note it took a quarter of the screen for the whole read. It tucks away
+   while you scroll down and returns the moment you scroll up, so the tabs
+   are one flick away without sitting over the text. Desktop keeps its rail. */
+function initRailTuck() {
+  const rail = $('.rail');
+  if (!rail || !window.matchMedia) return;
+  const narrow = window.matchMedia('(max-width:860px)');
+  let lastY = window.scrollY || 0;
+  window.addEventListener('scroll', () => {
+    const y = window.scrollY || 0;
+    if (!narrow.matches || y <= rail.offsetHeight) rail.classList.remove('tuck');
+    // A small dead band, so a finger resting on the glass does not flicker it.
+    else if (y > lastY + 4) rail.classList.add('tuck');
+    else if (y < lastY - 4) rail.classList.remove('tuck');
+    lastY = y;
+  }, { passive: true });
+}
+
 /* ---------- wiring ---------- */
 function init() {
   initTheme();
   initSize();
   initRail();
+  initRailTuck();
   examPicker();
   document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
   $('#btnQuick').onclick = () => startQuiz('quick');
@@ -4704,6 +4754,7 @@ Note: only ${n} questions are in the bank `
     if (Q.i === Q.list.length - 1) showExamReview();
     else { Q.i++; renderQuiz(); }
   };
+  $('#examClockToggle').onclick = () => { setClockHidden(!clockHidden()); tickExam(); };
   $('#btnFlag').onclick = () => {
     Q.flags[Q.i] = !Q.flags[Q.i];
     renderQuiz();

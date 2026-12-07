@@ -54,7 +54,7 @@ function mk(tag) {
 }
 // Every id the markup declares, so a typo'd selector in sim.js returns
 // undefined here and throws, rather than quietly doing nothing.
-[...HTML.matchAll(/id="([^"]+)"/g)].forEach(m => { BY_ID[m[1]] = mk(); });
+[...HTML.matchAll(/id="([^"]+)"/g)].forEach(m => { BY_ID[m[1]] = mk(); BY_ID[m[1]].id = m[1]; });
 
 /* Walk a rendered subtree. The assertions below ask questions of the tree
    sim.js actually built, not of strings it was handed. */
@@ -77,7 +77,8 @@ const ctx = {
     querySelectorAll: () => []
   },
   window: { scrollTo() {}, addEventListener() {} },
-  localStorage: { getItem: () => null, setItem() {} }
+  // A working store: the clock's hide/show choice is kept in it and read back.
+  localStorage: (() => { const m = {}; return { getItem: k => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); } }; })()
 };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
@@ -104,6 +105,9 @@ vm.runInContext([
   // "Select TWO" comes from app.js's list, lifted out whole rather than
   // copied, so the hint is checked against the words the app really uses.
   fs.readFileSync(PATHS.resolve('app.js'), 'utf8').match(/const SELECT_WORD = \[[^\]]*\];/)[0],
+  // The clock helpers are shared with the timed mock and lifted whole for the
+  // same reason: the hide/show behaviour checked here is the app's own.
+  fs.readFileSync(PATHS.resolve('app.js'), 'utf8').match(/function clockHidden\(\)[\s\S]*?\r?\nfunction paintClock[\s\S]*?\r?\n\}\r?\n/)[0],
   fs.readFileSync(PATHS.resolve('strikeout.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('report.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
@@ -225,6 +229,29 @@ ok(view() === 'sim', 'it navigates to the simulation view');
 ok(SIM && SIM.total === 60, 'the paper is 60 questions, got ' + (SIM && SIM.total));
 ok(SIM.mode === 'exam', 'in exam mode');
 ok(BY_ID.simBar.hidden === false, 'the clock bar is visible in exam mode');
+
+H('4a. The clock can be hidden, but not through the last five minutes');
+/* Some people sit better without a countdown in view, as the real exam
+   allows. Hidden must survive the next tick (it is a preference, not a
+   one-off repaint), and in the last five minutes the time shows regardless,
+   or the paper could be auto-submitted under someone who never saw it coming. */
+ok(/^\d+:\d\d/.test(BY_ID.simClock.textContent) && BY_ID.simClockToggle.textContent === 'Hide',
+   'the clock starts visible, with a Hide toggle: ' + BY_ID.simClock.textContent);
+BY_ID.simClockToggle.onclick();
+ok(BY_ID.simClock.textContent === 'Hidden' && BY_ID.simClockToggle.textContent === 'Show'
+   && BY_ID.simClockToggle.getAttribute('aria-pressed') === 'true',
+   'Hide replaces the time and flips the toggle to Show');
+O.simRender();
+ok(BY_ID.simClock.textContent === 'Hidden', 'it stays hidden when the next question renders');
+const realStarted = SIM.started;
+SIM.started = Date.now() - (SIM.deadlineMs - 4 * 60 * 1000);
+O.simRender();
+ok(/^4:\d\d$/.test(BY_ID.simClock.textContent) && BY_ID.simClock._cls.has('crit'),
+   'with four minutes left the time shows anyway, in the urgent style: ' + BY_ID.simClock.textContent);
+SIM.started = realStarted;
+BY_ID.simClockToggle.onclick();
+ok(/^\d+:\d\d/.test(BY_ID.simClock.textContent) && BY_ID.simClockToggle.textContent === 'Hide',
+   'Show brings the time back');
 ok(/Question 1 of 60/.test(BY_ID.simProg.textContent), 'progress reads "Question 1 of 60"');
 ok(BY_ID.simStem.textContent.length > 120,
    'the stem renders as long prose (' + BY_ID.simStem.textContent.length + ' chars)');
