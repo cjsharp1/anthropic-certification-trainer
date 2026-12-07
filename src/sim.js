@@ -787,6 +787,11 @@ function simSubmit(auto) {
   };
   S.simAttempts.push(attempt);
   save();
+  /* The sitting ends here, not when Done is pressed. Left live, any other
+     route back to the Simulation page (the sidebar, Back) reopened the paper
+     on its last question, and Next on a practice paper submitted it again,
+     recording a duplicate attempt. The results screen reads only `attempt`. */
+  SIM = null;
   simResult(attempt);
 }
 
@@ -1389,11 +1394,36 @@ function simAttemptList(exam) {
     btn.setAttribute('aria-label', 'Results for the attempt on ' + new Date(a.ts).toLocaleDateString());
     btn.onclick = () => simResult(a);
     open.appendChild(btn);
+    const del = el('button', 'mini ghost del', 'Delete');
+    del.type = 'button';
+    del.setAttribute('aria-label', 'Delete the attempt on ' + new Date(a.ts).toLocaleDateString());
+    del.onclick = () => simDeleteAttempt(a);
+    open.appendChild(del);
     tr.appendChild(open);
     tb.appendChild(tr);
   });
   t.appendChild(tb);
   return t;
+}
+
+/* Removes one attempt, for a sitting that should never have counted: a
+   duplicate, an accidental submit, a paper abandoned halfway. Everything that
+   reads attempts (projected score, readiness, exposure, the per-objective
+   history) derives from S.simAttempts each time, so dropping the entry is the
+   whole job. Saved progress has no backup, hence the confirm. */
+function simDeleteAttempt(a) {
+  const i = S.simAttempts.indexOf(a);
+  if (i < 0) return;
+  const kind = a.drill ? 'objective drill' : a.mode === 'exam' ? 'timed exam' : 'practice';
+  if (!confirm('Delete the ' + a.correct + '/' + a.total + ' ' + kind + ' attempt from '
+    + new Date(a.ts).toLocaleString() + '?' + String.fromCharCode(10, 10)
+    + 'It will no longer count toward your projected score or readiness. '
+    + 'This cannot be undone.')) return;
+  S.simAttempts.splice(i, 1);
+  save();
+  // The sidebar shows the projected score, which may just have changed.
+  if (typeof examMeta === 'function') examMeta();
+  renderSim();
 }
 
 /* ---------- wiring ---------- */

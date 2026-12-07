@@ -177,6 +177,10 @@ select{width:100%;padding:8px 9px;border:1px solid var(--line);border-radius:7px
   background:var(--accent);color:var(--on-accent);font-weight:600}
 .mini.ghost{background:transparent;color:var(--fg-dim);border-color:var(--line)}
 .mini.ghost:hover{color:var(--fg);border-color:var(--fg-dim)}
+/* Delete sits beside Results in the attempts table; red only on hover, so a
+   column of them does not shout. */
+.mini.del{margin-left:6px}
+.mini.ghost.del:hover{color:var(--bad);border-color:var(--bad)}
 
 h2.sec{font-size:1.12rem;margin:34px 0 14px}
 /* Only drop the leading gap on a heading that genuinely opens the page.
