@@ -321,6 +321,10 @@ const att = O.S.simAttempts[O.S.simAttempts.length - 1];
 ok(att.correct === expected, 'it scores ' + expected + ' correct, got ' + att.correct);
 const res = textOf(BY_ID.simResultBody);
 ok(new RegExp(expected + ' / 60').test(res), 'the headline shows the raw score');
+/* The sitting must end at submit, not at Done. Left live, reaching the
+   Simulation page another way (sidebar, Back) reopened the paper on its last
+   question, and Next on a practice paper submitted it a second time. */
+ok(O.getSIM() === null, 'submitting ends the sitting, so it cannot be reopened and resubmitted');
 ok(/Rough estimate/.test(res), 'the scaled figure is labelled an estimate');
 ok(/approximation only/.test(res), 'and explicitly called an approximation');
 ok(/cannot be reproduced/.test(res), 'explaining why it cannot match the real scaling');
@@ -472,6 +476,37 @@ const again = find(BY_ID.simResultBody, n => n.tag === 'button' && /you missed/.
 ok(again.length === 1, 'with the review-missed button, even with no live sitting');
 again[0].onclick();
 ok(find(BY_ID.simResultBody, n => n._cls && n._cls.has('simmiss')).length > 0, 'which lists the missed questions');
+
+H('14b. An attempt can be deleted from history, only after confirming');
+/* A duplicate or accidental submit otherwise counts forever toward the
+   projected score. Saved progress has no backup, so declining the confirm
+   must leave the attempt untouched, and accepting must remove exactly the
+   row clicked — not whichever attempt happens to be last. */
+const newer = Object.assign({}, O.S.simAttempts.filter(x => x.exam === 'CCAR-F').slice(-1)[0],
+  { ts: Date.now() + 1000, mode: 'practice' });
+O.S.simAttempts.push(newer);     // a second row, so the two can be told apart
+O.renderSim();
+const delBtns = () => find(BY_ID.simStartBody, n => n.tag === 'button' && n.textContent === 'Delete');
+const before = O.S.simAttempts.length;
+ok(delBtns().length === O.S.simAttempts.filter(x => x.exam === 'CCAR-F').length,
+   'each attempt row has a Delete button, found ' + delBtns().length);
+// Rows are newest first, so the last row is the oldest attempt.
+const delTarget = O.S.simAttempts.filter(x => x.exam === 'CCAR-F')[0];
+let delAsked = null;
+const keepConfirm = ctx.confirm;
+ctx.confirm = m => { delAsked = m; return false; };
+delBtns().slice(-1)[0].onclick();
+ok(O.S.simAttempts.length === before, 'declining the confirm deletes nothing');
+ok(new RegExp(delTarget.correct + "/" + delTarget.total).test(delAsked || '') && /cannot be undone/.test(delAsked || ''),
+   'the confirm names the attempt and warns it is permanent: "' + delAsked + '"');
+ctx.confirm = () => true;
+delBtns().slice(-1)[0].onclick();
+ctx.confirm = keepConfirm;
+ok(O.S.simAttempts.length === before - 1 && !O.S.simAttempts.includes(delTarget),
+   'accepting removes exactly the attempt on that row');
+ok(O.S.simAttempts.includes(newer), 'and leaves the newer attempt in place');
+ok(delBtns().length === O.S.simAttempts.filter(x => x.exam === 'CCAR-F').length,
+   'and the attempts table is redrawn without it');
 
 H('15. A CCDV-F paper: domain start screen, multi-select, exhibits, domain results');
 /* The real CCDV-F set 1 is loaded; the synthetic bank from
