@@ -37,8 +37,11 @@ function mk(t) {
 const HTML = fs.readFileSync(P.resolve('index.html'), 'utf8');
 const RAIL = /<aside class="rail">([\s\S]*?)<\/aside>/.exec(HTML)[1];
 const block = re => (re.exec(RAIL) || [, ''])[1];
-const SWITCH = block(/<div class="examswitch">([\s\S]*?)<\/div>\s*<nav/);
-const FOOT = block(/<div class="railfoot"[^>]*>([\s\S]*?)<\/div>\s*<div class="railgrip"/);
+// The tabs and foot links sit in a .railnav wrapper (one scrolling row on a
+// phone), so the switcher ends where that wrapper begins, and the foot is
+// closed twice — its own </div>, then the wrapper's — before the grip.
+const SWITCH = block(/<div class="examswitch">([\s\S]*?)<\/div>\s*(?:<!--[\s\S]*?-->\s*)?<div class="railnav">/);
+const FOOT = block(/<div class="railfoot"[^>]*>([\s\S]*?)<\/div>\s*<\/div>\s*<div class="railgrip"/);
 const viewsIn = s => [...s.matchAll(/data-view="([\w-]+)"/g)].map(m => m[1]);
 
 function boot(state, hash) {

@@ -377,9 +377,7 @@ function simTick() {
   const c = $('#simClock');
   if (!SIM || SIM.mode !== 'exam' || !c) return;
   const left = simRemaining();
-  c.textContent = fmtClock(left);
-  c.classList.toggle('warn', left <= 10 * 60 * 1000 && left > 5 * 60 * 1000);
-  c.classList.toggle('crit', left <= 5 * 60 * 1000);
+  paintClock(c, left);
   if (left <= 0) { simStopTimer(); simSubmit(true); }
 }
 
@@ -747,7 +745,7 @@ function simReview() {
     wrap.appendChild(grid);
   });
 
-  $('#simReviewClock').textContent = fmtClock(simRemaining());
+  $('#simReviewClock').textContent = clockText(simRemaining());
   go('simreview');
 }
 
@@ -1431,6 +1429,7 @@ function initSim() {
   $('#simPrev').onclick = () => simGo(-1);
   $('#simNext').onclick = () => simGo(1);
   $('#simFlag').onclick = simToggleFlag;
+  $('#simClockToggle').onclick = () => { setClockHidden(!clockHidden()); simTick(); };
   $('#simQuit').onclick = () => {
     if (!confirm('Abandon this sitting? Nothing will be scored.')) return;
     simStopTimer(); SIM = null; go('sim');

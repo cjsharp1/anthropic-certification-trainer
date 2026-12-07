@@ -97,6 +97,8 @@ body.resizing .railgrip::after{opacity:.8}
   color:var(--fg-dim);font-weight:500}
 .nav button:hover{background:var(--surface-2);color:var(--fg)}
 .nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+/* Layout-transparent on the rail; the stacked header makes it a scroller. */
+.railnav{display:contents}
 .railfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;
   padding-top:14px;border-top:1px solid var(--line)}
 .nav-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;
@@ -261,8 +263,17 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
   background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:12px 14px;
   color:var(--fg);font-size:0.95rem;line-height:1.45;
   transition:border-color .12s,background .12s}
-.opt:hover:not(.done){border-color:var(--accent);background:var(--accent-soft)}
-.opt.sel{border-color:var(--accent);background:var(--accent-soft)}
+.opt.sel{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);
+  background:color-mix(in srgb,var(--accent) 15%,var(--surface))}
+/* Hover was the same blue as a selection, so pointing at an option made it
+   look chosen. Hover is now a neutral lift only; the accent belongs to the
+   pick. Behind (hover:hover) because a phone leaves :hover stuck on the last
+   option tapped, which would read as a second selection. */
+@media (hover:hover){
+  .opt:hover:not(.done):not(.sel){border-color:var(--fg-dim);background:var(--surface-2)}
+  .opt:hover:not(.done):not(.sel) .optbox{border-color:var(--fg-dim)}
+  .opt.struck:hover{opacity:.72}
+}
 .optmark{font-family:var(--f-mono);font-size:0.76rem;color:var(--fg-dim);
   min-width:14px;padding-top:2px}
 /* The control shape says how many you may pick: a circle takes one, a square
@@ -272,7 +283,6 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
   background:var(--surface-2);position:relative;transition:border-color .12s,background .12s}
 .opt.single .optbox{border-radius:50%}
 .opt.multi  .optbox{border-radius:4px}
-.opt:hover:not(.done) .optbox{border-color:var(--accent)}
 .opt.sel .optbox{border-color:var(--accent);background:var(--accent)}
 .opt.single.sel .optbox::after{content:'';position:absolute;inset:4px;
   border-radius:50%;background:var(--on-accent)}
@@ -288,13 +298,16 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
 .opt.done{cursor:default}
 .opt.right{border-color:var(--good);background:color-mix(in srgb,var(--good) 11%,transparent)}
 .opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 11%,transparent)}
+/* Once graded, the thick edge marks your pick in the verdict colour rather
+   than an accent ring sitting on a red or green border. */
+.opt.sel.right{box-shadow:inset 0 0 0 1px var(--good)}
+.opt.sel.wrong{box-shadow:inset 0 0 0 1px var(--bad)}
 /* Ruled out by right-click. Demoted, not disabled: the option stays
    selectable, because changing your mind is the point of eliminating. The
    line sits on the text only, so the control and letter stay readable. */
 .opt.struck{opacity:.5}
 .opt.struck .opttext{text-decoration:line-through;
   text-decoration-color:var(--bad);text-decoration-thickness:1.5px}
-.opt.struck:hover{opacity:.72}
 /* A selected option that is also struck would be contradictory; selecting
    reads louder, so it comes back to full strength with the line kept as a
    reminder of what you had thought. */
@@ -324,6 +337,13 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
   font-variant-numeric:tabular-nums;color:var(--fg)}
 .examclock.warn{color:var(--warn)}
 .examclock.crit{color:var(--bad)}
+/* Hidden reads as a word, quieter than the digits it replaces. */
+.examclock.masked{font-family:var(--f-body);font-size:0.86rem;color:var(--fg-dim)}
+.examclockr{display:flex;align-items:baseline;gap:10px}
+.clocktoggle{font-family:var(--f-body);font-size:0.72rem;font-weight:500;
+  padding:3px 9px;border-radius:6px;border:1px solid var(--line);background:none;
+  color:var(--fg-dim)}
+.clocktoggle:hover{color:var(--fg);border-color:var(--fg-dim)}
 /* A fixed column count rather than flex-wrap. Wrapping fitted whatever the
    width allowed — 35 then 25 — which made the strip look broken rather than
    paginated. Thirty-two columns gives every sitting exactly two rows: 53,
@@ -1385,13 +1405,19 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
 @media (max-width:520px){ .examstrip{grid-template-columns:repeat(10,1fr);gap:4px} }
 
 @media (max-width:860px){
-  .shell{grid-template-columns:1fr}
+  /* minmax(0,…), not a bare 1fr: a bare 1fr cannot shrink below its widest
+     content, so one unbreakable row (a note's action buttons) stretched the
+     whole page past the screen and every paragraph ran off the right edge. */
+  .shell{grid-template-columns:minmax(0,1fr)}
   /* Compact header: brand + exam picker on one line, nav scrolling on the
      next. The display controls move into a disclosure so they stop eating
      two rows of vertical space on a phone. */
   .rail{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;
     align-items:center;flex-wrap:wrap;border-right:0;
-    border-bottom:1px solid var(--line);padding:9px 14px;gap:9px 12px}
+    border-bottom:1px solid var(--line);padding:9px 14px;gap:9px 12px;
+    transition:transform .2s ease}
+  /* Tucked while scrolling down (initRailTuck); keyboard focus brings it back. */
+  .rail.tuck:not(:focus-within){transform:translateY(-100%)}
   .brand{flex:0 0 auto;font-size:1rem;order:1}
   .examswitch{order:2;flex:1 1 auto;min-width:0;flex-direction:row;
     align-items:center;gap:8px;padding:5px 9px;background:transparent;border:0}
@@ -1401,17 +1427,21 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
   /* the score/coverage readout is the first thing cut when space is tight */
   .swmeta{flex-shrink:1;min-width:0;font-size:0.62rem;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
-  /* One scrolling row of tabs rather than a wrapping block. */
-  .nav{flex-direction:row;flex-wrap:nowrap;order:3;flex:1 1 100%;gap:2px;
+  /* Every tab, Analytics and Settings included, on one scrolling row. They
+     used to take two rows, the second wrapping, under the brand and picker. */
+  .railnav{display:flex;align-items:center;order:3;flex:1 1 100%;gap:2px;
     overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;
     margin:0 -14px;padding:0 14px}
-  .nav::-webkit-scrollbar{display:none}
+  .railnav::-webkit-scrollbar{display:none}
+  .nav{flex-direction:row;flex-wrap:nowrap;flex:0 0 auto;gap:2px}
   .nav button{flex:0 0 auto;white-space:nowrap;padding:7px 11px;font-size:0.86rem}
   /* Progress, Analytics and Settings join the same scrolling row. The
      display controls themselves now live on the Settings page, so there is
      nothing here to collapse. */
-  .railfoot{margin-top:0;order:4;flex:1 1 100%;flex-direction:row;
-    align-items:center;flex-wrap:wrap;gap:7px;padding-top:0;border-top:0}
+  .railfoot{margin-top:0;flex:0 0 auto;flex-direction:row;
+    align-items:center;flex-wrap:nowrap;gap:2px;padding-top:0;border-top:0}
+  /* Settings shows the version; in the header it only cost a row. */
+  .appver{display:none}
   .nav-sub{flex:0 0 auto;padding:7px 11px;font-size:0.86rem}
   .navscore{font-size:0.68rem}
   /* On a narrow screen a setting's control drops below its description
@@ -1427,9 +1457,22 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
   .dacts{grid-column:1/-1}
   .logrow{grid-template-columns:1fr auto}
   .main{padding-top:18px}
+  /* The note column sat inside the page padding and 32px of its own on
+     each side, leaving a phone about 280px of text. */
+  .notebody{padding:4px 0 28px}
   .statshead{margin-bottom:14px}
   .statstabs{width:100%}
   .statstab{flex:1 1 0}
+}
+/* A phone: the brand gives way so the exam picker and its readout share the
+   top row with nothing else, and the page keeps a 16px gutter. */
+@media (max-width:560px){
+  .brand{display:none}
+  .main{padding-left:max(16px,env(safe-area-inset-left,0px));
+    padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .bigidea{padding:14px 16px}
+  /* The label column beside a takeaway cost a third of a phone's width. */
+  .nkey{flex-direction:column;gap:6px;padding:14px 16px}
 }
 /* The toggle only exists in the stacked layout. */
 .ctltoggle{display:none}
@@ -1447,6 +1490,10 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
            Dashboard tab is immediately below it. -->
       <div class="swmeta" id="examSwMeta"></div>
     </div>
+    <!-- The tabs and the foot links share a wrapper so a phone can scroll them
+         as one row. On the desktop rail it has display:contents and is not
+         there as far as layout goes. -->
+    <div class="railnav">
     <nav class="nav">
       <button data-view="dash" class="on">Dashboard</button>
       <button data-view="study">Study plan</button>
@@ -1465,6 +1512,7 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
         <span>Settings</span>
       </button>
       <div class="appver" id="appVer">v1.10.1-dev+source</div>
+    </div>
     </div>
     <div class="railgrip" id="railGrip" role="separator" aria-orientation="vertical"
          aria-label="Resize sidebar" tabindex="0"></div>
@@ -1615,7 +1663,11 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
         <div class="exambar" id="examBar" hidden>
           <div class="examclockwrap">
             <span class="muted small">Time remaining</span>
-            <span class="examclock" id="examClock">—</span>
+            <span class="examclockr">
+              <span class="examclock" id="examClock">—</span>
+              <button type="button" class="clocktoggle" id="examClockToggle"
+                      aria-pressed="false" aria-label="Hide time remaining">Hide</button>
+            </span>
           </div>
           <div class="examstrip" id="examStrip"></div>
         </div>
@@ -1696,7 +1748,11 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
         <div class="exambar" id="simBar" hidden>
           <div class="examclockwrap">
             <span class="muted small">Time remaining</span>
-            <span class="examclock" id="simClock">—</span>
+            <span class="examclockr">
+              <span class="examclock" id="simClock">—</span>
+              <button type="button" class="clocktoggle" id="simClockToggle"
+                      aria-pressed="false" aria-label="Hide time remaining">Hide</button>
+            </span>
           </div>
         </div>
         <div class="qtop">
