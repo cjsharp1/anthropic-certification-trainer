@@ -567,6 +567,17 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
 .simsrc{font-size:0.86rem;line-height:1.7}
 .simobj{font-family:var(--f-mono)}
 .simrow{grid-template-columns:minmax(0,2.6fr) minmax(70px,1fr) 104px}
+/* A ranged row prints "4/6 · 67% (30–90%)", which needs a wider stat column. */
+/* Sized for the longest value, "10/10 · 100% (72–100%)", and never wrapped:
+   at 150px a full-marks row broke its range onto a second line. */
+.ranged .simrow{grid-template-columns:minmax(0,2.3fr) minmax(60px,1fr) 11rem}
+.ranged .dstat{white-space:nowrap}
+.simrange{opacity:.75}
+/* Result headline: the percent large, its label and range beside it. */
+.simhead{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
+.simheadlbl{font-size:1.12rem}
+.simheadrange{font-family:var(--f-mono);font-size:1rem;color:var(--fg-dim)}
+#simResultBody .simhead + .muted{margin-top:-6px}
 .simrevscn{font-size:0.95rem;margin:18px 0 8px}
 .simmiss{padding:16px 0;border-top:1px solid var(--line)}
 .simmissstem{font-size:1rem;line-height:1.55;max-width:74ch}
@@ -1424,6 +1435,8 @@ body:has(.ttsbar:not([hidden])) .main{padding-bottom:160px}
   .topgrid{grid-template-columns:1fr}
   .drow{grid-template-columns:1fr auto;row-gap:8px}
   .dwt{text-align:left} .dbar{grid-column:1/-1} .dstat{text-align:left}
+  /* A ranged row's wider stat column would outrank the stacking above. */
+  .ranged .simrow{grid-template-columns:minmax(0,1fr) auto}
   .dacts{grid-column:1/-1}
   .logrow{grid-template-columns:1fr auto}
   .main{padding-top:18px}

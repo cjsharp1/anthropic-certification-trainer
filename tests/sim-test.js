@@ -74,7 +74,7 @@ const src = [
   ';globalThis.__o={SIM_QUESTIONS,SIM_OBJECTIVES,SIM_SOURCES,EXAMS,'
   + 'buildSitting,simSubmit,simStart,simBank,simObjectives,simConfig,simDomainQuotas,'
   + 'simIsCorrect,simIsMulti,simCorrectKeys,'
-  + 'simScenarioName,S,getSIM:function(){return SIM;},setSIM:function(v){SIM=v;}};'
+  + 'simScenarioName,wilsonInterval,simRangeText,S,getSIM:function(){return SIM;},setSIM:function(v){SIM=v;}};'
 ].join('\n;\n');
 
 try { vm.runInContext(src, ctx, { filename: 'sim-bundle.js' }); }
@@ -666,6 +666,44 @@ const ua = O.S.simAttempts[O.S.simAttempts.length - 1];
 ok(ua.answers[multiIt.q.id].ok === false && Array.isArray(ua.answers[multiIt.q.id].picked),
    'an under-answered multi-select scores wrong and keeps its picks as an array');
 O.S.simAttempts = [];
+
+H('14. The Wilson interval behind every results range');
+/* The results page shows percent correct with a 95% range, and the range is
+   Wilson rather than the normal approximation because scores sit near 100%
+   on small counts. The reference values were checked two ways: the closed
+   form, and as the roots of (p̂ − π)² = z²π(1 − π)/n solved directly. */
+{
+  const W = O.wilsonInterval;
+  const near = (x, want, tol = 0.0005) => Math.abs(x - want) <= tol;
+  const w6070 = W(60, 70);
+  ok(near(w6070.lo, 0.7566) && near(w6070.hi, 0.9205),
+     '60/70 gives 75.66–92.05%, got ' + (w6070.lo * 100).toFixed(2) + '–' + (w6070.hi * 100).toFixed(2));
+  const w46 = W(4, 6);
+  ok(near(w46.lo, 0.3000) && near(w46.hi, 0.9032),
+     '4/6 gives 30.00–90.32%, got ' + (w46.lo * 100).toFixed(2) + '–' + (w46.hi * 100).toFixed(2));
+  ok(O.simRangeText(4, 6) === '30–90%', 'and prints as "30–90%", got "' + O.simRangeText(4, 6) + '"');
+
+  /* The edges are why Wilson was chosen. The normal interval collapses to a
+     zero-width 0–0 at 0/n and 100–100 at n/n; Wilson stays inside [0, 1] and
+     keeps an honest width. */
+  const w010 = W(0, 10), w1010 = W(10, 10);
+  ok(w010.lo === 0 && near(w010.hi, 0.2775), '0/10 runs from exactly 0 up to 27.75%');
+  ok(w1010.hi === 1 && near(w1010.lo, 0.7225), '10/10 runs from 72.25% up to exactly 100%');
+  ok(O.simRangeText(0, 10) === '0–28%' && O.simRangeText(10, 10) === '72–100%',
+     'and they print without a stray minus sign: ' + O.simRangeText(0, 10) + ', ' + O.simRangeText(10, 10));
+  const w01 = W(0, 1), w11 = W(1, 1);
+  ok(w01.lo === 0 && w11.hi === 1 && near(w01.hi, 1 - w11.lo, 1e-12),
+     'a single question is symmetric: 0/1 and 1/1 mirror each other');
+
+  ok([[3, 7], [50, 70], [69, 70], [1, 2]].every(([c, n]) => {
+       const r = W(c, n); return r.lo <= c / n && c / n <= r.hi && r.lo >= 0 && r.hi <= 1;
+     }), 'the interval always contains the observed proportion and stays within [0, 1]');
+  ok(W(0, 0) === null && W(3, -1) === null, 'with no questions there is nothing to estimate: null');
+  const narrow = W(120, 140), wide = W(60, 70);
+  ok(narrow.hi - narrow.lo < wide.hi - wide.lo, 'twice the questions at the same rate gives a narrower range');
+  const z99 = W(60, 70, 2.576);
+  ok(z99.lo < w6070.lo && z99.hi > w6070.hi, 'z is a parameter: z = 2.576 (99%) widens it');
+}
 
 console.log('');
 if (fail) { console.log(fail + ' failure' + (fail === 1 ? '' : 's')); process.exit(1); }

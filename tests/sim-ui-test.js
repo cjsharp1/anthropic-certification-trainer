@@ -108,7 +108,7 @@ vm.runInContext([
   fs.readFileSync(PATHS.resolve('report.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
   ';globalThis.__o={initSim,renderSim,simStart,simRender,simPick,simGo,simReview,isStruck,'
-  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,SIM_QUESTIONS,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
+  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,SIM_QUESTIONS,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,wilsonInterval,simRangeText,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
 ].join('\n;\n'), ctx, { filename: 'sim-ui.js' });
 const O = ctx.__o;
 const view = () => ctx.__view;
@@ -320,14 +320,36 @@ ok(view() === 'simresult', 'it navigates to the results view');
 const att = O.S.simAttempts[O.S.simAttempts.length - 1];
 ok(att.correct === expected, 'it scores ' + expected + ' correct, got ' + att.correct);
 const res = textOf(BY_ID.simResultBody);
-ok(new RegExp(expected + ' / 60').test(res), 'the headline shows the raw score');
+/* Percent correct is the headline, with its Wilson range beside it. It used
+   to be a 1000-point "rough estimate", which looked precise but rested on a
+   mapping Anthropic does not publish. */
+const head = find(BY_ID.simResultBody, n => n._cls && n._cls.has('simhead'))[0];
+const pctNow = Math.round(expected / 60 * 100);
+ok(!!head && find(head, n => n._cls && n._cls.has('bigscore'))[0].textContent === pctNow + '%',
+   'the headline is percent correct: ' + pctNow + '%');
+ok(!!head && find(head, n => n._cls && n._cls.has('simheadrange'))[0].textContent
+   === '(' + O.simRangeText(expected, 60) + ')',
+   'with its 95% range beside it: ' + O.simRangeText(expected, 60));
+ok(new RegExp('\\b' + expected + '/60 · \\d+:\\d\\d').test(res), 'then the raw count and the time taken');
+ok(/could move from question sampling alone, at the same skill level/.test(res),
+   'one line says what the range means');
 /* The sitting must end at submit, not at Done. Left live, reaching the
    Simulation page another way (sidebar, Back) reopened the paper on its last
    question, and Next on a practice paper submitted it a second time. */
 ok(O.getSIM() === null, 'submitting ends the sitting, so it cannot be reopened and resubmitted');
-ok(/Rough estimate/.test(res), 'the scaled figure is labelled an estimate');
-ok(/approximation only/.test(res), 'and explicitly called an approximation');
-ok(/cannot be reproduced/.test(res), 'explaining why it cannot match the real scaling');
+ok(!/Rough estimate/.test(res), 'the scaled figure is no longer the headline or a banner');
+const guessLine = find(BY_ID.simResultBody, n => n._cls && n._cls.has('simguess'))[0];
+ok(!!guessLine && /^Scaled estimate \(unvalidated guess\): \d+ \/ 1000$/.test(guessLine.textContent)
+   && guessLine._cls.has('small'),
+   'it survives as one small line that calls itself a guess: "' + (guessLine && guessLine.textContent) + '"');
+ok(!find(BY_ID.simResultBody, n => n._cls && n._cls.has('simpool')).length,
+   'a first timed run has nothing to pool with, so no pooled line');
+/* Domain rows carry their own range, so a 4/6 shows how little six items say. */
+const ranged = find(BY_ID.simResultBody, n => n._cls && n._cls.has('ranged'))[0];
+const dstats = ranged ? find(ranged, n => n._cls && n._cls.has('dstat')) : [];
+ok(dstats.length > 0 && dstats.every(d => /^\d+\/\d+ · \d+% $/.test(d.children[0].textContent)
+   && /^\(\d+–\d+%\)$/.test(d.children[1].textContent)),
+   'each domain row reads "x/y · p% (lo–hi%)": ' + (dstats[0] ? dstats[0].children.map(c => c.textContent).join('') : 'none'));
 ok(/Percent correct by test objective/.test(res), 'results break down by test objective');
 ok(/By domain/.test(res), 'and by domain');
 ok(/By scenario/.test(res), 'and by scenario');
@@ -335,6 +357,52 @@ ok(/By scenario/.test(res), 'and by scenario');
 ok(needsFiller ? /added from other scenarios/.test(res) : true,
    needsFiller ? 'the topped-up count is disclosed in the results'
                : 'no top-ups this run, so nothing to disclose');
+
+H('9a. Recent timed runs are pooled, practice never');
+/* One run's range is wide; pooling the last few narrows it. Only timed runs
+   count, since practice shows the answer after each question, and the pool
+   stops at three so an old weak run does not hold the figure down forever. */
+{
+  const saved = O.S.simAttempts.slice();
+  const mk = (ts, mode, correct, extra) => Object.assign({ ts, exam: 'CCAR-F', mode, total: 60, correct,
+    ms: 3600000, byObj: {}, byDom: {}, byScn: {}, answers: {} }, extra || {});
+  const t0 = Date.now() - 10 * 86400000;
+  O.S.simAttempts.length = 0;
+  O.S.simAttempts.push(
+    mk(t0, 'exam', 30),                       // oldest timed: falls outside the last three
+    mk(t0 + 1e6, 'exam', 40),
+    mk(t0 + 2e6, 'practice', 60),             // a perfect practice run must not lift the pool
+    mk(t0 + 3e6, 'practice', 58, { drill: ['1.1'] }),
+    mk(t0 + 4e6, 'exam', 45),
+    mk(t0 + 5e6, 'exam', 50));
+  const latest = O.S.simAttempts[5];
+  O.simResult(latest);
+  const pl = find(BY_ID.simResultBody, n => n._cls && n._cls.has('simpool'))[0];
+  const want = 'Last 3 timed runs: 75% (' + O.simRangeText(135, 180) + '), 135/180';
+  ok(!!pl && pl.children.map(c => c.textContent).join('') === want,
+     'the last three timed runs pool to "' + want + '", got "' + (pl && pl.children.map(c => c.textContent).join('')) + '"');
+  ok(/Pooled from: .*\(40\/60\), .*\(45\/60\), .*\(50\/60\)\. Practice papers are never included\./.test(textOf(BY_ID.simResultBody)),
+     'and names the runs it pooled');
+  /* Reopened from history, a result pools as it stood then, not with runs
+     that came after it. */
+  O.simResult(O.S.simAttempts[1]);
+  const early = find(BY_ID.simResultBody, n => n._cls && n._cls.has('simpool'))[0];
+  ok(!!early && /^Last 2 timed runs: 58% /.test(early.children[0].textContent),
+     'an older result pools only the runs up to it: ' + (early && early.children[0].textContent));
+
+  H('9a2. The attempts table leads with percent and range, the guess last');
+  O.renderSim();
+  const ths = find(BY_ID.simStartBody, n => n.tag === 'th').map(n => n.textContent);
+  ok(['When', 'Mode', 'Score', '% correct', '95% range', 'Scaled est. (guess)'].every((h, i) => ths[i] === h)
+     && !ths.includes('Estimate'),
+     'columns: ' + ths.join(' | '));
+  const row1 = find(BY_ID.simStartBody, n => n.tag === 'tr').filter(r => find(r, n => n.tag === 'td').length)[0];
+  const tds = find(row1, n => n.tag === 'td').map(n => n.textContent);
+  ok(tds[2] === '50/60' && tds[3] === '83%' && tds[4] === O.simRangeText(50, 60) && tds[5] === '850',
+     'the newest row reads ' + tds.slice(2, 6).join(' | '));
+  O.S.simAttempts.length = 0;
+  saved.forEach(x => O.S.simAttempts.push(x));
+}
 
 H('9b. The missed-question review shows the options themselves');
 /* The feedback panel refers to options by letter only. On the results screen
@@ -634,6 +702,13 @@ const dvRes = find(BY_ID.simResultBody, n => n._cls && n._cls.has('labsec')).map
 ok(dvRes[0] === 'Percent correct by domain' && dvRes.includes('By sub-skill'),
    'CCDV-F results lead with the domain breakdown, then sub-skills: ' + dvRes.join(' | '));
 ok(!dvRes.includes('By scenario'), 'and show no scenario table');
+/* The note under the domain table explains the ranges beside each row. It
+   used to say "one or two items", true of one exam only; domain sizes differ
+   across the trainer's exams, so it must not state a count. */
+const dvText = textOf(BY_ID.simResultBody);
+ok(/Ranges are wide because each domain has only a handful of items; compare domains across several runs, not one\./.test(dvText)
+   && !/one or two items/.test(dvText),
+   'the domain note explains the wide ranges without naming an item count');
 
 /* The missed-question review repeats the exhibit, or a question about code
    could not be reviewed at all. */
