@@ -202,6 +202,45 @@ function simLeastSeen(qs, seen) {
   return simShuffle(qs).sort((a, b) => (seen[a.id] || 0) - (seen[b.id] || 0));
 }
 
+/* ---------- score uncertainty ---------- */
+/** 95% Wilson score interval for a proportion, as fractions {lo, hi}.
+ *  Wilson rather than the normal approximation (p ± z·√(p(1−p)/n)) because
+ *  scores here sit near 100% on small counts: the normal interval collapses
+ *  to zero width at 6/6 and runs past 1 at 5/6, both of which claim more
+ *  certainty than six questions can give. Pure, so it is tested directly.
+ *  Returns null when there is nothing to estimate from. */
+function wilsonInterval(correct, total, z = 1.96) {
+  if (!(total > 0)) return null;
+  const p = correct / total, z2 = z * z;
+  const denom = 1 + z2 / total;
+  const centre = (p + z2 / (2 * total)) / denom;
+  const half = (z / denom) * Math.sqrt(p * (1 - p) / total + z2 / (4 * total * total));
+  return { lo: Math.max(0, centre - half), hi: Math.min(1, centre + half) };
+}
+/* "78–93%", the interval as it is printed everywhere a range appears. */
+function simRangeText(correct, total) {
+  const w = wilsonInterval(correct, total);
+  return w ? Math.round(w.lo * 100) + '–' + Math.round(w.hi * 100) + '%' : '';
+}
+/* A timed sitting, the only kind pooled: a practice paper shows feedback as
+   you go, so its percent measures something easier. Objective drills run in
+   practice mode and are excluded with it. */
+function simIsTimed(a) { return a.mode === 'exam' && !a.drill; }
+/* The last n timed attempts for this attempt's exam, up to and including it,
+   pooled into one proportion. Bounded by the attempt shown rather than by
+   today, so a result reopened from history reads as it did at the time.
+   Null when fewer than two runs exist: one run pooled is just itself. */
+function simPooled(a, n = 3) {
+  const runs = S.simAttempts.filter(x => x.exam === a.exam && simIsTimed(x) && x.ts <= a.ts)
+    .sort((x, y) => x.ts - y.ts).slice(-n);
+  if (runs.length < 2) return null;
+  return { runs, ok: runs.reduce((t, x) => t + x.correct, 0), n: runs.reduce((t, x) => t + x.total, 0) };
+}
+/* The old headline, kept as a labelled secondary figure. Anthropic does not
+   publish how raw scores map to the scaled score, so this straight line onto
+   100–1000 is a guess, and it is never the headline. */
+function simScaledGuess(a) { return Math.round(100 + (a.correct / Math.max(1, a.total)) * 900); }
+
 /* ---------- building a sitting ---------- */
 /* The real exam draws 4 scenarios and asks 15 questions on each. The bank is
  * not yet deep enough for that on every scenario, so we take what each chosen
@@ -805,8 +844,11 @@ function simBar(pct) {
   return bar;
 }
 
-function simBreakdown(rows) {
-  const t = el('div', 'dtable');
+/* With `ranged`, each row also prints its Wilson interval, "4/6 · 67%
+   (30–90%)", so a small domain's wide range sits beside its percent rather
+   than being left to the reader to imagine. */
+function simBreakdown(rows, ranged) {
+  const t = el('div', 'dtable' + (ranged ? ' ranged' : ''));
   rows.forEach(r => {
     const pct = r.n ? Math.round(r.ok / r.n * 100) : 0;
     const row = el('div', 'drow simrow');
@@ -814,7 +856,14 @@ function simBreakdown(rows) {
     if (r.tag) nm.appendChild(el('span', 'dnum', r.tag));
     nm.appendChild(el('span', null, r.name));
     if (r.title) nm.title = r.title;
-    row.append(nm, simBar(pct), el('div', 'dstat', pct + '%  ' + r.ok + '/' + r.n));
+    const st = el('div', 'dstat');
+    if (ranged) {
+      st.appendChild(el('span', null, r.ok + '/' + r.n + ' · ' + pct + '% '));
+      const rg = el('span', 'simrange', '(' + simRangeText(r.ok, r.n) + ')');
+      rg.title = '95% range from question sampling alone';
+      st.appendChild(rg);
+    } else st.textContent = pct + '%  ' + r.ok + '/' + r.n;
+    row.append(nm, simBar(pct), st);
     t.appendChild(row);
   });
   return t;
@@ -823,24 +872,40 @@ function simBreakdown(rows) {
 function simResult(a) {
   const wrap = $('#simResultBody'); wrap.innerHTML = '';
   const pct = a.total ? Math.round(a.correct / a.total * 100) : 0;
-  // Raw percent mapped onto the 100-1000 band. The real exam scales by item
-  // difficulty, which cannot be reproduced from outside, so this is labelled
-  // an estimate everywhere it appears and never called a predicted score.
-  const approx = Math.round(100 + (a.correct / Math.max(1, a.total)) * 900);
-  const passing = approx >= PASS_MARK;
 
-  wrap.appendChild(el('div', 'bigscore', a.correct + ' / ' + a.total));
-  wrap.appendChild(el('div', 'muted', pct + '% correct · ' + fmtClock(a.ms) + ' taken'
+  /* Percent correct leads, with its interval. The headline used to be a
+     100-1000 "rough estimate", which read as precise but rests on a mapping
+     Anthropic does not publish. A percent with an honest range says more. */
+  const head = el('div', 'simhead');
+  head.appendChild(el('span', 'bigscore', pct + '%'));
+  head.appendChild(el('span', 'simheadlbl', 'correct'));
+  head.appendChild(el('span', 'simheadrange', '(' + simRangeText(a.correct, a.total) + ')'));
+  wrap.appendChild(head);
+  wrap.appendChild(el('div', 'muted', a.correct + '/' + a.total + ' · ' + fmtClock(a.ms)
     + (a.mode === 'practice' ? ' · practice mode' : '')));
-
-  const est = el('div', 'mockline');
-  est.innerHTML = '<strong>Rough estimate ' + approx + '</strong> / 1000 — '
-    + (passing ? 'above' : 'below') + ' the ' + PASS_MARK + ' pass mark';
-  wrap.appendChild(est);
   wrap.appendChild(el('p', 'muted small',
-    'An approximation only. The real exam uses scaled scoring weighted by item '
-    + 'difficulty, which cannot be reproduced here. Treat it as a direction of '
-    + 'travel, not a prediction.'));
+    'The range is how much this score could move from question sampling alone, '
+    + 'at the same skill level.'));
+
+  const pool = simPooled(a);
+  if (pool) {
+    const p = Math.round(pool.ok / pool.n * 100);
+    const line = el('div', 'mockline simpool');
+    line.appendChild(el('strong', null, 'Last ' + pool.runs.length + ' timed runs: '
+      + p + '% (' + simRangeText(pool.ok, pool.n) + ')'));
+    line.appendChild(el('span', null, ', ' + pool.ok + '/' + pool.n));
+    wrap.appendChild(line);
+    // Which runs, so a pooled figure can be traced back to its parts.
+    wrap.appendChild(el('p', 'muted small', 'Pooled from: ' + pool.runs.map(x =>
+      new Date(x.ts).toLocaleDateString() + ' (' + x.correct + '/' + x.total + ')').join(', ')
+      + '. Practice papers are never included.'));
+  }
+
+  const sg = el('p', 'muted small simguess',
+    'Scaled estimate (unvalidated guess): ' + simScaledGuess(a) + ' / 1000');
+  sg.title = 'Percent correct drawn as a straight line onto 100–1000. The real exam '
+    + 'scales by item difficulty, and that mapping is not published.';
+  wrap.appendChild(sg);
   if (a.auto) {
     const w = el('div', 'mockline');
     w.textContent = 'Time expired — the paper was submitted automatically.';
@@ -869,13 +934,13 @@ function simResult(a) {
     : el('p', 'muted small', 'None of the questions in this sitting carry an objective tag.');
   const domTable = () => simBreakdown(((EXAMS[a.exam] || {}).domains || [])
     .filter(d => a.byDom[d.id])
-    .map(d => ({ tag: 'D' + d.num, name: d.name, n: a.byDom[d.id].n, ok: a.byDom[d.id].ok })));
+    .map(d => ({ tag: 'D' + d.num, name: d.name, n: a.byDom[d.id].n, ok: a.byDom[d.id].ok })), true);
 
   if (cfg.mode === 'domain') {
     wrap.appendChild(el('h2', 'labsec', 'Percent correct by domain'));
     wrap.appendChild(el('p', 'muted small',
-      'The real score report breaks your result down this way. The lighter '
-      + 'domains cover only one or two items, so treat a single attempt as directional.'));
+      'The real score report breaks your result down this way. Ranges are wide because '
+      + 'each domain has only a handful of items; compare domains across several runs, not one.'));
     wrap.appendChild(domTable());
     wrap.appendChild(el('h2', 'labsec', 'By sub-skill'));
     wrap.appendChild(objTable());
@@ -970,7 +1035,11 @@ function simHistoryTable(exam) {
     tb.appendChild(tr);
   });
   t.appendChild(tb);
-  return t;
+  // A column per attempt grows without limit; on a narrow screen the table
+  // scrolls inside its own box rather than widening the page.
+  const box = el('div', 'tscroll');
+  box.appendChild(t);
+  return box;
 }
 
 function simReviewMissed(a, missed) {
@@ -1162,7 +1231,11 @@ function renderSim() {
   const attempts = S.simAttempts.filter(a => a.exam === examCode).length;
   if (attempts) {
     wrap.appendChild(el('h2', 'labsec', 'Your attempts'));
-    wrap.appendChild(simAttemptList(examCode));
+    // Seven columns: on a phone the table scrolls sideways inside its own box
+    // rather than widening the page.
+    const sc = el('div', 'tscroll');
+    sc.appendChild(simAttemptList(examCode));
+    wrap.appendChild(sc);
   }
 
   /* Two pairs. Your objectives first: the drill and the history it is
@@ -1374,7 +1447,9 @@ function simAttemptList(exam) {
   const head = el('thead'); const hr = el('tr');
   /* .statstable right-aligns every heading after the first, which suits
      numbers; Mode is words, so it is pinned left and its cells follow. */
-  [['When'], ['Mode', 'txt'], ['Score'], ['Estimate'], ['']]
+  /* The scaled guess keeps a column, but last among the numbers and under a
+     name that says what it is; percent and its range come first. */
+  [['When'], ['Mode', 'txt'], ['Score'], ['% correct'], ['95% range'], ['Scaled est. (guess)'], ['']]
     .forEach(([h, c]) => hr.appendChild(el('th', c || null, h)));
   head.appendChild(hr); t.appendChild(head);
   const tb = el('tbody');
@@ -1383,11 +1458,11 @@ function simAttemptList(exam) {
     tr.appendChild(el('td', null, new Date(a.ts).toLocaleDateString()));
     tr.appendChild(el('td', null, a.drill ? 'Objective drill' : a.mode === 'exam' ? 'Timed exam' : 'Practice'));
     tr.appendChild(el('td', 'num', a.correct + '/' + a.total));
-    const approx = Math.round(100 + (a.correct / Math.max(1, a.total)) * 900);
-    const td = el('td', 'num');
-    if (a.drill) td.textContent = '—';
-    else td.appendChild(el('span', 'tag ' + (approx >= PASS_MARK ? 'good' : 'warn'), String(approx)));
-    tr.appendChild(td);
+    tr.appendChild(el('td', 'num', (a.total ? Math.round(a.correct / a.total * 100) : 0) + '%'));
+    tr.appendChild(el('td', 'num muted', simRangeText(a.correct, a.total)));
+    // Muted text, no longer a green/amber tag: colouring a guess against the
+    // pass mark is what made it read as a verdict.
+    tr.appendChild(el('td', 'num muted', a.drill ? '—' : String(simScaledGuess(a))));
     const open = el('td', 'num');
     const btn = el('button', 'mini ghost', 'Results');
     btn.type = 'button';
