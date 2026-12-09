@@ -13,7 +13,8 @@
  *   sections[]   {h, body[]}  body entries are strings (paragraphs) or
  *                {table:[[cols]]} or {list:[items]} or {warn:"..."}
  *   confusions[] {a, b, split} — pairs the exam deliberately conflates
- *   checks[]     self-test prompts to answer before quizzing
+ *   checks[]     {q, a} — self-test prompts to answer before quizzing; the
+ *                answer stays behind "Show answer" until asked for
  */
 const NOTES = [
 
@@ -112,10 +113,14 @@ const NOTES = [
     { a:"Reordering a fork", b:"Idempotency", split:"Reordering changes starting state; idempotency makes repeats safe." }
   ],
   checks:[
-    "Name all seven stop_reason values and what each means for your loop.",
-    "Given 'draft, critique, repeat until it passes' — which pattern, and why not the other four?",
-    "A control 'usually' prevents something. What does that tell you about where it lives?",
-    "Why doesn't forking after a confirmation prevent a double charge?"
+    { q:"Name all seven stop_reason values and what each means for your loop.",
+      a:"end_turn — finished naturally, return the answer and exit. tool_use — execute the requested tools, append results, continue. max_tokens — output ceiling hit mid-generation, don't trust partial output; raise the ceiling or continue. stop_sequence — a custom stop sequence fired, handle per your convention. pause_turn — a long server-side operation paused, send the turn back to resume. refusal — model declined, surface it, don't retry blindly. model_context_window_exceeded — output filled the window, treat as truncated; compact or start fresh." },
+    { q:"Given 'draft, critique, repeat until it passes' — which pattern, and why not the other four?",
+      a:"Evaluator–optimizer, because output loops back for another attempt until it passes — 'until' is the giveaway. Prompt chaining only moves forward and can't revisit the draft; parallelization needs independent tasks, which a critique of the draft isn't; orchestrator–worker is single-pass with workers that don't judge each other; routing classifies once and dispatches, with no loop-back." },
+    { q:"A control 'usually' prevents something. What does that tell you about where it lives?",
+      a:"It lives in the shaping layer — a prompt, memory file or example that shifts probabilities rather than enforcing. A probabilistic mechanism is being asked to do a deterministic job, so the fix is to move the control into the enforcement layer (permissions, hooks, tool design), not to word the instruction more forcefully." },
+    { q:"Why doesn't forking after a confirmation prevent a double charge?",
+      a:"Because a forked branch inherits a copy of the state and can still misread it, second-guess it, or decide the confirmation was stale. Reordering changes what a branch starts from, not its ability to act again. An idempotency key makes repeats safe: the resource that owns the side effect recognizes the duplicate key and returns the original result instead of charging again." }
   ]
 },
 
@@ -205,10 +210,14 @@ const NOTES = [
     { a:"Tool failed", b:"Tool succeeded with an empty result", split:"Zero matches is a valid answer, not an error to retry." }
   ],
   checks:[
-    "Routing is wrong between two similar tools. What do you change first, and what three things do you not do?",
-    "You need output matching one specific schema. Which tool_choice, and why isn't 'any' enough?",
-    "A server exposes a destructive tool and you want read-only access. What's the lever, and what's the trap?",
-    "Three parallel tool calls came back. Describe exactly how the results go back."
+    { q:"Routing is wrong between two similar tools. What do you change first, and what three things do you not do?",
+      a:"Rewrite the tool descriptions first — they are the primary routing signal — adding a clear when-NOT-to-use clause that contrasts the two tools. Don't raise temperature (adds randomness to a wrong decision), don't add more tools (more overlap), and don't switch to tool_choice 'any' (forces a call without improving which one is picked)." },
+    { q:"You need output matching one specific schema. Which tool_choice, and why isn't 'any' enough?",
+      a:"The named form — tool_choice set to that specific tool — because it guarantees which tool is called, and therefore the schema. 'any' only guarantees that some call happens; with several tools available the model can satisfy it by calling any of them, leaving the output shape open." },
+    { q:"A server exposes a destructive tool and you want read-only access. What's the lever, and what's the trap?",
+      a:"The lever is a client-side allowlist or denylist on the connection, choosing which of the server's existing tools you expose. The trap is 'reclassify it as a Resource': whether an operation is a Tool or a Resource is decided by whoever builds the server, and a consuming client can't retroactively change what it is." },
+    { q:"Three parallel tool calls came back. Describe exactly how the results go back.",
+      a:"All three tool_result blocks go back in ONE user message, with the results first and no text before them, each carrying the tool_use_id of the call it answers. Splitting them across messages, inserting a message between, or putting text before the results produces a 400. Any failed call is flagged is_error: true with the reason in its content." }
   ]
 },
 
@@ -340,10 +349,14 @@ const NOTES = [
     { a:"CLAUDE.md instruction", b:"Hook or permission rule", split:"Guidance versus guarantee." }
   ],
   checks:[
-    "Lint must run after every edit, guaranteed. Which mechanism and which event?",
-    "A hook detects a dangerous command, logs it, and the command still runs. Why?",
-    "A CI job with the non-interactive flag hangs forever. What's actually wrong?",
-    "Where does a rule go that developers must not be able to disable?"
+    { q:"Lint must run after every edit, guaranteed. Which mechanism and which event?",
+      a:"A hook — an enforcing mechanism, not a CLAUDE.md instruction, because 'guaranteed' rules out anything probabilistic. Use the PostToolUse event matched to the edit tools, since it fires after each edit succeeds and runs regardless of what the model decides." },
+    { q:"A hook detects a dangerous command, logs it, and the command still runs. Why?",
+      a:"The hook exits with a code other than 2, most likely 1. Only exit code 2 (or a deny decision) blocks; every other non-zero code is a non-blocking error and the action proceeds. It could also be a PostToolUse hook, which fires after the command already ran — prevention needs PreToolUse." },
+    { q:"A CI job with the non-interactive flag hangs forever. What's actually wrong?",
+      a:"A mid-run permission prompt with no human to answer it. The -p flag is already present, so it isn't the missing piece; the job is waiting on a decision. Pre-authorize the tools it needs with allow rules resolved before the run." },
+    { q:"Where does a rule go that developers must not be able to disable?",
+      a:"In the managed layer. Settings precedence puts managed highest, permission rules merge across scopes, and deny beats allow, so a managed deny can't be overridden by a project file. Anything in the repo is editable by anyone with commit access." }
   ]
 },
 
@@ -436,10 +449,14 @@ const NOTES = [
     { a:"Context window", b:"Output ceiling", split:"Total input budget versus the response limit — reasoning counts against the latter." }
   ],
   checks:[
-    "Rank four approaches to guaranteed JSON. Which actually enforces?",
-    "Schema validation passes but the amount is negative. What catches it?",
-    "You prepend a timestamp block before a cached system prompt. What happens, and why not a partial hit?",
-    "Where do few-shot examples go, how many, and why there?"
+    { q:"Rank four approaches to guaranteed JSON. Which actually enforces?",
+      a:"Strongest to weakest: forced tool call / output schema, prefill, few-shot examples, then an instruction like 'reply only in JSON'. Only the forced tool call or output schema enforces, at the API level; the other three only raise the odds — prefill drifts after the opening, few-shot breaks on novel input, and instructions get prose preambles and code fences." },
+    { q:"Schema validation passes but the amount is negative. What catches it?",
+      a:"An application-level semantic validator. JSON Schema checks structure — types and required fields — not meaning, so a negative amount passes any schema that says 'number'. On failure, append the response plus the error and re-call, capped at about three attempts, then fail loudly." },
+    { q:"You prepend a timestamp block before a cached system prompt. What happens, and why not a partial hit?",
+      a:"A full cache miss. The cached prefix is matched exactly, so any change at or before a breakpoint invalidates everything after it; inserting a block before the system prompt makes the prefix differ from the start, leaving nothing to match. Volatile content like timestamps belongs after the last breakpoint." },
+    { q:"Where do few-shot examples go, how many, and why there?",
+      a:"In the system prompt, as two to five examples. Stable examples belong there because the system prompt is cacheable and stays separate from per-request data and untrusted input. Skip them when the prompt is already long." }
   ]
 },
 
@@ -544,10 +561,14 @@ const NOTES = [
     { a:"Bigger context window", b:"Context management", split:"Capacity delays the problem; management solves it." }
   ],
   checks:[
-    "Which status codes do you retry, and what's the one-sentence rule?",
-    "An agent starts hedging instead of naming specifics. Diagnose and fix.",
-    "Why doesn't raising max_tokens help a saturated conversation?",
-    "What's in the context budget besides the conversation?"
+    { q:"Which status codes do you retry, and what's the one-sentence rule?",
+      a:"Retry 429 (honoring retry-after), 500, 502, 503, 504, 529 (with a longer backoff) and connection errors, with jittered backoff; never retry 400, 401, 403 or 413. The rule: transient and server-side errors retry, 4xx client errors never do, because the same malformed request fails identically every time." },
+    { q:"An agent starts hedging instead of naming specifics. Diagnose and fix.",
+      a:"Silent context saturation: details read earlier have been pushed out of the window, so the agent falls back on 'typical patterns'. Changing models or tuning prompts won't help because the information is gone. Reduce input pressure — compaction, a scratchpad file it can re-read, trimming verbose tool output, or delegating lookups to a fresh-context subagent." },
+    { q:"Why doesn't raising max_tokens help a saturated conversation?",
+      a:"Because max_tokens governs the output ceiling — the response — not the input. Saturation is an input problem: details have been pushed out of the context window, and a bigger response limit can't bring them back. The fix is managing what's in the window." },
+    { q:"What's in the context budget besides the conversation?",
+      a:"The system prompt, tool definitions (a couple of hundred tokens each, constant on every request), reasoning tokens, and room for the response all come out of the same window as the message history." }
   ]
 },
 
@@ -729,12 +750,18 @@ const NOTES = [
     { a:"overloaded_error / rate_limit_error", b:"invalid_request_error", split:"Capacity errors earn backoff or a fallback route; an invalid request fails identically everywhere." }
   ],
   checks:[
-    "A streaming handler stops at the first content_block_stop and never reads the stop reason. What two defects follow?",
-    "A spreadsheet uploaded through the Files API fails in a document block. Which block should it use?",
-    "A tool throws and your error path appends nothing. What happens on the next call?",
-    "Users see timeouts under load on a synchronous endpoint. What's the structural fix?",
-    "Which three things do you log on every call, and why each?",
-    "Batch results arrive out of order — how do you pair them? When is it safe to parse streamed tool JSON?"
+    { q:"A streaming handler stops at the first content_block_stop and never reads the stop reason. What two defects follow?",
+      a:"Truncation and lost blocks. A response with several blocks — thinking, text, tool calls — is cut off after the first, because content_block_stop closes only one block; and since the stop_reason in message_delta is never read, an answer that hit max_tokens is shown as complete. Wait for message_stop and read the stop reason." },
+    { q:"A spreadsheet uploaded through the Files API fails in a document block. Which block should it use?",
+      a:"A container_upload block, so the code execution tool analyzes it as data. Document blocks are for PDF and plain text and image blocks for images; a mismatched pairing is a 400 before inference starts, which no prompt change can fix." },
+    { q:"A tool throws and your error path appends nothing. What happens on the next call?",
+      a:"The request is rejected. A tool_use block with no matching tool_result is a malformed conversation. Always append a result for every tool_use, marked as an error when the tool threw, rather than skipping it." },
+    { q:"Users see timeouts under load on a synchronous endpoint. What's the structural fix?",
+      a:"Remove the long-lived connection: stream the response, or move the work to a background job and return a handle (or the Batches API) when no one is watching. Raising timeouts or adding workers only scales the problem, because each slow call still ties up a worker until the pool exhausts." },
+    { q:"Which three things do you log on every call, and why each?",
+      a:"Request ID, so support can trace a specific call; stop_reason, to know whether output completed or was truncated; and token usage (input, output, cache creation and cache read), for cost attribution and cache effectiveness. Together: which call, did it finish, where is the money going." },
+    { q:"Batch results arrive out of order — how do you pair them? When is it safe to parse streamed tool JSON?",
+      a:"Pair batch results by the custom_id you set on each request, never by file position — results are not ordered. Streamed tool arguments arrive as input_json_delta fragments; join them and parse only after that block's content_block_stop." }
   ]
 },
 
@@ -880,12 +907,18 @@ const NOTES = [
     { a:"Effort", b:"max_tokens", split:"How thorough the model chooses to be versus a hard ceiling that cuts output off." }
   ],
   checks:[
-    "A per-customer document sits between a static system prompt and the question. Where do the breakpoints go?",
-    "What does effort control, and where would you lower it?",
-    "A classification task runs on your most capable model. First thing to try, and what must accompany it?",
-    "Why is output priced higher than input, and what does that imply?",
-    "When does caching lose money?",
-    "A long non-streaming request times out — what does the docs recommend? Why must the browser never hold the API key?"
+    { q:"A per-customer document sits between a static system prompt and the question. Where do the breakpoints go?",
+      a:"Two breakpoints, ordered by change cadence: one after the static system prompt and tools, and a second after the per-customer document. The static layer is reused across every customer and the document layer across that customer's questions; a single breakpoint after the question makes every prefix unique and caches nothing." },
+    { q:"What does effort control, and where would you lower it?",
+      a:"Effort (output_config.effort, low to max) sets how thorough the model is overall — depth of reasoning, number of tool calls, length of preamble — and so how many tokens a request spends. Lower it for subagents, simple well-specified steps, and high-volume or latency-sensitive routes." },
+    { q:"A classification task runs on your most capable model. First thing to try, and what must accompany it?",
+      a:"Try a smaller, cheaper tier such as Haiku for the classification step. It must be accompanied by a representative eval set with explicit criteria, run against both models, comparing accuracy on your task, latency percentiles and cost per completed task — otherwise you trade unknown quality for known savings." },
+    { q:"Why is output priced higher than input, and what does that imply?",
+      a:"Output costs more because generation is sequential while input is processed in parallel. So trimming verbose output saves more than trimming comparable input: asking for concise answers is a real cost lever, and reasoning tokens, which bill as output, multiply cost on high-volume paths." },
+    { q:"When does caching lose money?",
+      a:"When there isn't enough reuse to amortize the write premium — caching a prefix read once is a net loss. It also loses when the cache never hits: a prefix that varies before the breakpoint (a timestamp, say) writes a fresh entry on every call and reads none." },
+    { q:"A long non-streaming request times out — what do the docs recommend? Why must the browser never hold the API key?",
+      a:"Use the streaming Messages API or Message Batches: streaming keeps bytes moving so idle timers do not fire, and batches remove the need for an uninterrupted connection. The browser must never hold the key because anything shipped to it can be read — a leaked key is unbounded spend and cannot be rate-limited per tenant; relay through your backend." }
   ]
 },
 
@@ -1029,13 +1062,20 @@ const NOTES = [
     { a:"Instruction to always log", b:"A hook that logs", split:"Likely versus guaranteed." }
   ],
   checks:[
-    "Tools must reach a private network and data must stay in-house. Which runtime, and why?",
-    "A trace shows the run ending immediately after a tool result. Which pattern is missing?",
-    "What makes a task a poor fit for an autonomous agent?",
-    "Chain vs parallel vs orchestrator — what distinguishes each?",
-    "In a supervisor hierarchy, what is the supervisor's main job?",
-    "After stop_reason tool_use on a custom Messages API loop, what do you do?",
-    "A tool is in allowed_tools. When does canUseTool normally run?"
+    { q:"Tools must reach a private network and data must stay in-house. Which runtime, and why?",
+      a:"A self-hosted harness — a Messages API loop or the Claude Agent SDK on your own infrastructure. A managed runtime runs the loop and sandbox on Anthropic's side and keeps session history there, so it cannot reach a private network or keep execution and data in your environment." },
+    { q:"A trace shows the run ending immediately after a tool result. Which pattern is missing?",
+      a:"Loop termination. The loop broke on the first tool result instead of continuing until the model produces a closing text turn, so the user gets raw tool output with no synthesis step — a control-flow bug that looks like a quality problem." },
+    { q:"What makes a task a poor fit for an autonomous agent?",
+      a:"Every step being known in advance — that is a workflow — or errors being costly and hard to reverse, which needs gates rather than autonomy. Needing several tools or depending on intermediate findings is what agents are for, not a reason against one." },
+    { q:"Chain vs parallel vs orchestrator — what distinguishes each?",
+      a:"Prompt chaining is a fixed forward sequence where each step feeds the next. Parallelization runs independent subtasks you defined in advance concurrently. Orchestrator–supervisor has a coordinator decompose the problem at runtime. The tests: is the sequence fixed, do pieces depend on each other, and who decides the subtasks — concurrency alone distinguishes nothing." },
+    { q:"In a supervisor hierarchy, what is the supervisor's main job?",
+      a:"Planning and integration: it splits the task, delegates parts to subagents, and combines their results — while enforcing budget and handling failures. It should not execute every domain tool call itself or hold every subagent transcript in its context, which defeats the isolation." },
+    { q:"After stop_reason tool_use on a custom Messages API loop, what do you do?",
+      a:"Run the requested tools yourself, send their results as tool_result blocks in the next user message, and call the API again with the full history — repeating until the stop reason is no longer tool_use. The platform does not execute client tools, and you do not start a fresh conversation that drops the assistant turn." },
+    { q:"A tool is in allowed_tools. When does canUseTool normally run?",
+      a:"Often not at all. Evaluation runs hooks, deny rules, ask rules, permission mode, then allow rules, so a tool matching an allow rule is typically approved before canUseTool runs. Logic that must run on every call belongs in a PreToolUse hook." }
   ]
 },
 
@@ -1153,10 +1193,14 @@ const NOTES = [
     { a:"Workspace-scoped API key", b:"Admin API key", split:"Calls the model within one workspace versus manages the organization and cannot send messages." }
   ],
   checks:[
-    "A fetched page contains instructions. What is the correct defense posture, and why isn't a system prompt enough?",
-    "What does guardrail layering mean for a public-facing generator?",
-    "A PreToolUse hook detects a forbidden command. Which exit code blocks, and what happens with exit 1?",
-    "A secret was committed and later removed. What must happen next?"
+    { q:"A fetched page contains instructions. What is the correct defense posture, and why isn't a system prompt enough?",
+      a:"Treat all fetched content as data, never instructions, and constrain what the agent can do so a successful injection causes no real harm — no sends or writes, approval on side effects. A system prompt is probabilistic: the model sees instructions and data as the same text, and an attacker only needs to succeed once." },
+    { q:"What does guardrail layering mean for a public-facing generator?",
+      a:"Independent controls at the input, in the instructions, and at the output. Input: allowlists, size limits, PII or malware scanners, delimiters. Instructions: content policy, role boundaries, refusal criteria. Output: classifiers, redaction, schema checks. Restating the policy twice in the system prompt is still only one layer." },
+    { q:"A PreToolUse hook detects a forbidden command. Which exit code blocks, and what happens with exit 1?",
+      a:"Exit code 2 blocks the tool call and sends the reason back to Claude. Exit 1 is a non-blocking error: the hook detects and logs correctly, but the forbidden command still runs." },
+    { q:"A secret was committed and later removed. What must happen next?",
+      a:"Rotate the secret immediately, since it stays in git history, clones and backups after removal; then reference the replacement by environment variable, such as ${API_KEY}, or a secret manager. Making the repo private or rewriting history does not recall the value." }
   ]
 },
 
@@ -1318,13 +1362,20 @@ const NOTES = [
     { a:"Full corpus in context", b:"Retrieval", split:"Small, stable, cacheable versus large, costly per request, or fast-changing." }
   ],
   checks:[
-    "A grounded assistant invents answers when the documents are silent. What is missing from the request?",
-    "A long agent session drifts. How do you choose between pruning, compaction, a subagent and a fresh session?",
-    "Where does the system prompt go, and what belongs in it versus messages?",
-    "Rank four approaches to guaranteed JSON. Which actually enforces?",
-    "Schema validation passes but the amount is negative. What catches it?",
-    "You prepend 'Today is Monday' before a cached system prompt. What happens, and why?",
-    "How do subagents help with context engineering?"
+    { q:"A grounded assistant invents answers when the documents are silent. What is missing from the request?",
+      a:"An explicit 'not found' path — permission to say the documents don't contain the answer — and a test that it appears. Pair it with a requirement to cite the passage relied on, ideally via the citations feature. A larger model or lower temperature leaves the missing instruction missing." },
+    { q:"A long agent session drifts. How do you choose between pruning, compaction, a subagent and a fresh session?",
+      a:"Match the technique to what has piled up: prune stale tool results nobody needs again; compact a long thread whose substance still matters; isolate verbose exploration in a subagent so only the conclusion returns; and start a fresh session, carrying goals, constraints and findings, when the task has moved on entirely." },
+    { q:"Where does the system prompt go, and what belongs in it versus messages?",
+      a:"system is a top-level parameter, not a role in messages, which holds only user and assistant turns starting with a user turn. System holds persona and tone, format requirements, constraints and stable few-shot examples; messages hold the task, per-request data, untrusted input in delimiters, and the user's question." },
+    { q:"Rank four approaches to guaranteed JSON. Which actually enforces?",
+      a:"Weakest to strongest: a prompt instruction ('reply only in JSON'), few-shot examples, prefill, then a forced tool call or structured-output schema. Only the last enforces at the API level; the others merely raise the odds." },
+    { q:"Schema validation passes but the amount is negative. What catches it?",
+      a:"An application-level semantic validator. JSON Schema checks structure — types and required fields — not meaning, so a negative amount passes any schema that just says 'number'. Business rules such as 'amount must be positive' need code that runs after schema validation." },
+    { q:"You prepend 'Today is Monday' before a cached system prompt. What happens, and why?",
+      a:"A full cache miss on every call. The cached prefix must match byte for byte, and any change at or before a breakpoint invalidates everything after it, so the inserted block changes the prefix. Put stable content first and per-request material like the date after the last breakpoint." },
+    { q:"How do subagents help with context engineering?",
+      a:"By isolation: a subagent does noisy work — searches, file dumps, log tails — in its own context window and returns only the result, so the verbose output never reaches the parent. It does not raise the parent's limit or share its window." }
   ]
 },
 
@@ -1477,13 +1528,20 @@ const NOTES = [
     { a:"Raw API payload", b:"Shaped tool result", split:"Every field the backend returns versus the few the next decision needs." }
   ],
   checks:[
-    "A tool keeps receiving names instead of order ids. What do you change, and where?",
-    "When would you choose a Skill over an MCP server, and either over a built-in tool?",
-    "Who executes tool code, and why does that matter for the whole loop?",
-    "Three parallel tool_use blocks — exactly how do the results go back?",
-    "Name MCP's transports, message format, and primitives without mixing them up.",
-    "A calendar MCP also exposes delete_event. How do you restrict a read-only client?",
-    "A response stops with pause_turn. What should the application do?"
+    { q:"A tool keeps receiving names instead of order ids. What do you change, and where?",
+      a:"Change the tool definition: rewrite the description to say what the parameter is and is not, with an example of the order-id format, and instruct the model to ask the user when it is missing. Pair it with a structured error naming the expected format. A system-prompt rule is weaker and forcing the call changes nothing." },
+    { q:"When would you choose a Skill over an MCP server, and either over a built-in tool?",
+      a:"Choose a Skill for procedural know-how Claude should apply when relevant, and an MCP server when several clients need the same integration maintained by one owner. Prefer a built-in tool over either when the platform already does the job, such as fetching current web results." },
+    { q:"Who executes tool code, and why does that matter for the whole loop?",
+      a:"Never the model — it only requests. Your application or MCP server executes client tools; the platform executes server tools. So your code must extract tool_use blocks, run them, and return every tool_result itself, which is why the whole loop and its error handling are yours." },
+    { q:"Three parallel tool_use blocks — exactly how do the results go back?",
+      a:"In one user message containing three tool_result blocks, each with the matching tool_use_id, with the results first — no text before them. Separate messages per result, or results in an assistant message, produce a 400." },
+    { q:"Name MCP's transports, message format, and primitives without mixing them up.",
+      a:"Transports: stdio (local) and Streamable HTTP (remote). Message format: JSON-RPC 2.0 in UTF-8. Primitives a server exposes: Tools, Resources and Prompts. WebSocket and SSE-as-a-third-transport are wrong, and sampling, roots and elicitation are client features." },
+    { q:"A calendar MCP also exposes delete_event. How do you restrict a read-only client?",
+      a:"Apply a client-side allowlist or denylist on the connection so delete_event is not exposed. A client cannot reclassify the server's tool as a Resource — that is a server design decision, while this is access control." },
+    { q:"A response stops with pause_turn. What should the application do?",
+      a:"Append the paused assistant content to the conversation and call the API again so Claude continues the server-tool work where it stopped. Don't treat the partial turn as final, and don't restart from the original request alone, which discards progress." }
   ]
 },
 
@@ -1668,12 +1726,18 @@ const NOTES = [
     { a:"Plugin", b:"Skill or hook", split:"A distribution container versus a behavior it can carry." }
   ],
   checks:[
-    "Which permission mode suits an unattended CI run, and why not bypassPermissions?",
-    "A team workflow must reach twenty repositories with versioned updates. How do you package it?",
-    "Order settings scopes from highest to lowest precedence.",
-    "You must block .env edits even when permission prompts are skipped. Which mechanisms work?",
-    "When should you route exploration to a subagent instead of the main session?",
-    "A CI job already passes -p and still hangs. What is wrong, and which three things does headless CI need?"
+    { q:"Which permission mode suits an unattended CI run, and why not bypassPermissions?",
+      a:"dontAsk with explicit allow rules: anything not pre-approved is refused instead of hanging on a prompt. bypassPermissions skips prompts and safety checks entirely, so it belongs only in disposable, isolated containers or VMs." },
+    { q:"A team workflow must reach twenty repositories with versioned updates. How do you package it?",
+      a:"As a versioned plugin — skills, hooks, subagents, commands and MCP config with a .claude-plugin/plugin.json manifest — published in a team marketplace and enabled at project scope through committed settings. Updating the plugin updates every repo together; copying files is how versions drift." },
+    { q:"Order settings scopes from highest to lowest precedence.",
+      a:"Managed, then CLI arguments, then Local, then Project, then User." },
+    { q:"You must block .env edits even when permission prompts are skipped. Which mechanisms work?",
+      a:"A PreToolUse hook that exits 2 (or returns a deny decision), and/or a deny permission rule — both still hold when prompts are skipped, and deny beats allow. CLAUDE.md cannot guarantee it, and PostToolUse is too late because the edit already happened." },
+    { q:"When should you route exploration to a subagent instead of the main session?",
+      a:"When the job is verbose discovery — codebase search, log diving, multi-file exploration — that would saturate the main window. The subagent keeps the raw trail in its own context and returns only the conclusion; a larger window would still accumulate everything." },
+    { q:"A CI job already passes -p and still hangs. What is wrong, and which three things does headless CI need?",
+      a:"A mid-run permission prompt with no human to answer — -p alone is not enough. Headless CI needs all three: non-interactive mode (-p), an output format (--output-format text, json or stream-json), and permissions pre-authorized through allow/deny rules or --allowedTools." }
   ]
 },
 
@@ -1829,12 +1893,18 @@ const NOTES = [
     { a:"Under-acting", b:"Hallucination", split:"Skipped the tool it needed versus invented what no source said — often both, in that order." }
   ],
   checks:[
-    "How do you calibrate an LLM judge, and which biases do you design against?",
-    "The model answers an order question from memory instead of calling the lookup tool. Which failure mode, and what fixes it?",
-    "You changed a prompt. How do you know whether it improved anything?",
-    "An agent reports success; the trace shows HTTP 403 and a handler body of {\"status\":\"ok\"}. Where is the fault?",
-    "Parse fails intermittently; every failure has stop_reason max_tokens. What does that mean?",
-    "After a long exploration the model hedges with 'typical patterns'. Saturation or model regression — and what do you try first?"
+    { q:"How do you calibrate an LLM judge, and which biases do you design against?",
+      a:"Have people label a sample against the judge's rubric, run the judge on it, compare case by case, fix the rubric or prompt from the disagreements, and repeat until agreement is acceptable — rechecking when anything changes. Design against position, verbosity and self-preference bias: swap order, use specific binary criteria, and use a different model or fresh instance." },
+    { q:"The model answers an order question from memory instead of calling the lookup tool. Which failure mode, and what fixes it?",
+      a:"Under-acting: answering from memory instead of calling the tool it should. Fix it with a sharper tool description and instructions stating when the tool is required. It often leads to hallucination next." },
+    { q:"You changed a prompt. How do you know whether it improved anything?",
+      a:"Run a fixed eval set before and after the change, with criteria explicit enough for two people to score identically, covering edge cases, past failures, adversarial input and real traffic. Spot-checks only confirm what you believe; use a golden set before promoting and a canary after." },
+    { q:"An agent reports success; the trace shows HTTP 403 and a handler body of {\"status\":\"ok\"}. Where is the fault?",
+      a:"In the integration layer — the tool handler. The downstream API returned 403 and the handler reported success, so the model reported what it was told. Make the handler return is_error: true with a structured, actionable body." },
+    { q:"Parse fails intermittently; every failure has stop_reason max_tokens. What does that mean?",
+      a:"The JSON was truncated, not malformed: generation hit the output ceiling and stopped mid-structure. Raise max_tokens or split the work; a stricter 'reply only in JSON' prompt cannot fix a cut-off string." },
+    { q:"After a long exploration the model hedges with 'typical patterns'. Saturation or model regression — and what do you try first?",
+      a:"Usually context saturation, not regression — specifics have been pushed out of the window by verbose exploration. Try compaction, a scratchpad file the agent rereads, or a subagent for exploration first; not lowering temperature, raising max_tokens or adding 'be more specific'." }
   ]
 },
 
@@ -1967,13 +2037,20 @@ const NOTES = [
     { a: "Inline figure", b: "Code-executed result", split: "A number written like prose versus one calculated by code you can inspect." }
   ],
   checks:[
-    "A client brief has exact figures and an attributed quote, and you haven't opened the sources. What happens before it goes out?",
-    "How does review depth differ between an internal draft and an external deliverable?",
-    "A total across 4,000 spreadsheet rows must be exact. Which output form, and what do you then check?",
-    "Claude cites a subsection number in a compliance summary. What do you do before sending it?",
-    "Why is re-running the prompt not verification?",
-    "A long-contract summary reads fluently but omits the indemnity cap. Which failure is that?",
-    "You have three alternate drafts for an executive audience. How do you choose among them?"
+    { q:"A client brief has exact figures and an attributed quote, and you haven't opened the sources. What happens before it goes out?",
+      a:"Check each figure and the quote against the sources or an authoritative reference, and remove or flag anything that cannot be confirmed. It is an external deliverable, so every specific gets verified. Asking Claude to confirm its own figures is not independent, and deleting every number throws away what was supported." },
+    { q:"How does review depth differ between an internal draft and an external deliverable?",
+      a:"Set depth by the consequence of error and the intended use. An internal draft goes to colleagues who know it is a draft, so verify the claims someone will act on. An external deliverable carries your organization's name, so verify every figure, citation, quotation and named fact, plus any review the organization requires." },
+    { q:"A total across 4,000 spreadsheet rows must be exact. Which output form, and what do you then check?",
+      a:"A code-executed result, not an inline answer — the calculation can be inspected and re-run. Then check the analysis itself: that the code read the right columns and range, handled blanks sensibly, and answered the question you actually asked. A correct calculation on the wrong range is still wrong." },
+    { q:"Claude cites a subsection number in a compliance summary. What do you do before sending it?",
+      a:"Open the official text and confirm both that the subsection exists and that it says what is attributed to it. Don't ask Claude to confirm it or re-run for consistency — subsection numbers are classic invented specifics, and a real source that doesn't say this survives a shallow 'does it exist?' check." },
+    { q:"Why is re-running the prompt not verification?",
+      a:"Because it tests stability, not truth. Two runs of the same model are not independent witnesses — a model with a preferred invented detail repeats it, so two consistent answers can be consistently wrong. Only checking the claim against the source settles it." },
+    { q:"A long-contract summary reads fluently but omits the indemnity cap. Which failure is that?",
+      a:"Incompleteness — correct as far as it goes, silently partial. Every sentence present can be accurate while what mattered is missing, so long-source summaries need a coverage pass (what would a careful reader expect to see?), not only a fact check on what was written." },
+    { q:"You have three alternate drafts for an executive audience. How do you choose among them?",
+      a:"Judge them against audience criteria stated in advance — length, reading level, what the executive must decide next — along with accuracy and completeness against the sources. Don't pick the most polished prose; fluency bias will otherwise crown the most polished wrong answer." }
   ]
 },
 
@@ -2151,13 +2228,20 @@ const NOTES = [
     { a: "Overstating capability", b: "Understating capability", split: "Both mislead stakeholders; one breaks trust later, the other forfeits real value now." }
   ],
   checks:[
-    "Assign each step of a hiring workflow as AI-executed, human-reviewed or human-retained, and justify the hardest call.",
-    "What are the signs of over-delegation?",
-    "A colleague is taking over your weekly report workflow. What must the handoff include?",
-    "Write the net-value calculation including the term people forget.",
-    "Why does a checkpoint beat stuffing research, analysis, and drafting into one prompt?",
-    "What should exist before you automate anything?",
-    "When should an Associate escalate rather than proceed?"
+    { q:"Assign each step of a hiring workflow as AI-executed, human-reviewed or human-retained, and justify the hardest call.",
+      a:"AI-executed: reformatting interview notes, drafting routine scheduling updates. Human-reviewed: job-ad drafts and candidate summaries that inform a decision. Human-retained: the final hiring decision and telling candidates they were rejected. Hardest call: shortlisting — Claude can summarize applications, but the cut affects people, needs judgment and needs an accountable owner, so a person must genuinely review it, not rubber-stamp it." },
+    { q:"What are the signs of over-delegation?",
+      a:"A consequential decision that no person actually makes anymore; review that has decayed into clicking approve, so it could not realistically catch an error; and a message that needed a human voice going out as a draft nobody rewrote. The fix is moving the boundary back so a person owns that step." },
+    { q:"A colleague is taking over your weekly report workflow. What must the handoff include?",
+      a:"Shared configuration they can open and edit (a Project, Skill or connector, not your private chat); written purpose, inputs, steps and the review each run needs; the acceptance examples that define 'good'; known limitations and errors to watch for; and who to escalate to when the output or the policy is unclear." },
+    { q:"Write the net-value calculation including the term people forget.",
+      a:"Net value = time saved − review time − cost of errors that slip through. Review time is the term people forget: a 120-minute task drafted in 10 and reviewed for 40 saves 70, not 110. Leave review out and bad automation looks good." },
+    { q:"Why does a checkpoint beat stuffing research, analysis, and drafting into one prompt?",
+      a:"A checkpoint makes failure visible at the stage that caused it. In one prompt, thin research silently poisons the analysis and the draft, and you only see one polished package at the end. Checkpoints let you inspect each intermediate result, fix just the failing stage, and restart from the last good point instead of regenerating everything." },
+    { q:"What should exist before you automate anything?",
+      a:"A definition of what good looks like, built from two or three real past outputs the team already accepted — naming what makes them acceptable and agreeing what would fail review before the first run. Those examples serve as both the acceptance bar and the few-shot material." },
+    { q:"When should an Associate escalate rather than proceed?",
+      a:"When a request crosses policy, technical design or stakes you cannot competently own — for example 'replace the analysts entirely', technical integration or policy interpretation — or a claim needs expertise you lack, such as a legal, clinical or relied-on financial judgment. Reframe what you can to a bounded pilot and route the rest to whoever is accountable." }
   ]
 },
 
@@ -2303,13 +2387,20 @@ const NOTES = [
     { a: "Restricted Project", b: "De-identified upload", split: "Controls who sees the results versus controls what was disclosed." }
   ],
   checks:[
-    "Policy permits AI analysis only on de-identified data. What happens before the upload, and why don't incognito or a restricted Project satisfy it?",
-    "Classify a proposed use case: appropriate, with safeguards, or inappropriate — and name the safeguards.",
-    "Teams handle the same situation differently, each believing it follows policy. Policy gap or training gap?",
-    "A colleague wants to upload customer records. What decides whether that is acceptable?",
-    "Why is 'tell Claude not to retain it' not a valid safeguard — and how is that related to data retention?",
-    "An Enterprise user uses an incognito chat. What does that change, and what does it not change?",
-    "What is the governance risk of treating Claude output as authoritative without review?"
+    { q:"Policy permits AI analysis only on de-identified data. What happens before the upload, and why don't incognito or a restricted Project satisfy it?",
+      a:"De-identify before uploading: remove direct identifiers, replace them with codes, screen free-text fields, upload only the columns needed, and set memory controls to match. Incognito controls history and memory, and a restricted Project controls who sees the results — neither changes what was disclosed, and disclosure happens at upload." },
+    { q:"A team wants Claude to analyze exported customer feedback. Classify it — appropriate, with safeguards, or inappropriate — and name the safeguards.",
+      a:"With safeguards: de-identify the feedback first, require human review of conclusions before anyone acts on them, and restrict the connector's scope to the export. Document why, weighing fit for the tool, whether it delegates a decision a person must own, trust in third-party Skills or connectors, and the Usage Policy and org rules. 'Be careful' is not a safeguard." },
+    { q:"Teams handle the same situation differently, each believing it follows policy. Policy gap or training gap?",
+      a:"Policy gap. When careful people reach different conclusions, the rule is missing or ambiguous, so clarify or extend the policy and communicate it. Retraining people on a silent policy fixes nothing; a training gap is when the rule is clear and one team ignores it." },
+    { q:"A colleague wants to upload customer records. What decides whether that is acceptable?",
+      a:"Organization policy: whether this specific deployment (environment and plan) is approved for this class of data — not whether it feels acceptable, and not 'we already use Claude'. Where protection is required, redact or anonymize regulated identifiers before upload; if policy is silent, ask and record the answer rather than improvise." },
+    { q:"Why is 'tell Claude not to retain it' not a valid safeguard — and how is that related to data retention?",
+      a:"Because the instruction is read by the system you have already sent the data to — the disclosure has happened, so it is a request, not a control. Data retention is set by the plan, organization settings and written policy, not by a prompt or a chat mode, so an instruction never satisfies a retention requirement." },
+    { q:"An Enterprise user uses an incognito chat. What does that change, and what does it not change?",
+      a:"It keeps the chat out of her personal history and memory, and out of searches of past conversations. It does not waive organization governance: on Team and Enterprise plans, organization retention and export policies still apply — and it does not change what she disclosed." },
+    { q:"What is the governance risk of treating Claude output as authoritative without review?",
+      a:"Errors enter decisions with no checkpoint; accountability becomes murky because nobody can say who accepted the claim; and fluent, confident phrasing discourages the scrutiny the content needs. Anything someone will act on needs a named reviewer and a defined check — a disclaimer in the prompt is not a checkpoint." }
   ]
 },
 
@@ -2442,14 +2533,22 @@ const NOTES = [
     { a: "Inline reasoning about numbers", b: "Code-executed analysis", split: "Plausible figures versus calculated ones you can inspect." }
   ],
   checks:[
-    "Which combination of capabilities fits a monthly sales review with live data, exact totals and a house slide format?",
-    "When is the faster, lower-cost option the right choice — and how do you defend it?",
-    "Output has started using another client's terminology. Which layer do you check, and what do you do?",
-    "Competitor briefing needs current public sources. Which feature, and why not a longer prompt?",
-    "Five thousand short classifications a day for a dashboard. Which tier, and why?",
-    "Same curriculum every week — Chat with careful pasting, or a Project?",
-    "What does the context window span, and why does filling it on every call cost?",
-    "Research is on, but Claude answered without searching. What do you verify before rewriting the question?"
+    { q:"Which combination of capabilities fits a monthly sales review with live data, exact totals and a house slide format?",
+      a:"A Project for the standing instructions and context, a connector for the live sales data, code-executed analysis for the exact totals, and a Skill for the house slide format. Each covers a different need, so the task gets a combination rather than one feature." },
+    { q:"When is the faster, lower-cost option the right choice — and how do you defend it?",
+      a:"When the work is high volume, short and straightforward with clear criteria, and speed and cost matter more than deep reasoning. Defend it by running three to five real examples on the cheaper tier and showing they clear your actual quality bar — and say why the more capable tier would only add cost and latency." },
+    { q:"Output has started using another client's terminology. Which layer do you check, and what do you do?",
+      a:"Accumulated memory — another workstream's terminology is memory's signature, not a prompt or model problem. Review and delete the stray memories, and keep each client in its own Project so memory stays scoped; use memory-off or incognito chats for work that shouldn't carry over." },
+    { q:"Competitor briefing needs current public sources. Which feature, and why not a longer prompt?",
+      a:"Research mode, because the briefing needs multi-source gathering of current information before answering. A longer prompt only restates what you already have — it cannot fetch new evidence, so the answer would come from what the model already knows." },
+    { q:"Five thousand short classifications a day for a dashboard. Which tier, and why?",
+      a:"The faster, lower-cost tier (Haiku), verified on a few real examples. The work is high volume, short and has clear criteria, so a more capable model would not improve it — it would just cost more and take longer on each of 5,000 daily calls." },
+    { q:"Same curriculum every week — Chat with careful pasting, or a Project?",
+      a:"A Project. Its instructions and knowledge load every session, so nobody has to remember to paste. Careful pasting depends on memory under deadline pressure — miss one paragraph and the output is subtly wrong. The curriculum goes in the Project; that week's specific request stays in the prompt." },
+    { q:"What does the context window span, and why does filling it on every call cost?",
+      a:"The conversation so far, attached documents, and the response being written — all sharing one capacity. You pay for what you send, so filling it on every call costs on every request, and dumping extra files often hurts retrieval of what mattered. A bigger window is capacity, not better reasoning." },
+    { q:"Research is on, but Claude answered without searching. What do you verify before rewriting the question?",
+      a:"Check that web search is enabled — Research depends on it. Verify the feature's prerequisites and settings first; rewriting the question, changing model tier or Project membership cannot substitute for a switch that is off." }
   ]
 },
 
@@ -2568,12 +2667,18 @@ const NOTES = [
     { a: "Pre-built RAG", b: "Agentic search", split: "Fast predictable lookups over an index versus exploratory multi-hop queries at higher latency." }
   ],
   checks:[
-    "Duplicate payments follow a burst of 429s and client timeouts. Which control fixes it without reintroducing the problem?",
-    "When would you pick full-corpus context, a RAG pipeline, or agentic search — and what does contextual retrieval add?",
-    "An agent has tools its users never need. What is the least-privilege fix, and why not logging?",
-    "When does MCP beat a direct integration?",
-    "Confident wrong answers after a document refresh, model unchanged. Where do you look?",
-    "What do you log on every call at scale, and what do you only sample?"
+    { q:"Duplicate payments follow a burst of 429s and client timeouts. Which control fixes it without reintroducing the problem?",
+      a:"An idempotency key on every payment call, so a repeated request returns the original result instead of paying again. A client timeout does not mean the payment failed — it may have executed first. Fewer retries, batch routing or telling the model to check first all leave the duplicate path open." },
+    { q:"When would you pick full-corpus context, a RAG pipeline, or agentic search — and what does contextual retrieval add?",
+      a:"Full corpus in context for small, stable corpora or questions spanning the whole set; a pre-built RAG pipeline for large corpora with predictable lookups and tight latency; agentic search for exploratory or multi-hop questions. Contextual retrieval prepends a generated description of each chunk's place in its document before embedding and BM25 indexing, recovering lost context and cutting retrieval failures." },
+    { q:"An agent has tools its users never need. What is the least-privilege fix, and why not logging?",
+      a:"Remove the tools users never need. Logging is a detective control — it tells you afterwards — and a confirmation prompt is a compensating control people click through. Neither removes the privilege; least privilege means the capability is simply not there." },
+    { q:"When does MCP beat a direct integration?",
+      a:"When several applications need the same tools, maintained independently of any one app. The deciding question is reuse and ownership, not capability; for a single application the MCP server is just another dependency to operate." },
+    { q:"Confident wrong answers after a document refresh, model unchanged. Where do you look?",
+      a:"At retrieval, not the model — a broken re-index or mismatched embeddings after the refresh. With model version and latency unchanged, measure retrieval quality separately to confirm the right passages are reaching the context." },
+    { q:"What do you log on every call at scale, and what do you only sample?",
+      a:"On every call: request id, stop reason, token usage and latency, tracked as percentiles rather than averages. Full prompt and response content is only sampled, because capturing it at scale is expensive and frequently a privacy problem." }
   ]
 },
 
@@ -2706,14 +2811,22 @@ const NOTES = [
     { a: "Data bias", b: "Evaluation-design bias", split: "The disparity is in the data versus in how the system was tested." }
   ],
   checks:[
-    "Six-step account workflow with a gate before every call. Where should the gates actually sit?",
-    "Name the injection surfaces in an agent that uses retrieval, MCP servers and third-party Skills.",
-    "A compliance obligation says the provider must not retain inputs. Which control evidences it, and what else must you check?",
-    "A system affects someone's entitlement. What three things must the governance design provide?",
-    "Why is a system-prompt instruction not a mitigation for prompt injection?",
-    "Name the four dimensions a risk assessment should cover.",
-    "Sensitive data must be processed but must not reach the logs. What is the right approach?",
-    "Why is a model version change a governance event rather than a routine upgrade?"
+    { q:"Six-step account workflow with a gate before every call. Where should the gates actually sit?",
+      a:"Only before the irreversible, high-stakes step — the billing plan change that triggers an immediate charge. Lookups, drafting the plan and contact updates run ungated with logging, and the confirmation email follows the approved change. Gating everything causes approval fatigue and hours of waiting." },
+    { q:"Name the injection surfaces in an agent that uses retrieval, MCP servers and third-party Skills.",
+      a:"Retrieved documents, tool results (which often carry user-supplied fields), MCP server responses, and third-party Skills whose instructions and scripts run with the agent's authority. Treat all of them as data, never instruction." },
+    { q:"A compliance obligation says the provider must not retain inputs. Which control evidences it, and what else must you check?",
+      a:"A zero-data-retention arrangement. You must also check that every feature in the design is eligible under it — uploaded files and stored agent sessions keep data until deleted and are not covered." },
+    { q:"A system affects someone's entitlement. What three things must the governance design provide?",
+      a:"A named owner accountable for the decision, a decision record of what it was based on, and a route for the affected person to contest the outcome. Model accuracy satisfies none of these; the model recommends and a person or policy rule decides." },
+    { q:"Why is a system-prompt instruction not a mitigation for prompt injection?",
+      a:"Because it is just more text in a prompt that also contains the attacker's text, with no special authority — injected content can win. Mitigations that hold do not depend on the model choosing correctly: narrow tools, gate irreversible actions, and separate untrusted content from instructions." },
+    { q:"Name the four dimensions a risk assessment should cover.",
+      a:"Consequence (what a wrong output costs, and to whom), detectability (how and how fast a failure surfaces), reversibility (whether the action can be undone), and availability (what happens when the model or integration is down)." },
+    { q:"Sensitive data must be processed but must not reach the logs. What is the right approach?",
+      a:"Make it structural: minimize what enters the system, redact or tokenize sensitive fields before the model call, and configure what the integration and logs record. A policy saying logs should not be read, or redacting after the fact, is not a control." },
+    { q:"Why is a model version change a governance event rather than a routine upgrade?",
+      a:"Because it arrives from outside and can change behavior on exactly the edge cases your safeguards were tuned against, so the safety cases need re-validating, not just accuracy. Pinning makes the upgrade a decision, and keeping the old version reachable preserves rollback and the audit record." }
   ]
 },
 
@@ -2811,13 +2924,20 @@ const NOTES = [
     { a: "ADR stating a choice", b: "ADR stating the trade-off", split: "What was decided versus what it cost, what risk remains, and which constraint it answers." }
   ],
   checks:[
-    "Discovery notes say 'the assistant will never give wrong advice'. What do you do with that requirement?",
-    "What must a handoff package contain for a team taking over a Claude system?",
-    "A stakeholder wants one accuracy number to decide on. What do you give them?",
-    "What makes a cost projection defensible rather than optimistic?",
-    "What can and cannot go into an SLA for an AI-backed capability?",
-    "Quality complaints rise six months after launch and your code has not changed. What happened?",
-    "Who should own the prompt and eval suite long term, and why?"
+    { q:"Discovery notes say 'the assistant will never give wrong advice'. What do you do with that requirement?",
+      a:"Do not accept it silently. Replace it with a clarified requirement the architecture can meet — a measured error rate on a stated set plus a defined path for wrong answers, such as human review — or specify an architectural change that makes the original requirement achievable." },
+    { q:"What must a handoff package contain for a team taking over a Claude system?",
+      a:"The pinned model version and its deprecation date; prompt and eval suite ownership; dependencies such as MCP servers, Skills, keys and quotas; a runbook for degraded mode, rollback and escalation; known limitations and cases routed to humans; and baseline assumptions for traffic, input distribution and cost ceiling." },
+    { q:"A stakeholder wants one accuracy number to decide on. What do you give them?",
+      a:"The number with its distribution and consequence: the measured error rate, which segments fail, what a failure costs, what the design does about those cases, and the residual risk — not a lone figure that will be quoted without its caveats." },
+    { q:"What makes a cost projection defensible rather than optimistic?",
+      a:"It is a range with its drivers named — context size, cache hit rate, tier mix, retries and review effort — measured on real traffic rather than pilot cost multiplied by volume, and it says which assumption would move it most." },
+    { q:"What can and cannot go into an SLA for an AI-backed capability?",
+      a:"Can go in: endpoint availability, latency percentiles, behavior when the model is unavailable, and measured accuracy on a defined eval set. Cannot: correctness of any individual response, that output never needs correction, or that accuracy transfers to unseen inputs." },
+    { q:"Quality complaints rise six months after launch and your code has not changed. What happened?",
+      a:"The inputs drifted or the model version moved. These systems have no finished state, and without continuous measurement — eval refreshes from production traffic, cost and failure-rate monitoring — the first signal is a complaint." },
+    { q:"Who should own the prompt and eval suite long term, and why?",
+      a:"The team that runs the service, because it has both visibility of real traffic and authority to change the system. The original engineer eventually moves on, and a central function lacks the domain signal and capacity; centralize the standards, distribute the ownership." }
   ]
 },
 
@@ -2932,13 +3052,20 @@ const NOTES = [
     { a: "Prompted reasoning", b: "Native thinking", split: "Visible, auditable steps in the output versus internal reasoning controlled by effort." }
   ],
   checks:[
-    "A workload needs sub-second responses at high volume with a modest quality bar. Which tier, and why do the others fail?",
-    "A long-running agent loses an early constraint after compaction. Where should that constraint live?",
-    "Several teams wrote their own prompt for the same task. What do you propose?",
-    "Which optimizations are behavior-neutral and which need re-evaluation?",
-    "A prompt performs well in testing and degrades in production. What do you examine first?",
-    "What must be decided explicitly in a long-lived assistant's context strategy?",
-    "Why does adding a user id near the top of a prompt destroy the cache hit rate?"
+    { q:"A workload needs sub-second responses at high volume with a modest quality bar. Which tier, and why do the others fail?",
+      a:"The fastest tier that clears the quality bar. The mid tier and the most capable tier fail the latency and cost constraints at that volume, and quality beyond a modest bar earns nothing; any tier breaking a binding constraint is out." },
+    { q:"A long-running agent loses an early constraint after compaction. Where should that constraint live?",
+      a:"In memory or external state — for example the memory tool — not only in the conversation. Compaction summarizes and loses detail by design, so anything that must survive exactly belongs outside the window." },
+    { q:"Several teams wrote their own prompt for the same task. What do you propose?",
+      a:"A shared, parameterized prompt with the variable parts injected, versioned and gated on the eval suite, with an owner for the shared part. One improvement then reaches everyone; a central team writing every prompt is the over-correction." },
+    { q:"Which optimizations are behavior-neutral and which need re-evaluation?",
+      a:"Enabling prompt caching is behavior-neutral (verify the hit rate). Dropping to a cheaper tier, shortening the system prompt, changing an output schema (including downstream consumers) and moving to a new model version (including safety cases) all need re-evaluation on the fixed set." },
+    { q:"A prompt performs well in testing and degrades in production. What do you examine first?",
+      a:"The production inputs versus the test inputs. They are usually longer, messier or differently distributed, so compare them before editing the prompt." },
+    { q:"What must be decided explicitly in a long-lived assistant's context strategy?",
+      a:"What to keep, what to summarize, what to drop, and when — for example pruning superseded tool results, summarizing older turns, or starting fresh with carried state. Left implicit, context grows until answers gradually worsen." },
+    { q:"Why does adding a user id near the top of a prompt destroy the cache hit rate?",
+      a:"Caching reuses only a byte-identical prefix, and a per-request value like a user id changes the prefix on every call, so everything after it misses. Per-request data must sit after the last cache breakpoint." }
   ]
 },
 
@@ -3090,13 +3217,20 @@ const NOTES = [
     { a: "Iterate", b: "Restart or change approach", split: "One gap in a nearly right output versus a saturated thread or the wrong strategy." }
   ],
   checks:[
-    "What context does Claude lack by default in a request to brief managers on a policy change?",
-    "Name the four specification gaps and the repair for each.",
-    "Output keeps coming back in the wrong format. Most effective fix?",
-    "Name the three things that carry most of the weight in an instruction.",
-    "Why decompose a request rather than asking for everything at once?",
-    "You've changed three parts of a prompt at once and can't tell what helped. What next — and when do you stop iterating?",
-    "Output is vague and hedging. Name two possible causes and how to tell them apart."
+    { q:"What context does Claude lack by default in a request to brief managers on a policy change?",
+      a:"The background only you carry: what changed in the policy and when, the concerns managers have raised, who the managers are and what they already know, and what the briefing is for — plus constraints such as no legal advice, length and tone. Supply it alongside the source material and the output format." },
+    { q:"Name the four specification gaps and the repair for each.",
+      a:"Missing context — supply the background Claude could not know. Ambiguous instruction — say exactly what you mean, ideally with an example. Absent constraint — state the limit or exclusion explicitly. Wrong strategy for the task type — use the approach that task needs, such as permission to speculate for brainstorming or criteria for analysis." },
+    { q:"Output keeps coming back in the wrong format. Most effective fix?",
+      a:"Show one real example of the exact output structure — labels, order, a sample of the voice — rather than describing it. The model matches a demonstrated shape far more reliably than a described one; another paragraph of description just adds competing instructions." },
+    { q:"Name the three things that carry most of the weight in an instruction.",
+      a:"Audience, purpose, and a concrete example of the output. Audience says who reads it and what they already know; purpose says what decision or action it supports; the example shows the shape of success instead of describing it in adjectives." },
+    { q:"Why decompose a request rather than asking for everything at once?",
+      a:"So you can check between steps. Research, analysis and drafting have different standards, and bundling them makes all three mediocre while hiding where it went wrong. Separate steps let you catch a thin research step early and fix it cheaply, and naming the workstreams prevents silently skipping one." },
+    { q:"You've changed three parts of a prompt at once and can't tell what helped. What next — and when do you stop iterating?",
+      a:"Go back to the working prompt, change one thing at a time, and retest on the same fixed past examples. Stop when it passes on those examples and further edits no longer change the failure modes that matter — the remaining failures are rare and catchable in review, and you are no longer editing for preference." },
+    { q:"Output is vague and hedging. Name two possible causes and how to tell them apart.",
+      a:"Context saturation, or no stated criteria. Run the fresh chat test: same prompt, new conversation. If the output sharpens, it was saturation — start fresh and restate only the essentials. If it is just as vague, the criteria were missing — name the audience, the decision it supports and what counts as done." }
   ]
 },
 
@@ -3250,14 +3384,22 @@ const NOTES = [
     { a: "Upload", b: "Connector", split: "A curated snapshot versus live access to whatever the account can reach." }
   ],
   checks:[
-    "Drafts cite a retired price list and another client's terms; instructions and Skill are unchanged. What do you fix first?",
-    "For a client-proposal Project, which requirements go in instructions, knowledge, a Skill, and memory?",
-    "Your team gets inconsistent results on the same recurring task. What's the fix?",
-    "What test decides whether something belongs in Project instructions?",
-    "How does a Skill differ from a connector and from Project instructions?",
-    "Why does a Project need an owner — and what goes wrong when copies fork?",
-    "A prompt that worked last month gives worse results. What do you check first?",
-    "A custom Skill works for colleagues but never for you. What two things do you check?"
+    { q:"Drafts cite a retired price list and another client's terms; instructions and Skill are unchanged. What do you fix first?",
+      a:"Replace the stale price list with the current one, and review and delete the cross-client memories, keeping one Project per client. Those are the layers whose signatures match — knowledge freshness and accumulated memory. Rewriting instructions or switching models addresses layers that did not change." },
+    { q:"For a client-proposal Project, which requirements go in instructions, knowledge, a Skill, and memory?",
+      a:"Instructions (how to behave): 'always write for a non-technical client audience'. Knowledge (what to know): the current rate card and service descriptions. Skill (how to do a procedure): building the proposal in the seven-section format with the pricing table. Memory: what the team learns about the client's preferences, scoped to that Project." },
+    { q:"Your team gets inconsistent results on the same recurring task. What's the fix?",
+      a:"Put the shared context in one shared Project — instructions plus knowledge loaded into every conversation — with a named owner. Inconsistent results mean the context lives in people's heads, chat histories or private copies that have forked, rather than in shared configuration." },
+    { q:"What test decides whether something belongs in Project instructions?",
+      a:"Whether it is true every time. If yes, it belongs in Project instructions; if it is specific to today's request, it stays in the prompt. A one-off added to the Project keeps steering every later conversation." },
+    { q:"How does a Skill differ from a connector and from Project instructions?",
+      a:"A Skill is a package of instructions and files teaching a specific workflow, used when Claude judges the task relevant. A connector is a live link to an outside service such as Drive or mail. Project instructions are always-on standing rules loaded into every chat in that Project." },
+    { q:"Why does a Project need an owner — and what goes wrong when copies fork?",
+      a:"Because configuration decays silently — conventions change, documents are superseded, people leave — and what nobody owns nobody updates. When copies fork, improvements stop propagating, stale documents survive in the unedited copies, and nobody can tell which version is authoritative. Consolidate to one shared Project with a named owner and clear edit rights." },
+    { q:"A prompt that worked last month gives worse results. What do you check first?",
+      a:"Whether the inputs changed. Compare a failing input against one that used to succeed — a new document format, longer content or an uncovered case often presents as 'it got worse'. Assuming the model changed is the least productive first hypothesis." },
+    { q:"A custom Skill works for colleagues but never for you. What two things do you check?",
+      a:"That code execution and file creation are enabled in your settings, and that the Skill is toggled on in your own skills list. On Team and Enterprise plans an owner may also need to enable the code environment. Better wording cannot load a Skill whose mechanism is off." }
   ]
 },
 
@@ -3364,13 +3506,20 @@ const NOTES = [
     { a: "Most capable option", b: "Highest value within the ceiling", split: "Capability is not the criterion; measurable outcome under the stated cost or SLA is." }
   ],
   checks:[
-    "Residency requires inputs to stay in the firm's cloud; product wants new features fast. Which constraint binds, and what trade-off follows?",
-    "Which parts of a claims process go to Claude, which are collaborative, which stay with people?",
-    "Where does a proposed orchestrator/subagent decomposition usually fail?",
-    "A client wants an agent where a pipeline would do. How do you advise?",
-    "Name the four architectural patterns and when each fits.",
-    "What's missing from a design that has no feedback loop?",
-    "Why separate agents by privilege rather than by convenience?"
+    { q:"Residency requires inputs to stay in the firm's cloud; product wants new features fast. Which constraint binds, and what trade-off follows?",
+      a:"The residency constraint binds. Deploy through the firm's cloud provider surface (Bedrock or Vertex AI) and accept that new features may arrive later and that the firm may have to host the agent loop and its session state itself. An option claiming no trade-off is the distractor." },
+    { q:"Which parts of a claims process go to Claude, which are collaborative, which stay with people?",
+      a:"Delegated to Claude: reversible, checkable work such as extracting fields from submitted documents. Collaborative: Claude recommends approve or refer with evidence cited, and a person decides. Retained by people: irreversible, accountable decisions such as denying a claim and communicating the denial." },
+    { q:"Where does a proposed orchestrator/subagent decomposition usually fail?",
+      a:"In three places: task boundaries (overlapping subtasks duplicate work; dependent ones run in parallel and conflict), control flow (no iteration cap, no handling for a failed or empty subagent, no per-branch retry), and result synthesis (prose without sources or confidence, so contradictions become a confident merged answer)." },
+    { q:"A client wants an agent where a pipeline would do. How do you advise?",
+      a:"Recommend the simpler pipeline and name the trade-offs: agency buys flexibility but spends predictability, cost and debuggability, and a workflow can be read, tested and explained. Deferring silently withholds the expertise they engaged you for." },
+    { q:"Name the four patterns on the capability ladder and when each fits.",
+      a:"Augmented LLM when a single call with tools or retrieval suffices; workflow when the steps are known in advance; agentic when the path depends on intermediate findings; multi-agent when subtasks need isolation or different privileges. Skills-based sits alongside these, for reusable procedures shared across teams." },
+    { q:"What's missing from a design that has no feedback loop?",
+      a:"The ability to improve. Without a feedback loop there is no place failures are captured, nobody assigned to look at them, and no route for them into the eval set — which is what distinguishes a design from a demo." },
+    { q:"Why separate agents by privilege rather than by convenience?",
+      a:"Because one agent holds the union of every role's privileges, so one confused run or successful injection during a support interaction can reach billing authority it never needed. Splitting on privilege boundaries contains a compromise to one role, which is worth the coordination overhead." }
   ]
 },
 
@@ -3501,13 +3650,20 @@ const NOTES = [
     { a: "One run per case", b: "Several trials per case", split: "Cannot separate configuration effect from run-to-run variance versus can." }
   ],
   checks:[
-    "Name the six metric dimensions the blueprint lists.",
-    "A judge's verdicts disagree with human review. Which biases do you check, and how is each corrected?",
-    "Two configurations differ by 2% on one run. What experimental design makes the comparison interpretable?",
-    "The current model is deprecated in six weeks and the candidate shows specific regressions. What do you do?",
-    "Evals pass and users complain. What's wrong, and what do you do?",
-    "What must happen before promoting a new model version?",
-    "Distinguish prompt failure, hallucination and model mismatch by symptom."
+    { q:"Name the six metric dimensions the blueprint lists.",
+      a:"Accuracy, groundedness, latency, cost, safety and security." },
+    { q:"A judge's verdicts disagree with human review. Which biases do you check, and how is each corrected?",
+      a:"Position bias (swap answer order and keep only consistent verdicts), verbosity bias (score content not length, use length-controlled comparisons), self-preference (use a judge from a different model or family), and judge drift (re-calibrate against human labels and pin the judge version)." },
+    { q:"Two configurations differ by 2% on one run. What experimental design makes the comparison interpretable?",
+      a:"Run both configurations on the same cases, several trials per case, and compare paired per-case pass rates. Estimate run-to-run variance first from repeated runs of one configuration; a difference smaller than that is not evidence. Spend extra trials where the configurations disagree." },
+    { q:"The current model is deprecated in six weeks and the candidate shows specific regressions. What do you do?",
+      a:"Re-tune prompts for the new version to fix the specific regressions, re-run the suite, then migrate and re-baseline evaluations on the new version. Six weeks is enough to fix and re-test; decide from the regression evidence and the timeline, not the announcement." },
+    { q:"Evals pass and users complain. What's wrong, and what do you do?",
+      a:"The suite is measuring the wrong thing — usually built from imagined or convenient cases rather than real traffic. Trust the complaints and rebuild the set: seed it from production traffic, add every new failure permanently, and check for missing dimensions such as groundedness or cost." },
+    { q:"What must happen before promoting a new model version?",
+      a:"Pin the current version and run the regression suite on the candidate against the same fixed set, including the safety cases, while keeping the previous version deployable with a stored baseline and a rollback path. Re-baseline evaluations once the new version is promoted." },
+    { q:"Distinguish prompt failure, hallucination and model mismatch by symptom.",
+      a:"Prompt failure: inconsistent format or vague output. Hallucination: confident detail that is not in the retrieved context. Model mismatch: fine on easy cases but failing on hard ones, fixed by right-sizing the tier." }
   ]
 },
 
@@ -3602,13 +3758,20 @@ const NOTES = [
     { a: "AI reviewer approval", b: "Accountable human approval", split: "An extra check versus the control that keeps a person answerable for the code." }
   ],
   checks:[
-    "A workflow proven on one team must reach the whole organization safely. What do you package, and what do you enforce centrally?",
-    "Which permission mode and controls suit a Claude Code job running in CI?",
-    "What control preserves human ownership of AI-generated code?",
-    "Teams report inconsistent behavior. What's the first diagnostic?",
-    "Where does a rule go that developers must not be able to disable?",
-    "What should a fresh clone produce?",
-    "How do you measure whether the rollout helped?"
+    { q:"A workflow proven on one team must reach the whole organization safely. What do you package, and what do you enforce centrally?",
+      a:"Package its skills, hooks, subagents, commands and MCP configuration as a versioned plugin in an approved marketplace. Enforce centrally through managed settings only what must stay safe unattended — deny rules for destructive commands, blocking hooks, marketplace allowlists, disabling bypass mode — and leave other conventions team-owned." },
+    { q:"Which permission mode and controls suit a Claude Code job running in CI?",
+      a:"A restrictive mode such as dontAsk, which refuses anything not pre-approved, combined with explicit allow and deny rules, blocking hooks for hard limits, and subagent definitions giving each role only the tools it needs. bypassPermissions belongs only in an isolated, disposable container." },
+    { q:"What control preserves human ownership of AI-generated code?",
+      a:"Required human review and approval by someone accountable for the change, who must be able to explain it. Disclosure labels, AI reviewers and extra automated checks help but do not substitute for it." },
+    { q:"Teams report inconsistent behavior. What's the first diagnostic?",
+      a:"Compare what each team's environment actually loads — committed config, rules and hooks — before investigating people or process. Inconsistent behavior almost always traces to inconsistent configuration." },
+    { q:"Where does a rule go that developers must not be able to disable?",
+      a:"In managed settings. Anything in the repository — project config, path-scoped rules or hooks — can be edited or deleted by anyone with commit access." },
+    { q:"What should a fresh clone produce?",
+      a:"Correct behavior with no manual setup. Anything a new joiner must be told verbally is a gap in the configuration." },
+    { q:"How do you measure whether the rollout helped?",
+      a:"Track outcomes such as cycle time on comparable tasks, defect rates and review time, paired with developer-reported experience — not volume metrics like lines generated or invocations, which reward activity rather than results." }
   ]
 }
 ];

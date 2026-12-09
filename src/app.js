@@ -2091,7 +2091,10 @@ function noteToSpeech(exam, domId) {
   }
   if (n.checks && n.checks.length) {
     push('Check yourself.', 'Check yourself', 'checks');
-    n.checks.forEach((c, i) => push(`Question ${i + 1}. ${c}`, 'Check yourself', `checks-${i}`));
+    // Only the prompts are read: the answers stay behind "Show answer" on the
+    // page, and reading each one straight after its question would turn the
+    // self-test into more narration.
+    n.checks.forEach((c, i) => push(`Question ${i + 1}. ${c.q}`, 'Check yourself', `checks-${i}`));
   }
   return out;
 }
@@ -3182,8 +3185,19 @@ function noteBody(exam, d, n) {
 
   if (n.checks && n.checks.length) {
     body.appendChild(el('h3', 'nsec', 'Check yourself'));
+    // Each answer sits closed under its prompt, so the reader commits to an
+    // answer before seeing one. A <details> per item rather than one reveal
+    // for the list, so checking question 2 does not give away 3 to 7.
     const ol = el('ol', 'nchecks');
-    n.checks.forEach(c => ol.appendChild(el('li', null, c)));
+    n.checks.forEach(c => {
+      const li = el('li');
+      li.appendChild(el('div', 'ncheckq', c.q));
+      const d = el('details', 'ncheckans');
+      d.appendChild(el('summary', null, 'Show answer'));
+      d.appendChild(el('div', 'ncheckbody', c.a));
+      li.appendChild(d);
+      ol.appendChild(li);
+    });
     body.appendChild(ol);
   }
   return body;

@@ -27,7 +27,10 @@ NOTES.forEach(n => {
     ['key', 'warn', 'exam'].forEach(k => { if (p[k]) frag.push({ at, where: s.h + ' ' + k, t: strip(p[k]) }); });
     if (p.why) frag.push({ at, where: s.h + ' why', t: strip((p.why.q || '') + ' ' + (p.why.a || p.why)) });
   }));
-  (n.checks || []).forEach(c => frag.push({ at, where: 'check', t: strip(c) }));
+  (n.checks || []).forEach(c => {
+    frag.push({ at, where: 'check', t: strip(c.q) });
+    frag.push({ at, where: 'check answer', t: strip(c.a) });
+  });
   (n.confusions || []).forEach(c => frag.push({ at, where: 'confusion', t: strip(c.a + ' / ' + c.b + ': ' + c.split) }));
 });
 CARDS.forEach(c => frag.push({ at: c.exam + '/' + c.d, where: 'flashcard', t: strip(c.f + ' \u2014 ' + c.b) }));
