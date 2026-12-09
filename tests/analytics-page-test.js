@@ -388,6 +388,27 @@ H('The Exam Simulation bank appears as a third exposure pool');
   ok(asked === 4, 'only the CCAR-F sittings are counted, got ' + asked + ' questions asked');
 }
 
+H('Text columns keep their headers over their cells');
+{
+  // .statstable right-aligns every header after the first, which suits
+  // number columns. A later text column must opt out with th.txt, or its
+  // header drifts to the far edge while the cells sit at the left — the
+  // session log's Type column shipped that way.
+  const A = boot(fixture());
+  A.renderAnalytics();
+  const bad = [];
+  by('statstable').forEach(t => {
+    const [head, ...rows] = t.children;
+    (head.children || []).forEach((th, i) => {
+      if (!i) return;
+      const text = rows.some(r => r.children[i] && !r.children[i]._cls.has('num'));
+      if (text && !th._cls.has('txt')) bad.push(th.textContent);
+    });
+  });
+  ok(bad.length === 0, bad.length ? 'right-aligned over text cells: ' + bad.join(', ')
+                                  : 'every text column header is left-aligned');
+}
+
 console.log(fail ? String.fromCharCode(10) + fail + ' FAILURES'
                  : String.fromCharCode(10) + 'Analytics page tests passed');
 process.exit(fail ? 1 : 0);
