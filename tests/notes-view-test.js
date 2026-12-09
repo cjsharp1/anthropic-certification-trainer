@@ -248,6 +248,14 @@ H('10. The note body kept everything the old view had');
   ok(by('keysum').length === 1, 'takeaway summary');
   if (n.confusions && n.confusions.length) ok(by('confbox').length === n.confusions.length, 'confusion pairs');
   if (n.checks && n.checks.length) ok(by('nchecks').length === 1, 'check-yourself list');
+  // One closed reveal per prompt, each holding its own answer. A single
+  // reveal for the whole list, or one rendered open, shows answers to
+  // questions the reader has not attempted yet.
+  const ans = by('ncheckans');
+  ok(ans.length === n.checks.length, 'one answer reveal per check');
+  ok(ans.every(d => !d.open), 'answers start hidden');
+  ok(ans.every((d, i) => d.children[1] && d.children[1].textContent === n.checks[i].a),
+     'each reveal holds its own answer');
   const tables = n.sections.reduce((a, s) => a + s.body.filter(p => p && p.table).length, 0);
   if (tables) ok(by('ntable').length === tables, tables + ' tables');
 }

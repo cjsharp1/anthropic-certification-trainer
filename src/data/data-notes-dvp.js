@@ -149,11 +149,16 @@ NOTES.push(
     { a:"Approval in the prompt", b:"Approval in the harness", split:"A prompt asks; the harness enforces. Only the second holds when the model has been misled." }
   ],
   checks:[
-    "A worker produced a wrong answer because it never learned a constraint the supervisor knew. What do you change, and what do you not change?",
-    "An agent resumed after a container eviction and repeated an external action. Which two mechanisms were missing?",
-    "Your long-running agent must survive a model migration mid-task. Where must its plan live?",
-    "A coding agent's context is full of stale test output; a support agent forgets user preferences between sessions. Which policy fits each?",
-    "Traces show an agent takes the same three steps on almost every request. What architectural change does the data support?"
+    { q:"A worker produced a wrong answer because it never learned a constraint the supervisor knew. What do you change, and what do you not change?",
+      a:"Fix the handoff brief so it carries the goal, the constraints that apply, the inputs and the expected answer shape. Do not hand the worker the supervisor's whole history to be safe — that removes the isolation that justified the hierarchy and multiplies cost by the number of workers." },
+    { q:"An agent resumed after a container eviction and repeated an external action. Which two mechanisms were missing?",
+      a:"Idempotent tools and a record of completed steps (checkpoints of side effects). The session restored the conversation correctly, but nothing recorded that the action had already happened, so the resumed run repeated it." },
+    { q:"Your long-running agent must survive a model migration mid-task. Where must its plan live?",
+      a:"As model-neutral application data or memory files the next model reads first — the task, plan, decisions and completed work. Not inside one model's reasoning or thinking blocks, which are tied to the model that wrote them and may be dropped by another." },
+    { q:"A coding agent's context is full of stale test output; a support agent forgets user preferences between sessions. Which policy fits each?",
+      a:"Context editing for the coding agent, because it clears bulky, stale tool results such as old test output. Persistent memory for the support agent, because only memory survives across sessions — a larger window or compaction would not keep the preferences." },
+    { q:"Traces show an agent takes the same three steps on almost every request. What architectural change does the data support?",
+      a:"Collapse it to a fixed workflow and keep the agent only for exceptions. Nearly identical trajectories mean the autonomy is not being used, and a workflow is cheaper, faster and easier to test." }
   ]
 },
 
@@ -293,11 +298,16 @@ NOTES.push(
     { a:"Prompt edit", b:"Prompt release", split:"An edit changes text. A release carries a version id, passes an eval gate, rolls out progressively and can be rolled back." }
   ],
   checks:[
-    "One retry path handles 429s, refusals and length stops. What does each class need instead?",
-    "A 429 never clears however long you back off. What is the likely cause, and how do you confirm it?",
-    "Your workload is hitting input-token limits with a large repeated system prompt. What raises throughput without a higher tier?",
-    "An MCP tool's description was rewritten and the tool is now called less often. Why, and what process was missing?",
-    "Answers went wrong after a corpus refresh with the model unchanged. Which stages do you check, in what order?"
+    { q:"One retry path handles 429s, refusals and length stops. What does each class need instead?",
+      a:"429s need backoff that honors retry-after, and should stop if it is a spend cap. Refusals must not be blind-retried; read the category and route to a safety path or an approved fallback. Length stops need a raised budget or continuation, because an identical retry truncates again." },
+    { q:"A 429 never clears however long you back off. What is the likely cause, and how do you confirm it?",
+      a:"A reached monthly spend cap. Rate and ramp limits clear with backoff and usually carry a retry-after header; the spend-cap 429 carries none and fails until access resumes. Confirm by checking for the missing retry-after header and your organization's spend against its limit." },
+    { q:"Your workload is hitting input-token limits with a large repeated system prompt. What raises throughput without a higher tier?",
+      a:"Prompt caching of the repeated system prompt. Input-token-per-minute limits count uncached input and cache writes but not cache reads, so a high cache hit rate lets the workload process several times its nominal ITPM." },
+    { q:"An MCP tool's description was rewritten and the tool is now called less often. Why, and what process was missing?",
+      a:"Because a tool description is effectively part of the prompt, so rewriting it shifts selection behavior without raising any error. The missing process was versioning the change and evaluating tool-selection accuracy before and after rollout, as with any prompt change." },
+    { q:"Answers went wrong after a corpus refresh with the model unchanged. Which stages do you check, in what order?",
+      a:"Start upstream and follow the pipeline: ingestion (is the document present and current in the index, was the embedding model changed without re-embedding), then chunking, retrieval recall, ranking, and only then generation. Confirm whether the supporting passage reached the context before touching the prompt." }
   ]
 },
 
@@ -414,11 +424,16 @@ NOTES.push(
     { a:"Logging thinking", b:"Recording decisions", split:"Raw reasoning is not returned on current models and summaries are not audit records. Record actions and evidence." }
   ],
   checks:[
-    "Caching went live and the input-token chart dropped sharply. Is input really down? What should the chart show?",
-    "Which attributes go on every model-call span, and why is stop reason among them?",
-    "Your organization has ZDR. A teammate proposes logging all prompts to the APM vendor. What is wrong with the reasoning?",
-    "Errors and latency are flat after a model update but complaints are rising. Which SLIs would have caught it?",
-    "A rare loop affects some users. How do sampling and cohort analysis find and size it?"
+    { q:"Caching went live and the input-token chart dropped sharply. Is input really down? What should the chart show?",
+      a:"No. With caching, input_tokens counts only the uncached tokens after the last breakpoint. The chart should show total input — input_tokens plus cache_creation_input_tokens plus cache_read_input_tokens — charting all three, with alerting on cache hit rate rather than raw input tokens." },
+    { q:"Which attributes go on every model-call span, and why is stop reason among them?",
+      a:"Request id, model, stop reason, token usage including cache fields, time to first token, total latency and effort. Stop reason is there because truncations, context-window stops and refusals arrive as HTTP 200 and never show up in error metrics otherwise." },
+    { q:"Your organization has ZDR. A teammate proposes logging all prompts to the APM vendor. What is wrong with the reasoning?",
+      a:"ZDR governs only what Anthropic retains, not what your own stack retains. Logging full prompts to an APM vendor moves the retention problem rather than solving it. Capture metadata always and content only by exception — sampled, redacted, retention-limited and access-controlled." },
+    { q:"Errors and latency are flat after a model update but complaints are rising. Which SLIs would have caught it?",
+      a:"Online quality score on sampled live traffic, the 'up but wrong' detector, plus refusal rate, truncation rate and task completion. Comparing them per slice before and after the update would expose the drift that availability and latency SLIs cannot see." },
+    { q:"A rare loop affects some users. How do sampling and cohort analysis find and size it?",
+      a:"Tail-based sampling keeps every failed, slow or expensive trace instead of discarding rare failures. Failure-cohort analysis then groups those traces by shared attributes — prompt version, tool, tenant, input length, model — and compares each cohort's failure rate to baseline; the elevated cohort is the lead and its size quantifies impact." }
   ]
 },
 
@@ -531,11 +546,16 @@ NOTES.push(
     { a:"Postmortem", b:"Regression eval", split:"The postmortem explains and assigns actions; the eval case is what actually stops a repeat at release time." }
   ],
   checks:[
-    "An agent gave a wrong answer. What is the first artifact you reconstruct, and what does it tell you?",
-    "A failure happens on a small share of runs. How do you show a fix worked?",
-    "Users report blank answers but there are no errors in the logs. What do you check first?",
-    "Quality dropped right after a prompt release. What do you do first, and what afterwards?",
-    "Which artifacts close an incident, and what question does each answer?"
+    { q:"An agent gave a wrong answer. What is the first artifact you reconstruct, and what does it tell you?",
+      a:"The exact request the model received at the failing turn. If the needed information was not in it, the fault is upstream of the model — harness, tool or data. If it was there and the model still went wrong, it is a model-output problem." },
+    { q:"A failure happens on a small share of runs. How do you show a fix worked?",
+      a:"Treat it as a rate. Pin model, prompt and tool versions, replay the failing case many times with recorded inputs and tool results, change one thing, and show a measured drop in failure rate over enough trials. A single clean run proves nothing." },
+    { q:"Users report blank answers but there are no errors in the logs. What do you check first?",
+      a:"The stop reason and stop details. A refusal or a max_tokens or context-window stop arrives as HTTP 200, so if the code does not check stop reason it surfaces as a blank answer with no error logged." },
+    { q:"Quality dropped right after a prompt release. What do you do first, and what afterwards?",
+      a:"First, mitigate by rolling back to the previous prompt version. Afterwards, diagnose the root cause with the pressure off, then close the incident with regression eval cases, new monitoring and a blameless postmortem." },
+    { q:"Which artifacts close an incident, and what question does each answer?",
+      a:"Regression eval cases answer whether the change would be caught before release next time. New or tuned monitoring answers whether you would notice in minutes instead of days. A postmortem with owned actions answers which process gap allowed it and who closes it." }
   ]
 },
 
@@ -649,11 +669,16 @@ NOTES.push(
     { a:"Offline evaluation", b:"Online evaluation", split:"Offline tests the cases you wrote; online grades sampled real traffic and catches what you did not anticipate." }
   ],
   checks:[
-    "A pairwise judge prefers the first response far more often than humans do. What do you do before it gates anything?",
-    "Every prompt candidate has passed the gate for a month and users notice no improvement. What two causes do you investigate?",
-    "Why must the judge model never be upgraded in the same release as the system it grades?",
-    "Name a primary online metric for an extraction task, an agentic task and a retrieval-grounded task.",
-    "Online quality has drifted away from offline scores. Which validity threat is most likely, and what is the fix?"
+    { q:"A pairwise judge prefers the first response far more often than humans do. What do you do before it gates anything?",
+      a:"Control the order by randomizing or swapping positions and counting only consistent verdicts, then re-measure agreement against human labels on a representative set, using a chance-corrected measure such as Cohen's kappa. Withhold gating authority until agreement approaches human inter-rater agreement; a bigger judge model does not establish calibration." },
+    { q:"Every prompt candidate has passed the gate for a month and users notice no improvement. What two causes do you investigate?",
+      a:"A saturated suite, where every candidate scores near the ceiling so differences vanish, and an uncalibrated judge, whose verdicts do not agree with human labels. Suspect the gate itself before concluding the candidates are good." },
+    { q:"Why must the judge model never be upgraded in the same release as the system it grades?",
+      a:"Because if both change at once, you cannot tell which one moved the score. The judge is a component under evaluation: pin its version and re-calibrate it against human labels on every judge change." },
+    { q:"Name a primary online metric for an extraction task, an agentic task and a retrieval-grounded task.",
+      a:"Extraction: field-level precision and recall against labels, plus schema validity. Agentic: task success rate, with turns and cost per success. Retrieval-grounded: groundedness and citation accuracy, plus answer correctness on a labeled sample." },
+    { q:"Online quality has drifted away from offline scores. Which validity threat is most likely, and what is the fix?",
+      a:"A coverage gap — production traffic has shifted and the suite no longer represents what users send. Refresh the suite from sampled production traffic and incidents, on a schedule." }
   ]
 },
 
@@ -754,11 +779,16 @@ NOTES.push(
     { a:"Workspace spend limit", b:"Per-tenant budget", split:"A spend limit stops everyone in its scope when reached. Tenant budgets must be enforced per tenant in your own layer." }
   ],
   checks:[
-    "Agent tasks are getting longer and the bill is growing faster than traffic. Why, and which levers address it?",
-    "When should you test a single capable model at lower effort before building a cascade?",
-    "Cache-read tokens are zero on a workload with a large shared system prompt. List likely causes.",
-    "Which workloads belong in Message Batches, and what do you give up?",
-    "Users complain of a long blank wait before answers. Which latency number is failing, and which levers address it?"
+    { q:"Agent tasks are getting longer and the bill is growing faster than traffic. Why, and which levers address it?",
+      a:"Every turn resends the accumulated history, so input grows faster than turn count — roughly with the square of task length. Levers: prompt caching to make the repeated history cheap, context editing or compaction to keep it from growing without bound, and forecasting by cost per completed task per workload." },
+    { q:"When should you test a single capable model at lower effort before building a cascade?",
+      a:"Before building any cascade. A cascade double-pays on escalations, adds latency, splits the cache across models and needs a reliable escalation signal; one capable model at lower effort keeps one cache and one behavior to evaluate, and often holds quality on routine work. Compare by cost per completed task." },
+    { q:"Cache-read tokens are zero on a workload with a large shared system prompt. List likely causes.",
+      a:"Something changes the prefix: a timestamp, request id or per-user data in the system prompt, unsorted JSON, or a tool list that varies per request or is unsorted. Also check the prefix meets the model's minimum cacheable length, the TTL is not expiring between uses, and nothing switches the model or top-level settings." },
+    { q:"Which workloads belong in Message Batches, and what do you give up?",
+      a:"Work nobody is waiting for: nightly classification, offline evaluation runs, backfills and enrichment. You give up latency and ordering — results arrive when the batch ends, in any order, keyed by custom id — and batches are not available on every cloud platform." },
+    { q:"Users complain of a long blank wait before answers. Which latency number is failing, and which levers address it?",
+      a:"Time to first token. Cache the long static prefix and lower effort on that route to cut thinking before output; streaming thinking summaries or progress helps the perceived wait, but streaming alone does not reduce what the server spends." }
   ]
 },
 
@@ -885,11 +915,16 @@ NOTES.push(
     { a:"MCP allowlist by name", b:"Allowlist by URL or command", split:"A server name is a user-chosen label anyone can reuse. URL and command entries identify the actual server." }
   ],
   checks:[
-    "A support agent reads tickets, can query a CRM and can send email. Which combination makes it dangerous, and which controls break it?",
-    "Why does a PreToolUse hook hold when a system-prompt instruction fails?",
-    "An agent needs web research but must never reach internal hosts. What enforces that?",
-    "What does workload identity federation remove that a secrets manager does not?",
-    "Your guardrail blocks many attacks. How do you estimate what it misses?"
+    { q:"A support agent reads tickets, can query a CRM and can send email. Which combination makes it dangerous, and which controls break it?",
+      a:"Private data access (the CRM), untrusted input (tickets) and an external channel (email) together form the exfiltration combination. Break a leg with deterministic controls outside the model: scope CRM access to the ticket's account and put recipient allowlisting or approval on the email tool." },
+    { q:"Why does a PreToolUse hook hold when a system-prompt instruction fails?",
+      a:"Because the hook's decision comes from your script, not the model. If injected text persuades the model to attempt the action, the instruction has already failed, but the hook still sees the call before it executes and blocks it — by exit code 2 or a deny decision." },
+    { q:"An agent needs web research but must never reach internal hosts. What enforces that?",
+      a:"Network-restricted sandboxing with an egress allowlist of permitted domains, enforced at the operating-system level. It holds even if the model is misled; a prompt telling it to avoid internal hosts does not." },
+    { q:"What does workload identity federation remove that a secrets manager does not?",
+      a:"The standing secret. A secrets manager rotates the key, but the key still exists and can leak; workload identity federation exchanges a short-lived platform identity token for short-lived, auto-refreshed API access, so there is nothing long-lived to exfiltrate." },
+    { q:"Your guardrail blocks many attacks. How do you estimate what it misses?",
+      a:"With red-team samples designed against the specific agent and periodic review of allowed traffic, measuring false negatives on labeled samples. Counting blocked attacks gives no view of what got through." }
   ]
 },
 
@@ -1007,11 +1042,16 @@ NOTES.push(
     { a:"MCP allowlist by serverName", b:"By serverUrl or serverCommand", split:"A name is a user-chosen label; URL and command identify the real server. Only the latter enforce." }
   ],
   checks:[
-    "Twenty parallel agents keep producing merge conflicts. What decomposition change fixes it?",
-    "How do you introduce AI code review so it can eventually gate merges safely?",
-    "An unattended nightly agent keeps stalling. What is the likely configuration error, and the fix?",
-    "Which managed settings stop developers adding their own hooks, permission rules and unapproved MCP servers?",
-    "What quality and safety bar should a Skill or MCP server meet before it is shared across teams?"
+    { q:"Twenty parallel agents keep producing merge conflicts. What decomposition change fixes it?",
+      a:"Partition by ownership boundary (package, module or directory) so pieces do not overlap, and remove shared files such as the lockfile from per-agent scope — regenerate them once in a single final step. Sequence any tasks that must touch the same area." },
+    { q:"How do you introduce AI code review so it can eventually gate merges safely?",
+      a:"Run it in shadow mode first, comparing its findings with human reviewers' on the same changes and measuring precision and recall. Move to advisory, then grant scoped gating only for issue classes where accuracy is proven, and keep re-calibrating after model or prompt changes." },
+    { q:"An unattended nightly agent keeps stalling. What is the likely configuration error, and the fix?",
+      a:"It is waiting on an interactive permission prompt nobody is there to answer. Decide every permission in advance: pre-approve exactly the tools the job needs and use dontAsk mode, or a deny-instead-of-prompting setting, so anything else is denied — not a broad bypass mode." },
+    { q:"Which managed settings stop developers adding their own hooks, permission rules and unapproved MCP servers?",
+      a:"allowManagedHooksOnly for hooks, allowManagedPermissionRulesOnly for permission rules, and allowedMcpServers with allowManagedMcpServersOnly for MCP servers, matched by URL or command; deniedMcpServers always applies. Delivered as managed settings, which user, project and local settings cannot override." },
+    { q:"What quality and safety bar should a Skill or MCP server meet before it is shared across teams?",
+      a:"An owner, review before publication, evaluation evidence that it does what it claims, a security review for anything that executes code or touches data, and versioning so consumers are not surprised by changes. An unreviewed shared Skill or MCP server is a supply-chain risk." }
   ]
 }
 );

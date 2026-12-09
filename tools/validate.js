@@ -96,6 +96,12 @@ for(const n of NOTES){
     }
   }
   for(const c of (n.confusions||[])) if(!c.a||!c.b||!c.split) err.push('note '+k+': incomplete confusion pair');
+  // A check without an answer would render an empty "Show answer", which
+  // reads as a bug to the person studying rather than a gap in the data.
+  (n.checks||[]).forEach((c,i)=>{
+    if(!c||typeof c!=='object'||!c.q||!c.a) err.push('note '+k+': check '+(i+1)+' needs {q, a}');
+    else if(c.a.length<20) err.push('note '+k+': check '+(i+1)+' answer too short to teach anything');
+  });
   // every note should pull out at least one takeaway per two sections
   const keys=n.sections.reduce((a,s)=>a+s.body.filter(p=>p&&p.key).length,0);
   if(keys < Math.ceil(n.sections.length/2)) err.push('note '+k+': only '+keys+' takeaways for '+n.sections.length+' sections');

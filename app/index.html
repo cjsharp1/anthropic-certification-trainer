@@ -1280,6 +1280,20 @@ rect.eunseen{fill:var(--surface-2);stroke:var(--line);stroke-width:1}
 .nchecks{font-family:var(--f-read);margin:0;padding-left:26px;line-height:1.75;
   font-size:calc(1.12rem * var(--read-scale))}
 .nchecks li{margin-bottom:11px}
+/* The reveal reads as a quiet control under the prompt, not a second
+   question: UI face, smaller and dimmer, with the same marker as .nwhy. */
+.ncheckans summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;
+  gap:6px;font-family:var(--f-body);font-size:calc(0.8rem * var(--read-scale));
+  color:var(--fg-dim);line-height:1.6}
+.ncheckans summary::-webkit-details-marker{display:none}
+.ncheckans summary::before{content:'›';font-size:0.95rem;line-height:1;
+  transition:transform .15s;display:inline-block}
+.ncheckans[open] summary::before{transform:rotate(90deg)}
+.ncheckans summary:hover{color:var(--fg)}
+.ncheckans summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.ncheckbody{margin:4px 0 4px;padding:9px 14px;border-left:2px solid var(--line);
+  background:var(--surface-2);border-radius:0 6px 6px 0;color:var(--fg-dim);
+  font-size:calc(1rem * var(--read-scale));line-height:1.62}
 
 
 /* flashcards */

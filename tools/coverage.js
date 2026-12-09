@@ -35,7 +35,7 @@ function noteText(n) {
   };
   (n.sections||[]).forEach(s => { out.push(s.h); if (s.scope) out.push(s.scope); (s.body||[]).forEach(walk); });
   (n.confusions||[]).forEach(c => out.push(c.a+' '+c.b+' '+c.split));
-  (n.checks||[]).forEach(c => out.push(typeof c==='string'?c:(c.q||'')+' '+(c.a||'')));
+  (n.checks||[]).forEach(c => out.push(c.q+' '+c.a));
   return out.join(' ');
 }
 const strip = s => String(s).replace(/<[^>]+>/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>')
