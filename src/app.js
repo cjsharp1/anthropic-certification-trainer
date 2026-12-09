@@ -1576,7 +1576,11 @@ function renderAnalytics() {
     wrap.appendChild(el('h2', 'labsec', 'Session log'));
     const log = el('table', 'statstable');
     const lh = el('tr');
-    ['When', 'Type', 'Score', 'Result'].forEach(h => lh.appendChild(el('th', null, h)));
+    // .statstable right-aligns every header after the first, for number
+    // columns. Type is text, so it opts back out or its header floats to the
+    // far edge of a column whose cells sit at the left.
+    ['When', 'Type', 'Score', 'Result'].forEach(h =>
+      lh.appendChild(el('th', h === 'Type' ? 'txt' : null, h)));
     log.appendChild(lh);
     recent.forEach(s => {
       const tr = el('tr');
