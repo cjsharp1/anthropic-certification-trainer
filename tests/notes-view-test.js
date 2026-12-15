@@ -396,6 +396,24 @@ H('18. A diagram is narrated by its caption');
      'each reads its full caption rather than announcing an image');
 }
 
+H('19. Redrawing a note keeps the reader where they were');
+{
+  // Clicking a paragraph to listen redraws the note. When the redraw reset
+  // the page to the top, the highlight then found its block off-screen and
+  // smooth-scrolled all the way back down. A redraw must leave the scroll
+  // position alone; only navigating to a note starts it at the top.
+  const { api, ctx } = boot(null, '#note/CCAR-F/d3');
+  const win = ctx.window;
+  win.scrollY = 0;
+  win.scrollTo = (x, y) => { win.scrollY = y; };
+  api.openNote('CCAR-F', 'd3');
+  win.scrollY = 1800;                       // the reader scrolls down
+  api.renderNoteView('d3');                 // what starting narration does
+  ok(win.scrollY === 1800, 'a redraw keeps the position, got ' + win.scrollY);
+  api.openNote('CCAR-F', 'd4');             // moving to another note
+  ok(win.scrollY === 0, 'opening a note still starts at the top, got ' + win.scrollY);
+}
+
 console.log(fail ? String.fromCharCode(10) + fail + ' FAILURES'
                  : String.fromCharCode(10) + 'Notes view tests passed');
 process.exit(fail ? 1 : 0);
