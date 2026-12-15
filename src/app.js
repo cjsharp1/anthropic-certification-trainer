@@ -3260,6 +3260,13 @@ function renderNotes() {
 
 /* One domain, on its own page. */
 function renderNoteView(domId) {
+  // Most calls are a redraw of the page already on screen: starting or
+  // stopping narration, marking the note read. Those must leave the reader
+  // where they were. Resetting to the top here once made clicking a
+  // paragraph to listen jump to the top, and then smooth-scroll all the way
+  // back down when the highlight found its block off-screen. Navigating to
+  // a note goes through go(), which scrolls to the top itself.
+  const keepY = window.scrollY || 0;
   const exam = S.exam;
   const avail = EXAMS[exam].domains.filter(d => noteFor(exam, d.id));
   // Fall back to the first available note rather than rendering an empty
@@ -3343,7 +3350,10 @@ function renderNoteView(domId) {
   initSize();
 
   highlightSpoken(false);   // survive the rebuild this function just did
-  window.scrollTo(0, 0);
+  // Restore rather than trust the browser to keep it: emptying the body
+  // shortens the page, and a layout read during the rebuild would clamp
+  // the scroll position to that shorter height.
+  window.scrollTo(0, keepY);
 }
 
 
