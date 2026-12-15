@@ -251,7 +251,7 @@ overview page; a suite fails while either is stale.
 | Lab domain coverage | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
 | Notes (domains) | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
 | Exam weight in notes | 100% | 100% | 100% | 100% | 100% |
-| Reading time | 132 min | 146 min | 73 min | 136 min | 119 min |
+| Reading time | 175 min | 213 min | 132 min | 205 min | 177 min |
 | Flashcards | 102 | 128 | 70 | 87 | 75 |
 <!-- counts:end -->
 
