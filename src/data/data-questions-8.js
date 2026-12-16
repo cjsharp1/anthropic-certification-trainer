@@ -11,13 +11,13 @@ QUESTIONS.push(
 
 /* ---- d1: Agentic Architecture & Orchestration ---- */
 
-{ id:"ar-d1-26", exam:"CCAR-F", d:"d1", kind:"scenario",
+{ id:"ar-d1-37", exam:"CCAR-F", d:"d1", kind:"scenario",
   q:"An agentic loop costs roughly four times what a single prompt costs for the same task. When is that defensible?",
   a:2,
   opts:["Whenever the output quality comes out measurably higher than whatever the single prompt gave you","Never, because one well-written prompt should always be preferred on cost grounds whatever happens","When the task genuinely needs the model to decide its own path, and a fixed sequence cannot express it","Whenever the available budget allows for it, since agentic designs are more capable in the general case"],
   why:"Agency buys the ability to handle a path you cannot enumerate, and that is what justifies the cost. If the sequence is knowable, a workflow produces the same answer more cheaply and predictably — so 'quality is higher' is not sufficient unless a fixed path could not have reached it."},
 
-{ id:"ar-d1-27", exam:"CCAR-F", d:"d1", kind:"recall",
+{ id:"ar-d1-38", exam:"CCAR-F", d:"d1", kind:"recall",
   q:"What does the evaluator–optimizer pattern require that prompt chaining does not?",
   a:1,
   opts:["More than one model tier, with a cheaper model generating and a stronger one judging","A criterion the evaluator can apply consistently, and a bound on iterations","Parallel execution, so the draft and the critique can be produced at the same time","External state storage to carry the draft between the evaluator and the optimizer"],

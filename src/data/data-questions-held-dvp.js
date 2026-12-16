@@ -174,7 +174,7 @@ QUESTIONS.push(
   opts:["Mirrored the Claude API key into the fallback platform's secrets store in advance",
         "Configured the fallback to drop unknown fields silently rather than reject the request",
         "Checked each feature's availability there and built a request variant for that platform",
-        "Used the same model id string on both, since model ids are shared across platforms"],
+        "Used the same model ID string on both, since model IDs are shared across platforms"],
   why:"Feature availability, beta headers, model identifiers and even API surfaces differ between the Claude API and the cloud platforms; Anthropic's docs list support per platform, and some tools work through one cloud API but not another. A fallback is ready only when its request shape has been built and tested against that platform's parity. Each platform authenticates with its own credentials, and silently dropping a required tool just fails differently."},
 
 { id:"hdp-e2-05", exam:"CCDV-P", d:"e2", sk:"DVP-2.2", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
@@ -285,7 +285,7 @@ QUESTIONS.push(
         "Add a per-process latency histogram for model calls and alert on its 99th percentile",
         "A trace per request with spans for each loop turn, model call and tool call under it",
         "More verbose logging in the tool layer, since slow runs usually come from slow tools"],
-  why:"A slow agent run is a sequence: several turns, each with model and tool calls, any of which may be slow or repeated. A trace with nested spans under one request id shows where the time went and whether the loop iterated more than usual. Content logs and histograms lack that structure, and assuming the tools are at fault prejudges the diagnosis."},
+  why:"A slow agent run is a sequence: several turns, each with model and tool calls, any of which may be slow or repeated. A trace with nested spans under one request ID shows where the time went and whether the loop iterated more than usual. Content logs and histograms lack that structure, and assuming the tools are at fault prejudges the diagnosis."},
 
 { id:"hdp-e3-02", exam:"CCDV-P", d:"e3", sk:"DVP-3.1", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
   q:"After a release, your monthly Claude bill rises 35% while traffic stays flat. You suspect the release broke prompt caching. Which telemetry most directly confirms or rules that out?",

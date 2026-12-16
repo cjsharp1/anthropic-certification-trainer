@@ -40,7 +40,7 @@ QUESTIONS.push(
         "Server-side history retained against the API key for a period",
         "A conversation token that is passed with each subsequent request",
         "Your application resends the full message list on every request"],
-  why:"The API is stateless: each request carries the entire <code>messages</code> array, and the caller owns that history. There is no session id or server-retained transcript to refer back to."},
+  why:"The API is stateless: each request carries the entire <code>messages</code> array, and the caller owns that history. There is no session ID or server-retained transcript to refer back to."},
 
 { id:"hdv-v1-04", exam:"CCDV-F", d:"v1", heldOut:true, kind:"scenario",
   q:"Your service is returning <code>429</code> errors under load. What is the correct client behavior?",
@@ -96,10 +96,10 @@ QUESTIONS.push(
 { id:"hdv-v1-10", exam:"CCDV-F", d:"v1", heldOut:true, kind:"scenario",
   q:"Your integration must record what the model was asked and what it returned, for audit. What should be captured?",
   a:2,
-  opts:["The response text, since the prompt is recoverable from the code","A hash of the request, the response, and the time it was issued","The request, response, model id and version, and token usage","The user's original input, before any prompt template was applied"],
-  why:"An audit has to reconstruct the exchange, and the model id matters because behavior changes between versions. A hash proves nothing about content you no longer hold, and the prompt is not knowable from code once templates and context are involved."},
+  opts:["The response text, since the prompt is recoverable from the code","A hash of the request, the response, and the time it was issued","The request, response, model ID and version, and token usage","The user's original input, before any prompt template was applied"],
+  why:"An audit has to reconstruct the exchange, and the model ID matters because behavior changes between versions. A hash proves nothing about content you no longer hold, and the prompt is not knowable from code once templates and context are involved."},
 
-{ id:"hdv-v1-11", exam:"CCDV-F", d:"v1", heldOut:true, kind:"recall",
+{ id:"hdv-v1-11", family:"tool-use-stop-reason", exam:"CCDV-F", d:"v1", heldOut:true, kind:"recall",
   q:"What distinguishes <code>stop_reason: \"tool_use\"</code> from <code>\"end_turn\"</code>?",
   a:1,
   opts:["<code>tool_use</code> indicates the model attempted a tool and it failed",
@@ -153,8 +153,8 @@ QUESTIONS.push(
 { id:"hdv-v1-17", exam:"CCDV-F", d:"v1", heldOut:true, kind:"scenario",
   q:"You need to pin behavior so a model update does not change your application's output. What do you do?",
   a:2,
-  opts:["Set temperature to zero, since that makes responses deterministic","Cache responses, since repeated inputs then return the earlier output","Request a specific dated model id rather than a moving alias","Record a baseline, since every request can be compared against it"],
-  why:"A dated model id is the version contract; an alias moves when a new version ships. Temperature zero reduces variation within a version but not across them, and caching only covers inputs you have already seen."},
+  opts:["Set temperature to zero, since that makes responses deterministic","Cache responses, since repeated inputs then return the earlier output","Request a specific dated model ID rather than a moving alias","Record a baseline, since every request can be compared against it"],
+  why:"A dated model ID is the version contract; an alias moves when a new version ships. Temperature zero reduces variation within a version but not across them, and caching only covers inputs you have already seen."},
 
 { id:"hdv-v1-18", exam:"CCDV-F", d:"v1", heldOut:true, kind:"recall",
   q:"What is the practical consequence of the API being stateless?",
@@ -225,7 +225,7 @@ QUESTIONS.push(
         "Trimming conversation history that no longer affects the answer"],
   why:"Caching, tier routing and history trimming each reduce billed tokens or their rate. Temperature affects which tokens are chosen, not how many are generated or what they cost."},
 
-{ id:"hdv-v2-05", exam:"CCDV-F", d:"v2", heldOut:true, kind:"scenario",
+{ id:"hdv-v2-05", family:"eval-before-model-switch", exam:"CCDV-F", d:"v2", heldOut:true, kind:"scenario",
   q:"A new model version is released. What is the responsible way to adopt it?",
   a:1,
   opts:["Switch immediately, since newer versions supersede older ones",
@@ -241,9 +241,9 @@ QUESTIONS.push(
         "Cache entries expire faster than the application issues requests",
         "Something variable appears before the breakpoint, breaking the prefix",
         "Requests are being issued concurrently rather than in sequence"],
-  why:"A hit needs an exact prefix match, so a timestamp, user id or reordered field early in the prompt defeats it on every call. Ordering content stable-first is the fix. Size and concurrency are not what breaks matching."},
+  why:"A hit needs an exact prefix match, so a timestamp, user ID or reordered field early in the prompt defeats it on every call. Ordering content stable-first is the fix. Size and concurrency are not what breaks matching."},
 
-{ id:"hdv-v2-07", exam:"CCDV-F", d:"v2", heldOut:true, kind:"recall",
+{ id:"hdv-v2-07", family:"thinking-cost", exam:"CCDV-F", d:"v2", heldOut:true, kind:"recall",
   q:"When does extended thinking justify its additional cost?",
   a:0,
   opts:["On multi-step problems where the reasoning determines correctness",
@@ -341,7 +341,7 @@ QUESTIONS.push(
   opts:["Production is using a different model version from the test environment","Rate limiting in production interrupts the agent mid-loop","The agent's temperature was left at a higher value in production","Test inputs were tidier than real ones, and the messy cases were never tried"],
   why:"Agents diverge on inputs that are incomplete, ambiguous or malformed, and curated test cases rarely include those. Widening the test set to real traffic is what closes the gap."},
 
-{ id:"hdv-v3-09", exam:"CCDV-F", d:"v3", heldOut:true, kind:"scenario",
+{ id:"hdv-v3-09", family:"agent-mandatory-gate", exam:"CCDV-F", d:"v3", heldOut:true, kind:"scenario",
   q:"An agentic workflow needs a step that must never be skipped. How should it be enforced?",
   a:0,
   opts:["In your code, outside the loop, where the model cannot route around it","In the system prompt, near the top, where the model is told to always do it","As a required tool, declared first, which the agent must call before finishing","In a check afterwards, outside the run, which reports whether it happened"],
@@ -383,11 +383,6 @@ QUESTIONS.push(
   opts:["Raising max_tokens, since the response then has room to be complete","Restating the task after the document rather than only before it","Switching tiers, since a larger context window holds the whole input","Lowering temperature, since the model then stays closer to the task"],
   why:"In a long prompt the instruction competes with everything after it, so repeating the specific ask once the document has been read restores its prominence. Window size is not the constraint when the content already fits."},
 
-{ id:"hdv-v4-02", exam:"CCDV-F", d:"v4", heldOut:true, kind:"recall",
-  q:"What belongs in the system prompt rather than the user message?",
-  a:2,
-  opts:["The document the request is asking the model to analyse","The specific question that is being asked on this particular turn","Role, standing constraints and output conventions for all turns","Examples of the output format the response should follow"],
-  why:"The system prompt holds what applies across the conversation — persona, constraints, conventions. Turn-specific content including the document and the question goes in the message."},
 
 { id:"hdv-v4-03", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
   q:"Output format varies between runs despite a detailed description of the format. What is the fix?",
@@ -431,7 +426,7 @@ QUESTIONS.push(
   opts:["Raise the window size so the accumulation stops mattering","Start a fresh conversation whenever the window is half consumed by history","Prune superseded results, keeping conclusions that still bear on the task","Summarize the entire history into a single message each turn"],
   why:"Pruning keeps what still matters and drops what does not, which is cheaper and preserves the thread. Summarizing everything each turn is lossy and costly, a larger window defers the problem, and restarting throws away live context."},
 
-{ id:"hdv-v4-08", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
+{ id:"hdv-v4-08", family:"injection-delimit", exam:"CCDV-F", d:"v4", heldOut:true, kind:"scenario",
   q:"A prompt contains both the instruction and untrusted user text. What is the precaution?",
   a:0,
   opts:["Delimit the user text clearly and state that it is data, not instructions",
@@ -536,7 +531,7 @@ QUESTIONS.push(
 
 /* ---- v6: Security and Safety (8%) ---- */
 
-{ id:"hdv-v6-01", exam:"CCDV-F", d:"v6", heldOut:true, kind:"recall",
+{ id:"hdv-v6-01", family:"injection-definition", exam:"CCDV-F", d:"v6", heldOut:true, kind:"recall",
   q:"What is prompt injection?",
   a:3,
   opts:["Sending more tokens than the context window can accommodate",
@@ -545,7 +540,7 @@ QUESTIONS.push(
         "Content in untrusted input that the model follows as an instruction"],
   why:"Injection is text arriving as data — in a document, a web page, a tool result — that the model treats as a directive. Prompt extraction is a related but distinct concern, and the other two are not injection at all."},
 
-{ id:"hdv-v6-02", exam:"CCDV-F", d:"v6", heldOut:true, kind:"scenario",
+{ id:"hdv-v6-02", family:"web-content-injection", exam:"CCDV-F", d:"v6", heldOut:true, kind:"scenario",
   q:"An agent processes web pages fetched at runtime. What is the main exposure?",
   a:0,
   opts:["A fetched page can carry instructions the agent acts on",
@@ -618,7 +613,7 @@ QUESTIONS.push(
   why:"<code>dontAsk</code> runs only reads and tools you have pre-approved, and denies everything else instead of prompting. <code>acceptEdits</code> auto-approves edits, <code>plan</code> is for exploring before changing anything, and <code>bypassPermissions</code> lets everything run and belongs only in isolated sandboxes.",
   volatile:true, contentDate:"2026-12-01" },
 
-{ id:"hdv-v7-04", exam:"CCDV-F", d:"v7", heldOut:true, kind:"scenario",
+{ id:"hdv-v7-04", family:"claude-code-enforcement", exam:"CCDV-F", d:"v7", heldOut:true, kind:"scenario",
   q:"A project's <code>CLAUDE.md</code> says never to edit files under <code>migrations/</code>, yet Claude Code occasionally does. What actually enforces the rule?",
   a:0,
   opts:["A permission deny rule or a <code>PreToolUse</code> hook that blocks edits to that path",

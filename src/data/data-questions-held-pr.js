@@ -77,7 +77,7 @@ QUESTIONS.push(
 { id:"hpr-p1-08", exam:"CCAR-P", d:"p1", heldOut:true, kind:"scenario",
   q:"A system needs an audit trail sufficient to explain any individual decision months later. What must be retained?",
   a:1,
-  opts:["The prompt, the response, and the time, which show what was exchanged","Prompt version, model id, full request and response, and the context supplied","A summary of the reasoning, the outcome, and who the decision affected","The input data, the final decision, and the system version that ran it"],
+  opts:["The prompt, the response, and the time, which show what was exchanged","Prompt version, model ID, full request and response, and the context supplied","A summary of the reasoning, the outcome, and who the decision affected","The input data, the final decision, and the system version that ran it"],
   why:"Reconstructing a decision needs everything that determined it: the exact model version, the prompt version, the assembled context and both sides of the exchange. Omit the version and you cannot explain why the same input behaves differently today."},
 
 { id:"hpr-p1-09", exam:"CCAR-P", d:"p1", heldOut:true, kind:"recall",

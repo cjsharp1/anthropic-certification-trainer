@@ -279,7 +279,7 @@ Bank questions (0 CCAR-F, 4 CCDV-F, 43 CCAO-F, 8 CCDV-P, 4 CCAR-P): `DV-131`, `D
 
 > **Example.** A grading assistant's scores shifted upward one week. The config says model: an alias, and prompts live as string literals in three services.
 >
-> - ✅ **Best:** Pin a fixed model snapshot and load prompts from versioned files by id, logging both ids with every score.
+> - ✅ **Best:** Pin a fixed model snapshot and load prompts from versioned files by ID, logging both IDs with every score.
 > - ➖ **Runner-up:** Add a nightly job that compares score distributions and alerts when they shift.
 >
 > The alert notices drift after students are affected and still cannot say what changed. Pinning makes change deliberate and every score traceable.

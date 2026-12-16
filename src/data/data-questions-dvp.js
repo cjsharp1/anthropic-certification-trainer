@@ -288,7 +288,7 @@ QUESTIONS.push(
   q:"A team edits production prompts directly in a configuration store. After a bad edit, nobody can tell which prompt text produced last night's outputs. Which practice fixes this?",
   a:2,
   opts:["Restrict prompt edits to one senior engineer who remembers each change made","Keep prompts inline in application code and redeploy the service for each edit","Version prompts immutably, record the version per trace, and roll out gradually","Snapshot the config store weekly and diff the snapshots during the next incident"],
-  why:"Immutable prompt versions, with the version id recorded on each request, make every output reproducible and every rollback a pointer change, and progressive rollout limits the blast radius of a bad version. A single gatekeeper is a memory, not a record; inline prompts couple prompt changes to code deploys; weekly snapshots miss changes made in between.",
+  why:"Immutable prompt versions, with the version ID recorded on each request, make every output reproducible and every rollback a pointer change, and progressive rollout limits the blast radius of a bad version. A single gatekeeper is a memory, not a record; inline prompts couple prompt changes to code deploys; weekly snapshots miss changes made in between.",
   contentDate:"2026-12-01" },
 
 { id:"dp-e2-17", exam:"CCDV-P", d:"e2", sk:"DVP-2.3", kind:"recall",

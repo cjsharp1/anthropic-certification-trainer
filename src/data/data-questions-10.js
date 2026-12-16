@@ -148,7 +148,7 @@ QUESTIONS.push(
   kind:"recall",
   q:"Batch results come back in a different order from the requests. How do you pair each result with its request?",
   a:2,
-  opts:["By the position of each result in the results file","By the message id in each result","By the <code>custom_id</code> you set on each request","By the timestamp on each result"],
+  opts:["By the position of each result in the results file","By the message ID in each result","By the <code>custom_id</code> you set on each request","By the timestamp on each result"],
   why:"Results are not guaranteed to be in request order. <code>custom_id</code> is the documented key for matching them.",
   contentDate:"2026-11-24" },
 
@@ -459,11 +459,11 @@ QUESTIONS.push(
   kind:"recall",
   q:"Which usage fields show whether prompt caching is working?",
   a:0,
-  opts:["The cache_creation_input_tokens and cache_read_input_tokens fields","input_tokens and output_tokens, compared across consecutive requests","stop_reason and stop_sequence, checked on every cached response","The response id and model fields, which change when the cache is used"],
+  opts:["The cache_creation_input_tokens and cache_read_input_tokens fields","input_tokens and output_tokens, compared across consecutive requests","stop_reason and stop_sequence, checked on every cached response","The response <code>id</code> and <code>model</code> fields, which change when the cache is used"],
   why:"Writes show up as cache creation tokens and hits as cache read tokens. Reads that stay at zero mean the prefix is changing between requests or the TTL is expiring.",
   contentDate:"2026-11-24" },
 
-{ id:"dvx-040",
+{ id:"dvx-040", family:"cache-order-billing",
   exam:"CCDV-F",
   d:"v2",
   sk:"DVF-5.3",
@@ -531,7 +531,7 @@ QUESTIONS.push(
   why:"If untrusted text can close your delimiter, it can inject instructions after it. Escape or strip delimiter sequences, or use delimiters the user cannot predict.",
   contentDate:"2026-11-24" },
 
-{ id:"dvx-046",
+{ id:"dvx-046", family:"injection-definition",
   exam:"CCDV-F",
   d:"v6",
   sk:"DVF-7.1",
@@ -576,17 +576,6 @@ QUESTIONS.push(
   volatile:true,
   contentDate:"2026-11-24" },
 
-{ id:"dvx-050",
-  exam:"CCDV-F",
-  d:"v6",
-  sk:"DVF-7.2",
-  kind:"recall",
-  q:"Which hook event can block a tool call before it runs?",
-  a:1,
-  opts:["PostToolUse, which runs after the tool and can report problems back","PreToolUse, which runs after Claude forms the call and before it executes","Notification, which runs when Claude Code needs the user's attention","SessionEnd, which runs when the session closes and can veto the last call"],
-  why:"PreToolUse runs after Claude forms the call and before it executes, so it can deny it. PostToolUse runs after the tool has already run; it can only report back.",
-  volatile:true,
-  contentDate:"2026-11-24" },
 
 { id:"dvx-051",
   exam:"CCDV-F",
@@ -623,7 +612,7 @@ QUESTIONS.push(
   volatile:true,
   contentDate:"2026-11-24" },
 
-{ id:"dvx-054",
+{ id:"dvx-054", family:"tool-error-result",
   exam:"CCDV-F",
   d:"v5",
   sk:"DVF-8.1",
@@ -646,7 +635,7 @@ QUESTIONS.push(
   volatile:true,
   contentDate:"2026-11-24" },
 
-{ id:"dvx-056",
+{ id:"dvx-056", family:"mcp-transports",
   exam:"CCDV-F",
   d:"v5",
   sk:"DVF-8.2",

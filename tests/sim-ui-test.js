@@ -129,7 +129,7 @@ H('2. Wiring up');
 let threw = null;
 try { O.initSim(); } catch (e) { threw = e; }
 ok(!threw, 'initSim() attaches its handlers without error' + (threw ? ': ' + threw.message : ''));
-['simPrev', 'simNext', 'simFlag', 'simQuit', 'simReviewBack', 'simSubmitExam', 'simResultDone']
+['simPrev', 'simNext', 'simFlag', 'simToReview', 'simQuit', 'simReviewBack', 'simSubmitExam', 'simResultDone']
   .forEach(id => ok(typeof BY_ID[id].onclick === 'function', id + ' is wired'));
 
 H('3. The start screen');
@@ -274,8 +274,13 @@ ok(SIM.flags[SIM.list[0].q.id] === true, 'a question can be flagged');
 ok(BY_ID.simFlag.textContent === 'Flagged', 'the button reflects it');
 O.simGo(1);
 ok(SIM.i === 1, 'Next advances');
+ok(BY_ID.simToReview.hidden === true, 'there is no review shortcut before the review screen is reached');
+ok(BY_ID.simPrev.hidden === false, 'Previous shows from the second question on');
 O.simGo(-1);
 ok(SIM.i === 0, 'Previous goes back');
+/* A disabled Previous on question 1 still looked like a control that
+   should work; there is nowhere to go back to, so it is not shown. */
+ok(BY_ID.simPrev.hidden === true, 'Previous is hidden on the first question');
 ok(SIM.answers[SIM.list[0].q.id] === SIM.list[0].q.correct, 'the earlier answer survives navigation');
 
 H('7. Scenario blocks are grouped and headed');
@@ -334,6 +339,13 @@ const squares = find(BY_ID.simReviewBody, n => n._cls && n._cls.has('sq'));
 ok(squares.length === 60, 'every question has a jump square, found ' + squares.length);
 ok(squares.filter(s => s._cls.has('done')).length === 1, 'one is marked answered');
 ok(squares.filter(s => s._cls.has('flag')).length === 1, 'one is marked flagged');
+/* Jumping from the grid to a question used to strand you there: Next was
+   the only way back, one question at a time to the end of the paper. */
+squares[11].onclick();
+ok(view() === 'sim' && SIM.i === 11, 'a square jumps to its question');
+ok(BY_ID.simToReview.hidden === false, 'that question offers a way back to the review screen');
+BY_ID.simToReview.onclick();
+ok(view() === 'simreview', 'which returns to the review screen in one click');
 
 H('9. Submitting scores the paper');
 SIM.list.forEach((it, n) => { if (n % 3 === 0) SIM.answers[it.q.id] = it.q.correct; });
