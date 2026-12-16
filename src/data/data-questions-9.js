@@ -36,7 +36,7 @@ QUESTIONS.push(
   opts:["Pagination or a result cap in the tool, with a way to request more","A larger context window, set on every one of the requests","Instructions telling the model to ignore all of the extra rows","A more capable model tier, used for making the tool call itself"],
   why:"Bounding the payload at the source protects the context budget and the bill on every call. The model cannot ignore what it has already been made to read, and a bigger window or stronger model just pays more to carry the same waste."},
 
-{ id:"dv-v1-27", exam:"CCDV-F", d:"v1", kind:"recall",
+{ id:"dv-v1-27", family:"model-pinning", exam:"CCDV-F", d:"v1", kind:"recall",
   q:"What makes an integration's behavior reproducible across environments?",
   multi:true, a:[0,1,3],
   opts:["Pinning an explicit model version rather than a floating alias","Keeping prompts in version control with the code that sends them","Using the same API key everywhere","Recording the parameters sent with each request"],
@@ -69,14 +69,14 @@ QUESTIONS.push(
 { id:"dv-v1-32", exam:"CCDV-F", d:"v1", kind:"scenario",
   q:"An agentic request routinely exceeds your load balancer's idle timeout. What is the appropriate design change?",
   a:2,
-  opts:["Raise the idle timeout, generously, to cover the longest expected request","Split the work into more calls, each one returning inside the timeout","Make it asynchronous: accept the job, return an id, let the client poll","Stream the response, keeping traffic flowing, so the connection stays live"],
+  opts:["Raise the idle timeout, generously, to cover the longest expected request","Split the work into more calls, each one returning inside the timeout","Make it asynchronous: accept the job, return an ID, let the client poll","Stream the response, keeping traffic flowing, so the connection stays live"],
   why:"Work that outlives a reasonable request lifetime should not be held on an open connection. Streaming keeps the socket busy but still ties completion to one connection, and raising timeouts pushes the limit without removing the coupling."},
 
-{ id:"dv-v1-33", exam:"CCDV-F", d:"v1", kind:"recall",
+{ id:"dv-v1-33", family:"tool-error-result", exam:"CCDV-F", d:"v1", kind:"recall",
   q:"What should a tool_result block always carry?",
   multi:true, a:[0,2],
   opts:["The tool_use_id of the call it answers","The original tool definition","An error flag when the tool failed, with a message the model can act on","The model's reasoning about the result"],
-  why:"The id pairs the result with its call, and the error flag distinguishes failure from a legitimate empty answer. The definition was already sent, and the reasoning belongs to the model rather than your result payload."},
+  why:"The ID pairs the result with its call, and the error flag distinguishes failure from a legitimate empty answer. The definition was already sent, and the reasoning belongs to the model rather than your result payload."},
 
 { id:"dv-v1-34", exam:"CCDV-F", d:"v1", kind:"scenario",
   q:"You want to verify a bug fix without calling the live API in CI. What makes this practical?",
@@ -86,11 +86,6 @@ QUESTIONS.push(
 
 /* ---- v2: Model Selection and Optimization ---- */
 
-{ id:"dv-v2-16", exam:"CCDV-F", d:"v2", kind:"scenario",
-  q:"A conversation re-sends a 30,000-token document on every turn. What reduces cost most directly?",
-  a:0,
-  opts:["Cache the document as a stable prefix, billed at the cache-read rate","Switch the whole of the conversation over to a much cheaper tier","Reduce the max_tokens on every single one of the turns that is taken","Summarize the document once at the start, then discard the original"],
-  why:"The document is a large, unchanging prefix reused every turn, which is the textbook caching case. A cheaper tier cuts the rate but still pays for every token, the output ceiling is not the cost here, and summarizing loses detail the conversation may need."},
 
 { id:"dv-v2-17", exam:"CCDV-F", d:"v2", kind:"recall",
   q:"What is true about how a cache write is billed relative to a cache read?",
@@ -98,11 +93,6 @@ QUESTIONS.push(
   opts:["Writes and reads bill identically, at the base rate, on every call","A write costs more than base, a read much less, so reuse decides the payoff","Writes are free, reads bill at base, so caching always pays off","Caching changes latency, not price, so the bill is unaffected"],
   why:"Writing the cache carries a premium and reading it is heavily discounted, which is why the break-even depends on reuse. Caching a prefix read once is a net loss."},
 
-{ id:"dv-v2-18", exam:"CCDV-F", d:"v2", kind:"scenario",
-  q:"A pipeline has a cheap triage step and an expensive analysis step. How should model selection work?",
-  a:2,
-  opts:["Use the most capable model for both of the steps, which keeps quality consistent","Use the cheapest available model for both and accept the quality that this gives","Match each step independently: a fast tier for triage, a capable one for analysis","Alternate between the tiers across runs, balancing the cost against the accuracy"],
-  why:"Per-step selection is the point of having tiers: the triage step does not get better on a stronger model, and the analysis step does. Uniform choices pay for capability that is wasted or accept errors that matter."},
 
 { id:"dv-v2-19", exam:"CCDV-F", d:"v2", kind:"recall",
   q:"Which measurements should settle a tier-downgrade decision?",
@@ -124,11 +114,6 @@ QUESTIONS.push(
 
 /* ---- v3: Agents and Workflows ---- */
 
-{ id:"dv-v3-12", exam:"CCDV-F", d:"v3", kind:"scenario",
-  q:"Your agent loop appends the model's turn but forgets to append the tool_result before looping. What happens?",
-  a:0,
-  opts:["The next request is malformed: a tool_use with no result, so it is rejected","The model silently retries the tool call on the following turn","The loop continues but with degraded quality from the missing result","The tool result is inferred from the surrounding conversation context"],
-  why:"Every tool_use block must be answered by a tool_result with the matching id in the following user turn. Omitting it is a structural error in the request, not a quality problem."},
 
 { id:"dv-v3-13", exam:"CCDV-F", d:"v3", kind:"scenario",
   q:"An agent must call three tools whose results feed each other, but one of them is slow. How should the loop be structured?",
@@ -136,11 +121,6 @@ QUESTIONS.push(
   opts:["Call all three in parallel and reconcile any inconsistencies afterwards","Respect the real dependencies: parallelize only the independent calls","Sequence every tool call so the trace stays readable and each result is available","Order them by expected duration, calling the slow one last so it blocks nothing"],
   why:"Parallelism is correct exactly where there is no dependency, and incorrect where a later call needs an earlier result. Blanket parallelism produces calls made with missing inputs; blanket sequencing pays latency it does not owe. Ordering by speed ignores what actually constrains the work."},
 
-{ id:"dv-v3-14", exam:"CCDV-F", d:"v3", kind:"scenario",
-  q:"Five document summaries are independent of one another. How should the work be structured?",
-  a:2,
-  opts:["One agentic session, since it can work through them in turn","A prompt chain of five steps, since each summary is a step","Parallel calls, since no summary depends on another","A single prompt holding all five, since they share one context"],
-  why:"Independence is what makes parallelism correct and it removes four round trips of latency. Chaining and sequential sessions impose an ordering the work does not have, and one combined prompt invites the outputs to blur together."},
 
 { id:"dv-v3-15", exam:"CCDV-F", d:"v3", kind:"scenario",
   q:"A later step in a workflow invalidates an earlier step's result. What does the design need?",
@@ -148,11 +128,6 @@ QUESTIONS.push(
   opts:["A more capable model at each step, so the earlier result is right the first time","A way to revisit the earlier step, or a loop with a termination condition","Retry logic on the final step, so the whole chain re-runs whenever the last output is wrong","A larger context window, so every intermediate result stays visible to the later steps"],
   why:"A pure chain assumes each step is final, so work that can invalidate what came before needs either a bounded loop or a defined revision path. Model capability and retries do not supply the missing control flow."},
 
-{ id:"dv-v3-16", exam:"CCDV-F", d:"v3", kind:"recall",
-  q:"What belongs in the loop's code rather than the model's judgment?",
-  multi:true, a:[0,1,3],
-  opts:["Enforcing the iteration limit","Executing the tool and handling its errors","Deciding which tool best fits the request","Persisting state so the run can resume"],
-  why:"Limits, execution and persistence are deterministic responsibilities that must hold regardless of what the model outputs. Choosing the tool for a given request is the judgment the model is there to provide."},
 
 { id:"dv-v3-17", exam:"CCDV-F", d:"v3", kind:"scenario",
   q:"An agent keeps calling the same tool with identical arguments and getting identical results. What should the loop do?",
@@ -168,11 +143,6 @@ QUESTIONS.push(
   opts:["It misses: the prefix differs from byte zero","Only the new line is uncached","The cache still hits because the bulk is unchanged","The cache rebuilds automatically with no cost"],
   why:"Caching matches a prefix from the start of the request, so anything inserted ahead of the cached block invalidates all of it. Variable content belongs after the stable material, not before it."},
 
-{ id:"dv-v4-06", exam:"CCDV-F", d:"v4", kind:"recall",
-  q:"Where do few-shot examples belong, and roughly how many?",
-  a:1,
-  opts:["In the user turn, including as many examples as will fit","In the system prompt: two to five, covering format and edge cases","Interleaved through the conversation as each case comes up","A single example is always sufficient to establish the pattern"],
-  why:"A handful in the system prompt pins format and edge-case handling without crowding the actual request. Piling in more lengthens every call for diminishing returns, and a single example rarely shows how exceptions are handled."},
 
 { id:"dv-v4-07", exam:"CCDV-F", d:"v4", kind:"scenario",
   q:"Your prompt template puts the retrieved document before the instruction for short inputs, and the behavior changes when documents get long. What should you standardize on?",
@@ -180,31 +150,11 @@ QUESTIONS.push(
   opts:["Document first always: material, then task, then whatever question follows","Instruction first always: task, then material, then the question restated","A fixed layout: stable instructions, then the document, then the task restated","Order by length: short inputs one way, long inputs the other, measured per call"],
   why:"A fixed layout makes behavior predictable and keeps the cacheable prefix at the front. Restating the task after a long document counters the instruction being buried. Varying the order per request forfeits both the cache and any consistency."},
 
-{ id:"dv-v4-08", exam:"CCDV-F", d:"v4", kind:"scenario",
-  q:"A CI pipeline breaks whenever the model returns JSON wrapped in prose. Which fix actually holds?",
-  a:1,
-  opts:["Instruct the model more firmly to return only JSON","Take the output through a tool call, schema-checked","Strip everything before the first brace","Lower the temperature"],
-  why:"Tool arguments are structured by construction, which removes the parsing step entirely. Firmer instructions reduce the rate without eliminating it, and brace-stripping breaks on any brace inside the prose."},
 
-{ id:"dv-v4-09", exam:"CCDV-F", d:"v4", kind:"recall",
-  q:"What belongs in the system prompt rather than the user turn?",
-  multi:true, a:[0,1,3],
-  opts:["Role and standing behavioral rules","Output format requirements that apply to every call","The specific document to analyse this time","Few-shot examples establishing the expected shape"],
-  why:"Standing instructions, format rules and examples apply to every request and are the stable prefix worth caching. The document varies per call and belongs in the user turn, after the cacheable material."},
 
-{ id:"dv-v4-10", exam:"CCDV-F", d:"v4", kind:"scenario",
-  q:"A prompt works on short inputs but degrades on long ones. What is the most likely cause?",
-  a:2,
-  opts:["The model tier is too low to handle the extra material reliably","The output ceiling is too small, so the answer is cut short on longer inputs","The instruction is buried mid-input, competing with everything around it","The temperature is too high, so longer inputs produce more variable output"],
-  why:"Position matters as input grows: an instruction that was prominent in a short prompt becomes one passage among many. Restating it after the long content usually recovers the behavior."},
 
 /* ---- v5: Tools and MCPs ---- */
 
-{ id:"dv-v5-01", exam:"CCDV-F", d:"v5", kind:"recall",
-  q:"Which transports does MCP define?",
-  a:1,
-  opts:["HTTP polling and WebSocket","stdio and Streamable HTTP","gRPC and stdio","WebSocket only"],
-  why:"The specification defines stdio for local servers and Streamable HTTP for remote ones, with JSON-RPC 2.0 as the message format over both."},
 
 { id:"dv-v5-02", exam:"CCDV-F", d:"v5", kind:"scenario",
   q:"You want an MCP server to expose reference documents the model can read but never modify. Which primitive?",
@@ -232,10 +182,10 @@ QUESTIONS.push(
   why:"A shared server is a contract with several independent consumers, so a breaking change needs a migration path rather than a flag day. Forking recreates the duplication the shared server was meant to remove."},
 
 { id:"dv-v5-06", exam:"CCDV-F", d:"v5", kind:"scenario",
-  q:"A tool needs a value the model cannot know, such as the authenticated user's id. How should it be supplied?",
+  q:"A tool needs a value the model cannot know, such as the authenticated user's ID. How should it be supplied?",
   a:0,
   opts:["Injected server-side from the session, never from a model-supplied argument","Added into the system prompt each turn, so the model can pass it along","Declared as a required field in the tool's own input schema","Requested from the user in conversation before that tool is called"],
-  why:"Identity must come from the authenticated session, or the model could pass any id and act as another user. Putting it in the schema makes impersonation a single wrong argument away."},
+  why:"Identity must come from the authenticated session, or the model could pass any ID and act as another user. Putting it in the schema makes impersonation a single wrong argument away."},
 
 /* ---- v6: Security and Safety ---- */
 
@@ -257,11 +207,6 @@ QUESTIONS.push(
   opts:["That the logs are compressed, so the volume stays within the service's limits","Whether message content carrying customer data is sent, and whether that is allowed","That the log format is parseable by the analytics service's ingestion pipeline","That log volume stays within the quota you are paying that service for"],
   why:"Shipping prompts and completions can export personal data to another processor. The right control is deciding what gets captured in the first place rather than assuming the destination is safe."},
 
-{ id:"dv-v6-13", exam:"CCDV-F", d:"v6", kind:"recall",
-  q:"What should an error response from your own API expose to the caller?",
-  a:2,
-  opts:["The full upstream error including the request body","Nothing beyond a generic failure","Enough to act on: a stable code and whether to retry","The model version and prompt used"],
-  why:"Callers need to distinguish retryable from permanent failures, which requires a meaningful code. Passing the raw upstream error can leak prompts, keys or internal structure, while a bare failure forces blind retries."},
 
 { id:"dv-v6-14", exam:"CCDV-F", d:"v6", kind:"scenario",
   q:"A customer asks whether their data is used to train models. Where should the answer come from?",
@@ -277,11 +222,6 @@ QUESTIONS.push(
 
 /* ---- v7: Claude Code ---- */
 
-{ id:"dv-v7-01", exam:"CCDV-F", d:"v7", kind:"scenario",
-  q:"A CI job runs claude -p \"review this diff\" and hangs indefinitely. The -p flag is present. What is the likely cause?",
-  a:1,
-  opts:["The prompt exceeds what the model can accept, so the request never completes","Something is waiting on input that will never come, typically a permission prompt","The API is overloaded and the client is retrying with backoff rather than failing","The repository is too large to read, so the agent is still indexing files"],
-  why:"Headless mode still blocks when an action needs approval and there is no one to approve it. The fix is configuring permissions so the required actions are allowed or denied outright rather than prompted."},
 
 { id:"dv-v7-02", exam:"CCDV-F", d:"v7", kind:"recall",
   q:"What does a headless run need to be useful in a build pipeline?",

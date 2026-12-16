@@ -261,6 +261,39 @@ H('8. Re-rendering does not reshuffle mid-question');
   ok(api.getQ().order[0].join('') === first, 'order is stable across re-renders');
 }
 
+H('9. A session serves one question per family');
+{
+  // Near-duplicates that each have their own angle share a family. Meeting
+  // two in one ten-question drill read as a repeat, which is what made a
+  // small domain pool feel like the same handful of questions.
+  const { api } = boot(blank());
+  const fam = id => ({ q: { id, family: 'same-lesson' }, pri: 1000 });
+  const solo = id => ({ q: { id }, pri: 1 });
+  let both = 0, served = 0;
+  for (let t = 0; t < 300; t++) {
+    const ids = api.priorityShuffle([fam('a'), fam('b'), fam('c'), solo('x'), solo('y'), solo('z')], 4)
+      .map(q => q.id);
+    const n = ids.filter(id => 'abc'.includes(id)).length;
+    if (n > 1) both++;
+    if (n === 1) served++;
+  }
+  ok(both === 0, 'never two of a family in one session, saw ' + both);
+  ok(served === 300, 'the family is still represented every session, ' + served + '/300');
+}
+
+H('10. A timed exam hides Previous on its first question');
+{
+  // Disabled, it still looked like a control that should work; on question 1
+  // there is nothing to go back to, so it is not shown at all.
+  const { api, ctx } = boot(blank());
+  const prev = ctx.document.getElementById('btnPrevQ');
+  api.startQuiz('exam');
+  ok(api.getQ() && api.getQ().mode === 'exam' && api.getQ().i === 0, 'a timed exam starts on question 1');
+  ok(prev.hidden === true, 'Previous is hidden on the first question');
+  api.getQ().i = 1; api.renderQuiz();
+  ok(prev.hidden === false, 'and shown from the second on');
+}
+
 console.log(fail ? String.fromCharCode(10) + fail + ' FAILURES'
                  : String.fromCharCode(10) + 'Selection and shuffle tests passed');
 process.exit(fail ? 1 : 0);

@@ -66,7 +66,7 @@ QUESTIONS.push(
         "Wrong approach: the two should be merged into one tool with a mode parameter, because any two tools this similar are one tool.",
         "Reasonable, but it should be paired with a system-prompt instruction naming which tool to prefer for which kind of request.",
         "Ordering has no effect on selection. The descriptions do not say when each applies, and that is what has to change."],
-  why:"Selection is driven by the name, description and input schema — not by position in the array, so the proposal cannot work. Both descriptions restate the tool name and neither says when it applies or when it does not, which is the actual defect: one presumably takes a query and returns many, the other takes an id and returns one. Merging is sometimes right and is a larger change than the problem warrants. A system-prompt instruction is a probabilistic patch over a description that could simply be correct."},
+  why:"Selection is driven by the name, description and input schema — not by position in the array, so the proposal cannot work. Both descriptions restate the tool name and neither says when it applies or when it does not, which is the actual defect: one presumably takes a query and returns many, the other takes an ID and returns one. Merging is sometimes right and is a larger change than the problem warrants. A system-prompt instruction is a probabilistic patch over a description that could simply be correct."},
 
 { id:"hd-d2-02", exam:"CCAR-F", d:"d2", difficulty:"hard", kind:"scenario",
   q:"An MCP server exposes <code>delete_event</code> as a Tool. A team building a read-only calendar assistant against that server asks how to prevent deletions. What is the right answer?",
@@ -121,7 +121,7 @@ QUESTIONS.push(
         "Whether the five-minute lifetime is expiring between requests, since traffic that arrives in bursts can fall outside the window.",
         "Whether anything before the breakpoint varies between requests, because the cache matches on an exact prefix hash.",
         "Whether the requests are hitting different model versions, since a cache entry written by one version cannot be read by another."],
-  why:"Zero reads across requests that look identical points at the prefix rather than the timing: a cache entry is a hash of everything up to the breakpoint, so a timestamp, a request id, or a reordered field anywhere in that span produces a different hash every time. The first option is a real cause of silent non-caching and 12,000 tokens clears every model's minimum, so the scenario rules it out. Expiry would show intermittent reads rather than none. Fix it by moving the breakpoint to the last genuinely identical block."},
+  why:"Zero reads across requests that look identical points at the prefix rather than the timing: a cache entry is a hash of everything up to the breakpoint, so a timestamp, a request ID, or a reordered field anywhere in that span produces a different hash every time. The first option is a real cause of silent non-caching and 12,000 tokens clears every model's minimum, so the scenario rules it out. Expiry would show intermittent reads rather than none. Fix it by moving the breakpoint to the last genuinely identical block."},
 
 { id:"hd-d4-03", exam:"CCAR-F", d:"d4", difficulty:"hard", kind:"scenario",
   q:"A prompt places a 30,000-token document first, then the instruction, then the specific question. A reviewer argues the instruction should come first so the model knows what it is looking for while it reads. Assess.",

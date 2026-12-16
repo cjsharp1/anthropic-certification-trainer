@@ -105,7 +105,16 @@ shared between certifications, with `also:{...}` mapping the domain per exam.
 Optional `sk` names a sub-skill (`DV-2.3`); `validate.js` checks it exists and
 sits in the question's domain. `volatile` and `contentDate` mark answers that
 rest on product details likely to change, so stale ones can be found; keep
-both when importing.
+both when importing. Optional `family` groups questions that teach the same
+lesson from different angles; a session serves only one per family.
+
+`npm run validate` fails on a near-duplicate pair (stem plus correct answer,
+within an exam, across drill, held-out and hard; the sim bank is separate)
+unless the two share a `family` or the pair has a verdict in
+`tools/dupcheck-reviewed.json`. `npm run dupcheck` prints the full report,
+including duplicates reviewed but not yet resolved. Retiring a question
+means adding it to `RENAMED_QIDS` in `app.js`, mapped to its surviving
+twin, so saved answers carry over. Never reuse a retired id.
 
 Question-writing conventions worth keeping:
 

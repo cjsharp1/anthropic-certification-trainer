@@ -282,6 +282,23 @@ for(const c of CARDS){
   }
 }
 
+/* Drill families and near-duplicates. A family groups questions that teach
+   one lesson so a session serves only one of them; a family of one is a
+   misspelt name doing nothing. A near-duplicate pair that is neither in a
+   shared family nor reviewed is a new twin of an existing question — the
+   kind that made a small domain drill feel like the same five questions.
+   `npm run dupcheck` prints the full report. */
+{
+  const fam = {};
+  QUESTIONS.forEach(q => { if (q.family) (fam[q.family] = fam[q.family] || []).push(q.id); });
+  for (const [f, ids] of Object.entries(fam))
+    if (ids.length < 2) err.push('family ' + f + ' has only one question (' + ids[0] + ')');
+  const { fresh, stale } = require('./dupcheck').audit(QUESTIONS, EXAMS);
+  fresh.forEach(p => err.push('near-duplicate ' + p.key + ' (' + p.exam + ', '
+    + p.sim.toFixed(2) + '): share a family, retire one, or review it in tools/dupcheck-reviewed.json'));
+  stale.forEach(k => err.push('dupcheck-reviewed.json lists ' + k + ', which names a missing question'));
+}
+
 if (warn.length) {
   console.log('WARNINGS (' + warn.length + '):');
   warn.slice(0, 6).forEach(w => console.log('  ' + w));

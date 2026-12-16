@@ -48,7 +48,15 @@ let S = load();
 
 /* Questions that moved domain keep their answer history: progress is keyed
    by question id, so a rename would otherwise silently reset it. */
-const RENAMED_QIDS = { 'ar-d1-26': 'ar-d3-27', 'ar-d1-27': 'ar-d3-28' };
+const RENAMED_QIDS = { 'ar-d1-26': 'ar-d3-27', 'ar-d1-27': 'ar-d3-28',
+  // CCDV-F near-duplicates retired in favor of the twin they repeated. An
+  // answer to one was in effect an answer to the other, so it carries over.
+  'dv-v7-01': 'ar-d3-01', 'dv-v4-08': 'ar-d4-02', 'dv-v4-06': 'ar-d4-06',
+  'dv-v1-06': 'hdv-v1-01', 'dv-v3-14': 'dv-v3-03', 'dv-v6-04': 'dv-v6-11',
+  'dvx-050': 'ar-d3-10', 'dv-v1-11': 'hdv-v1-12', 'dv-v3-12': 'dv-v1-13',
+  'dv-v2-16': 'dv-v2-10', 'dv-v4-01': 'hdv-v4-08', 'dv-v4-09': 'dv-v4-02',
+  'hdv-v4-02': 'dv-v4-02', 'dv-v4-10': 'dv-v4-03', 'dv-v6-13': 'dv-v1-20',
+  'dv-v2-18': 'dv-v2-11', 'dv-v3-16': 'dv-v3-10', 'dv-v5-01': 'dvx-056' };
 function migrateIds() {
   let moved = 0;
   for (const [from, to] of Object.entries(RENAMED_QIDS)) {
@@ -545,8 +553,17 @@ function priorityShuffle(scored, n) {
       r -= items[i].w;
       if (r <= 0) { idx = i; break; }
     }
-    out.push(items[idx].q);
+    const picked = items[idx].q;
+    out.push(picked);
     items.splice(idx, 1);                 // without replacement
+    // Questions that teach the same lesson share a family. Meeting a second
+    // one in the same session reads as a repeat, so the rest of the family
+    // sits this session out, as the simulation does with its papers.
+    if (picked.family) {
+      for (let i = items.length - 1; i >= 0; i--)
+        if (items[i].q.family === picked.family) items.splice(i, 1);
+      if (!items.length) break;
+    }
   }
   return out;
 }
@@ -566,6 +583,10 @@ function shuffleOptions(q) {
 
 function weightedSample(qs, exam, n) {
   const ex = EXAMS[exam];
+  // One question per family, as in a drill: qs arrives priority-sorted, so
+  // the family member kept is the one most due.
+  const fam = new Set();
+  qs = qs.filter(q => !q.family || (!fam.has(q.family) && fam.add(q.family)));
   const byDom = {};
   qs.forEach(q => { const d = qDomainFor(q, exam); (byDom[d] = byDom[d] || []).push(q); });
   const out = [];
@@ -2012,7 +2033,10 @@ function markRead(exam, domId) { S.read[exam + '/' + domId] = Date.now(); save()
 /** Strip markup and expand the shorthand that doesn't survive being spoken. */
 function speakable(html) {
   let t = String(html)
-    .replace(/<code>(.*?)<\/code>/gi, ' $1 ')
+    // A field or header named id is spoken as "I D", the way prose ID is;
+    // read as a word it sounds like "it". snake_case names such as
+    // tool_use_id are untouched, since _ joins them into one word.
+    .replace(/<code>(.*?)<\/code>/gi, (m, c) => ' ' + c.replace(/\bid\b/g, 'I D') + ' ')
     .replace(/<strong>(.*?)<\/strong>/gi, '$1')
     .replace(/<em>(.*?)<\/em>/gi, '$1')
     .replace(/<[^>]+>/g, ' ');
@@ -2038,6 +2062,10 @@ function speakable(html) {
        .replace(/\.mcp\.json\b/g, 'dot M C P dot json')
        .replace(/\bMCP\b/g, 'M C P')
        .replace(/\bAPI\b/g, 'A P I')
+       // Capitals alone don't make every voice spell it; some say "id".
+       // Only the capitalized form: lowercase id is a field or header name.
+       .replace(/\bIDs\b/g, 'I Ds')
+       .replace(/\bID\b/g, 'I D')
        .replace(/\bCI\/CD\b/g, 'C I C D')
        .replace(/\bJSON\b/g, 'Jason')
        .replace(/\bD(\d)\b/g, 'Domain $1');
@@ -3569,7 +3597,8 @@ function renderQuiz() {
     $('#qScenario').hidden = !scen;
     $('#btnFlag').textContent = Q.flags[Q.i] ? 'Flagged for review' : 'Flag for review';
     $('#btnFlag').classList.toggle('on', !!Q.flags[Q.i]);
-    $('#btnPrevQ').disabled = Q.i === 0;
+    // Hidden on the first question rather than disabled, as in the sim.
+    $('#btnPrevQ').hidden = Q.i === 0;
     renderExamStrip();
   } else {
     $('#qScenario').hidden = true;

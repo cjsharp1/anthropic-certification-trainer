@@ -68,8 +68,12 @@ console.log('\n4. An existing new-id entry is not clobbered');
 
 console.log('\n5. Every rename target is a real question, and no old id lingers');
 {
-  const src = ['data-questions.js','data-questions-2.js','data-questions-3.js',
-               'data-questions-4.js','data-questions-5.js']
+  // Every registered bank, not the first five: rename targets now include
+  // retired duplicates' twins, which live in later files and the held-out
+  // banks. A fixed list here would report a real target as missing — and
+  // it hid a worse bug: data-questions-8.js reused the retired ids
+  // ar-d1-26/27 for new questions, so every load moved their answers away.
+  const src = P.dataScripts().filter(f => /^data-questions/.test(f))
     .map(f => fs.readFileSync(P.resolve(f), 'utf8')).join('\n');
   const app = fs.readFileSync(P.resolve('app.js'), 'utf8');
   const map = /const RENAMED_QIDS = \{([^}]*)\}/.exec(app)[1];

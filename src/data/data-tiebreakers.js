@@ -159,7 +159,7 @@ const TIEBREAKERS = [
   trap:"Compensating downstream: more examples to steady the format, a fallback parser, longer retention of raw logs. Each copes with drift instead of preventing it.",
   example:{
     situation:"A grading assistant's scores shifted upward one week. The config says model: an alias, and prompts live as string literals in three services.",
-    best:"Pin a fixed model snapshot and load prompts from versioned files by id, logging both ids with every score.",
+    best:"Pin a fixed model snapshot and load prompts from versioned files by ID, logging both IDs with every score.",
     runnerUp:"Add a nightly job that compares score distributions and alerts when they shift.",
     why:"The alert notices drift after students are affected and still cannot say what changed. Pinning makes change deliberate and every score traceable." } },
 

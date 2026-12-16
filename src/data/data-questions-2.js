@@ -159,7 +159,7 @@ QUESTIONS.push(
   opts:["The TTL has expired between the two calls — each request writes a fresh, unread entry","Something in the prefix varies between calls — a timestamp, ID or unstable serialization","The model does not support caching at all — the marker is accepted and then ignored","The prefix is below the minimum length — so the request bills as ordinary input"],
   why:"Caching is an exact prefix match, so a single varying byte before the breakpoint misses every time. The usual culprits are an injected current time, a per-request ID, or a dict serialized in non-deterministic key order. Diff two actual request payloads byte by byte — it's almost always something small and invisible in the code."},
 
-{ id:"ar-d4-12", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"recall",
+{ id:"ar-d4-12", family:"cache-order-billing", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"recall",
   q:"In what order does a cacheable prefix get assembled?",
   a:1,
   opts:["messages, then system, then tools","tools, then system, then messages","system, then messages, then tools","Order does not matter"],
@@ -237,11 +237,6 @@ QUESTIONS.push(
   opts:["Only the latest user message, since the model is stateless between calls","The full alternating user/assistant history, starting with a user turn","Only the assistant's previous replies, which carry the conversation state","A single concatenated string containing the whole exchange so far"],
   why:"The API is stateless: each request carries the whole conversation. Messages alternate user and assistant and must begin with a user turn, and any tool_use turn must be followed by its matching tool_result. Sending only the newest message is the most common beginner bug — the model has no memory of turns you didn't include."},
 
-{ id:"dv-v1-11", exam:"CCDV-F", d:"v1", kind:"scenario",
-  q:"You need to process 50,000 documents overnight with no user waiting. Which approach and why?",
-  a:1,
-  opts:["Synchronous calls in a tight loop until the whole set is done","Asynchronous batch processing, for the discount and throughput","Streaming each document so results arrive as they complete","A single request containing all of the documents at once"],
-  why:"No one is waiting and the volume is large — the defining case for batch. You get a significant discount and high throughput in exchange for giving up latency guarantees. A synchronous loop will fight rate limits for hours, streaming solves a problem you don't have, and one giant request exceeds every size limit."},
 
 { id:"dv-v1-12", exam:"CCDV-F", d:"v1", kind:"recall",
   q:"Which belong in production observability for a Claude integration?",
@@ -253,7 +248,7 @@ QUESTIONS.push(
   q:"A tool_use turn is in your message history but you never appended the matching result. What happens on the next call?",
   a:1,
   opts:["The model ignores the dangling call and answers without it","The API rejects a tool_use block with no matching tool_result","The tool is retried automatically on the subsequent request","The conversation silently truncates back to the last valid turn"],
-  why:"Every tool_use block needs a matching tool_result in the following user turn, keyed by its id. A dangling call is a malformed conversation and the API rejects it. This bites when a tool throws and the error path skips appending a result — the fix is to always append a result, marked as an error, rather than nothing."},
+  why:"Every tool_use block needs a matching tool_result in the following user turn, keyed by its ID. A dangling call is a malformed conversation and the API rejects it. This bites when a tool throws and the error path skips appending a result — the fix is to always append a result, marked as an error, rather than nothing."},
 
 { id:"dv-v1-14", exam:"CCDV-F", d:"v1", kind:"scenario",
   q:"You are adding Claude to an existing service and want to limit the blast radius of an outage. Which patterns help?",
@@ -270,7 +265,7 @@ QUESTIONS.push(
 /* ========================================================================
    CCDV-F · v2 — Model Selection and Optimization (16.8%) — continued
    ======================================================================== */
-{ id:"dv-v2-07", exam:"CCDV-F", d:"v2", kind:"scenario",
+{ id:"dv-v2-07", family:"eval-before-model-switch", exam:"CCDV-F", d:"v2", kind:"scenario",
   q:"A summarization feature works well on your most capable model. Before switching to a cheaper one, what do you need?",
   a:1,
   opts:["Nothing in particular, since smaller models handle summarization well enough","A representative evaluation set and defined quality criteria to compare against","A larger context window, so that the smaller model sees the whole of the input","A lower temperature, so that the smaller model stays closer to the source text"],
@@ -288,7 +283,7 @@ QUESTIONS.push(
   opts:["Output is stored for longer than the input that produced it","Generation is sequential, and costlier than reading input","Output tokens are larger units than the input tokens counted","It is an arbitrary pricing distinction rather than a cost one"],
   why:"Input can be processed in parallel across the prompt, while output is produced token by token, each conditioned on the last. That sequential generation dominates the cost. The practical consequence: asking for a concise answer saves more than trimming a comparable amount of input, and verbose formats are expensive at scale."},
 
-{ id:"dv-v2-10", exam:"CCDV-F", d:"v2", kind:"scenario",
+{ id:"dv-v2-10", family:"cache-repeated-prefix", exam:"CCDV-F", d:"v2", kind:"scenario",
   q:"Your agent re-sends a long document on every turn of a conversation about it. Better approach?",
   a:1,
   opts:["Truncate the document so each turn carries less of it along","Cache the document as a stable prefix, read cheaply thereafter","Summarize the document on each turn instead of re-sending it","Switch to a model whose pricing makes the repetition affordable"],
@@ -318,11 +313,6 @@ QUESTIONS.push(
 /* ========================================================================
    CCDV-F · v4 — Prompt and Context Engineering (11%) — continued
    ======================================================================== */
-{ id:"dv-v4-01", exam:"CCDV-F", d:"v4", kind:"scenario",
-  q:"User-provided text is interpolated into your prompt template. What is the risk and the mitigation?",
-  a:1,
-  opts:["There is no real risk as long as the interpolated text is short and comes from your own users","Injected instructions may alter behavior; delimit untrusted input as data","The risk is malformed output; escaping quotes and braces in the interpolated text resolves it","The risk is nondeterminism; lowering temperature makes the model ignore embedded instructions"],
-  why:"User text that reaches the prompt can contain instructions. Mark it clearly as data with delimiters, keep authoritative instructions in the system prompt, and — the part that actually matters — ensure the model's <em>capabilities</em> are constrained so a successful injection still can't do real damage. Quote escaping addresses a syntactic problem, not a semantic one."},
 
 { id:"dv-v4-02", exam:"CCDV-F", d:"v4", kind:"recall",
   q:"What should go in the system prompt rather than the user message?",

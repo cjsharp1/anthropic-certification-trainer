@@ -57,6 +57,13 @@ ok(/max tokens/.test(T.speakable('max_tokens')), 'max_tokens -> max tokens');
 ok(/M C P/.test(T.speakable('MCP servers')), 'MCP is spelled out');
 ok(/CLAUDE dot M D/.test(T.speakable('CLAUDE.md')), 'CLAUDE.md is pronounceable');
 ok(/Domain 3/.test(T.speakable('D3 covers config')), 'D3 -> Domain 3');
+// Some voices read a bare "ID" as the word "id", so it is spelled out. A
+// lowercase id is a field or header name and must be left alone.
+ok(/request I D/.test(T.speakable('Log the request ID')), 'ID is spelled out');
+ok(/I Ds/.test(T.speakable('matching IDs')), 'IDs is spelled out');
+ok(/request-I D header/.test(T.speakable('the <code>request-id</code> header')), 'a code header named request-id is spelled out');
+ok(/I D ?, type/.test(T.speakable('<code>id</code>, <code>type</code>')), 'a code field named id is spelled out');
+ok(/tool_use_id|tool use id/.test(T.speakable('<code>tool_use_id</code>')), 'snake_case ids are not split');
 
 console.log('\n3. Symbols become words or pauses, never silence');
 ok(/then/.test(T.speakable('draft \u2192 critique')), 'arrow -> "then"');

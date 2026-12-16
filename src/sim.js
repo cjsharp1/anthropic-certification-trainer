@@ -545,9 +545,16 @@ function simRender() {
 
   $('#simFlag').classList.toggle('on', !!SIM.flags[q.id]);
   $('#simFlag').textContent = SIM.flags[q.id] ? 'Flagged' : 'Flag for review';
-  $('#simPrev').disabled = SIM.i === 0;
+  // Hidden, not disabled, on the first question: a greyed-out Previous
+  // still reads as a control that ought to work.
+  $('#simPrev').hidden = SIM.i === 0;
   const last = SIM.i === SIM.total - 1;
   $('#simNext').textContent = last ? (SIM.mode === 'exam' ? 'Review' : 'Finish') : 'Next';
+  /* Once the review screen has been reached, every question offers a way
+     back to it. Without this, jumping from the review grid to question 12
+     of 60 left Next as the only route back: forty-eight clicks to return
+     to the screen you came from. */
+  $('#simToReview').hidden = !(SIM.mode === 'exam' && SIM.sawReview);
   window.scrollTo(0, 0);
 }
 
@@ -732,6 +739,7 @@ function simToggleFlag() {
 
 function simReview() {
   SIM.reviewing = true;
+  SIM.sawReview = true;
   const counts = simPaperCounts();
   const answered = counts.full;
   const flagged = SIM.list.filter(it => SIM.flags[it.q.id]).length;
@@ -1504,6 +1512,7 @@ function initSim() {
   $('#simPrev').onclick = () => simGo(-1);
   $('#simNext').onclick = () => simGo(1);
   $('#simFlag').onclick = simToggleFlag;
+  $('#simToReview').onclick = () => simReview();
   $('#simClockToggle').onclick = () => { setClockHidden(!clockHidden()); simTick(); };
   $('#simQuit').onclick = () => {
     if (!confirm('Abandon this sitting? Nothing will be scored.')) return;
