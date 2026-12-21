@@ -37,8 +37,15 @@ he remembered afterward (themes and format only, no exam content):
 
 The sim currently draws by domain quota (`data-exams.js`, `sim.mode:
 "domain"`) with `scn: null` on every item, so each question stands alone. The
-bank holds 398 CCDV-F items, about 100 more than the other exams. 145 have an
-exhibit, 30 of them Python.
+bank holds 398 CCDV-F items, about 100 more than the other exams. 76 have an
+exhibit (every item carries the key, most empty), 29 of them Python. 54 are
+multi-select (choose 2).
+
+Sim items use a different schema from drills: `stem`, `options`,
+`correct: "A"` (a letter, or an array for multi-select), `rationale`,
+`domains: [...]`, `objectives`, `tiebreaker`, `sources`, and a `note` field
+that already holds a caveat on a handful of items. Drills use `q`, `opts`,
+`a` (0-based), `why` and a single `d`. Several steps below depend on that.
 
 ## Goals
 
@@ -68,34 +75,58 @@ later as the bank grows.
   judge calibration, cost and latency, context and caching, structured output.
 - Original fictional companies only. No exam content.
 - Store them on the CCDV-F entry in `data-exams.js` like CCAR-F's `scenarios`,
-  each with `id`, `name`, `ctx`, a theme tag, and the domains it covers.
+  each with `id`, `name`, `ctx` and a theme tag. Derive the domains a setup
+  covers from its questions rather than typing them in, so the two can't
+  drift.
+- Unlike CCAR-F's, these setups are not named by the exam guide. Say so in
+  the start screen wording (`structure`, `itemsNote`) and replace the
+  "CCDV-F names no scenarios" comment in `data-exams.js`.
+- Add a validate rule from the start: every `scn` on a CCDV-F sim item names
+  a setup that exists.
 
-**Sim change.** Add a mode that draws setups at random, takes 4 to 10
-questions from each, and stops at 70. The paper should still land near the
-guide's domain weights. Simplest approach: pick setups whose domain mix fills
-the remaining quota, and top up from the closest setup. Keep the rotation
+**Sim change.** CCAR-F's `scenario` mode uses fixed `blocks × perBlock` and
+shows anything left over as a separate `filler` block, so it can't be reused
+with a config change. Add a third mode (say `"setup"`) to `buildSitting` that
+draws setups at random, takes 4 to 10 questions from each, and stops at 70.
+The paper should still land near the guide's domain weights: pick setups
+whose domain mix fills the remaining quota. Every question in a block must
+carry that block's `scn`. A question with no setup of its own is shown as
+filler, never folded into a setup it wasn't written for. Keep the rotation
 logic (`sim.js`, around line 269) so setups don't repeat while fresh ones
-remain. Keep the domain mode behind a setting until the scenario mode has
+remain. Keep the domain mode behind a setting until the setup mode has
 enough questions.
+
+With about 250 items across 25 to 30 setups, a 70-item paper uses 9 or 10
+setups, so the rotation runs through the bank in 3 or 4 sittings. More
+setups with fewer questions each would give more variety.
 
 ## Phase 2: Triage the existing 398
 
 Do this as a script-assisted pass with a human-readable report, not a blind
 bulk rewrite.
 
-1. **Tag.** Give each item a theme and a candidate setup. Check `objectives`
-   are right.
+1. **Tag.** Give each item a theme and a candidate setup. Check `domains`
+   and `objectives` are right.
 2. **Sort** each item into one of three piles:
    - **Keep and rework.** Strong items. Lightly rewrite the stem so it hangs
      off a setup and asks for a decision. Set `scn` to the setup id. These
      make up the sim.
    - **Move to drills.** Recall items ("what does this parameter do"),
-     near-duplicates and items that don't fit any setup. Move them to the drill
-     banks (`data-questions-*`) with `kind: "recall"`. They stay in the app,
-     just not in the sim. Use `family` for duplicates you keep in both places.
+     near-duplicates and items that don't fit any setup. Convert them to the
+     drill schema (`q`/`opts`/0-based `a`/`why`/single `d`, a drill id prefix)
+     and add them to the drill banks (`data-questions-*`) with
+     `kind: "recall"`. They stay in the app, just not in the sim. Drills have
+     no multi-select format, so a multi-select item is rewritten as
+     single-answer, kept in the sim, or retired. Each item ends up in exactly
+     one pool: never keep a copy in both, even under a shared `family`, or the
+     drill gives the sim question away.
    - **Retire.** Items that are wrong, stale (`volatile` and failing a check
-     against current docs) or weak. Map each id in `RENAMED_QIDS` to its
-     closest survivor so saved progress carries over. Never reuse an id.
+     against current docs) or weak. Never reuse an id. `RENAMED_QIDS` only
+     migrates drill history (`S.history`, `S.seen`). Sim attempts and
+     rotation exposure are keyed by sim id and aren't touched by it. A removed
+     sim id is simply skipped when a past attempt is reviewed, so nothing
+     breaks, but it drops out of that attempt's missed-question review. Accept
+     that, or add sim-attempt migration before the first retirement.
 3. **Target** about 250 in the sim, in line with the other exams.
 4. Write the triage result to a report file before changing data, so Chris can
    review the piles first.
@@ -157,9 +188,9 @@ exists, add to the notes first.
   in the sim isn't the first time a reader sees it: a minimal tool use loop, a
   before-and-after eval comparison, a judge-agreement check, a settings
   precedence example, a hook that blocks or rewrites a call.
-- Add a `note` field (or reuse an existing link field if there is one) on each
-  sim item and have `npm run validate` fail when it's missing or points
-  nowhere.
+- Add a `noteRef` field on each sim item naming the note section, and have
+  `npm run validate` fail when it's missing or points nowhere. Don't reuse
+  `note`: sim items already use it for a caveat shown with the answer.
 
 ## Phase 6: Explanations
 
@@ -177,13 +208,17 @@ Update `data-tiebreakers.js` if a new recurring principle shows up, then run
 
 ## Phase 7: Exam feel
 
-- **Light theme** that matches the exam (dark text on white), selectable for
-  the sim.
+Most of this exists already. The app has a light theme (Settings), and the
+end-of-paper review screen lists flagged questions with the time remaining
+(`simReview` in `sim.js`). What's left:
+
+- **Exam theme option.** Optionally switch to the light theme for the length
+  of a sitting, whatever the app-wide setting is.
 - **Strict pacing.** 70 items, 120 minutes is already set. Add an optional
   per-question pace indicator (about 1:43 per item) so slow reading shows up
   in practice.
-- **Flag review** at the end, with time left shown, so the flag-and-return habit
-  gets practiced.
+- **Flag habit.** Make the review screen hard to skip so the flag-and-return
+  habit gets practiced.
 
 ## Order of work
 
