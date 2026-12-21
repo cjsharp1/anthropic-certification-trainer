@@ -242,12 +242,12 @@ footer{
 <header class="mast">
   <p class="kicker">Project overview · 2026-12-04</p>
   <h1>Anthropic Certification Trainer</h1>
-  <p class="standfirst">A single-file study app for the five Anthropic certification exams, on the blueprints that apply from 2026-12-07. <span data-count="recall.total">1,350</span> recall and <span data-count="sim.total">1,601</span> simulation questions, <span data-count="notes">34</span> study notes and <span data-count="labs">23</span> build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
+  <p class="standfirst">A single-file study app for the five Anthropic certification exams, on the blueprints that apply from 2026-12-07. <span data-count="recall.total">1,350</span> recall and <span data-count="sim.total">1,585</span> simulation questions, <span data-count="notes">34</span> study notes and <span data-count="labs">23</span> build labs in one HTML file that runs offline with no install, no server and no dependencies.</p>
   <p class="cta"><a href="app/">Open the app →</a> <a href="https://github.com/cjsharp1/anthropic-certification-trainer/releases/latest/download/anthropic-certification-trainer.html" download>Download the single file</a></p>
 </header>
 
 <div class="facts">
-  <div class="fact"><span class="n" data-count="questions.total">2,951</span><span class="l">Questions</span></div>
+  <div class="fact"><span class="n" data-count="questions.total">2,935</span><span class="l">Questions</span></div>
   <div class="fact"><span class="n">0</span><span class="l">Dependencies</span></div>
   <div class="fact"><span class="n">25,919</span><span class="l">Lines of JS</span></div>
   <div class="fact"><span class="n" data-count="suites.passing">23/23</span><span class="l">Suites passing</span></div>
@@ -319,7 +319,7 @@ footer{
       <thead><tr><th>Code</th><th>Certification</th><th class="n">Recall</th><th class="n">Simulation</th><th class="n">Domains</th><th class="n">Exam</th></tr></thead>
       <tbody>
         <tr><td class="mono">CCAO-F</td><td>Associate — Foundations</td><td class="n" data-count="recall.CCAO-F">245</td><td class="n" data-count="sim.CCAO-F">300</td><td class="n" data-count="domains.CCAO-F">6</td><td class="n" data-count="exam.CCAO-F">70q / 120m</td></tr>
-        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n" data-count="recall.CCDV-F">341</td><td class="n" data-count="sim.CCDV-F">398</td><td class="n" data-count="domains.CCDV-F">8</td><td class="n" data-count="exam.CCDV-F">70q / 120m</td></tr>
+        <tr><td class="mono">CCDV-F</td><td>Developer — Foundations</td><td class="n" data-count="recall.CCDV-F">341</td><td class="n" data-count="sim.CCDV-F">382</td><td class="n" data-count="domains.CCDV-F">8</td><td class="n" data-count="exam.CCDV-F">70q / 120m</td></tr>
         <tr><td class="mono">CCAR-F</td><td>Architect — Foundations</td><td class="n" data-count="recall.CCAR-F">228</td><td class="n" data-count="sim.CCAR-F">303</td><td class="n" data-count="domains.CCAR-F">5</td><td class="n" data-count="exam.CCAR-F">60q / 120m</td></tr>
         <tr><td class="mono">CCAR-P</td><td>Architect — Professional</td><td class="n" data-count="recall.CCAR-P">277</td><td class="n" data-count="sim.CCAR-P">300</td><td class="n" data-count="domains.CCAR-P">7</td><td class="n" data-count="exam.CCAR-P">70q / 120m</td></tr>
         <tr><td class="mono">CCDV-P</td><td>Developer — Professional</td><td class="n" data-count="recall.CCDV-P">297</td><td class="n" data-count="sim.CCDV-P">300</td><td class="n" data-count="domains.CCDV-P">8</td><td class="n" data-count="exam.CCDV-P">70q / 120m</td></tr>
@@ -335,7 +335,7 @@ footer{
       <tbody>
         <tr><td>Recall questions</td><td class="n" data-count="recall.total">1,350</td><td><span data-count="recall.drill">892</span> drill, <span data-count="recall.held">380</span> held-out for practice exams, <span data-count="recall.hard">78</span> hard tier</td></tr>
         <tr><td>Simulation questions</td><td class="n" data-count="sim.CCAR-F">303</td><td>Separate CCAR-F bank, scenario-shaped, never mixed into drills</td></tr>
-        <tr><td>CCDV-F simulation questions</td><td class="n" data-count="sim.CCDV-F">398</td><td>Domain-weighted 70-item papers, multiple-response items and code exhibits</td></tr>
+        <tr><td>CCDV-F simulation questions</td><td class="n" data-count="sim.CCDV-F">382</td><td>Domain-weighted 70-item papers, multiple-response items and code exhibits</td></tr>
         <tr><td>CCAO-F simulation questions</td><td class="n" data-count="sim.CCAO-F">300</td><td>Domain-weighted 70-item papers across six domains, with multiple-response items</td></tr>
         <tr><td>CCDV-P simulation questions</td><td class="n" data-count="sim.CCDV-P">300</td><td>Domain-weighted 70-item papers with trace, config and usage-data exhibits</td></tr>
         <tr><td>CCAR-P simulation questions</td><td class="n" data-count="sim.CCAR-P">300</td><td>Domain-weighted 70-item papers with SLA, ADR and handoff exhibits</td></tr>
@@ -453,7 +453,7 @@ footer{
   <p>The full toolchain runs clean. Two near-duplicate pairs are outstanding, both pre-existing: <code>dv-v2-11</code> and <code>dv-v2-18</code> both ask about model selection in a two-step pipeline (0.65), and <code>dv-v5-01</code> and <code>dvx-056</code> both ask for the MCP transports (0.71). The second surfaced when <code>dupcheck.js</code> started reading every bank the app registers.</p>
 
   <h3>Caveats</h3>
-  <p>The other four simulation banks were grown to 300 each on 2026-12-01, and every question added then was answered blind by a second reviewer and its facts re-checked; no key changed, but the pass corrected a dozen factual errors and seven sums that did not add up (see <code>docs/VERIFICATION.md</code>). CCDV-F has since grown to <span data-count="sim.CCDV-F">398</span>: the 98 questions added on 2026-12-04 were reviewed against the documentation but have not yet been answered blind.</p>
+  <p>The other four simulation banks were grown to 300 each on 2026-12-01, and every question added then was answered blind by a second reviewer and its facts re-checked; no key changed, but the pass corrected a dozen factual errors and seven sums that did not add up (see <code>docs/VERIFICATION.md</code>). CCDV-F has since grown to <span data-count="sim.CCDV-F">382</span>: the 98 questions added on 2026-12-04 were reviewed against the documentation but have not yet been answered blind.</p>
   <p>Verification is partial by design. Of the 270 simulation questions in the bank at the time of the fact-based pass, 118 rest on a documented fact and have been checked against the product documentation; the 13 added in the accuracy review and the 20 CI questions added on 2026-11-20 were written against it. The other 152 turn on a judgement about architecture, where the answer is a defensible design call rather than something a source can confirm. Those have not been through a verification pass, and the status table in <code>docs/VERIFICATION.md</code> says so rather than implying the whole bank is verified.</p>
   <p>Provenance is the weaker half. 129 of 303 simulation questions cite only the exam guide, which establishes what is in scope but rarely settles whether an answer is right. 60 of those citations point at third-party mirrors of the guide rather than at Anthropic's own partner site.</p>
   <p>The material has a shelf life. The exams changed on <b>2026-12-07</b>: CCAO-F, CCDV-F and CCAR-P moved to v1.1 guides and CCDV-P was added, and the material for those blueprints was written in the week before, so it has had less use than the CCAR-F bank. Claude Code moves faster than the exam guide: the fact-check already found the Task tool renamed to Agent, and three documentation URLs consolidated. The CLI, hooks, subagent and MCP clusters are the ones to re-check first.</p>
