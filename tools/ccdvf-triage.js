@@ -1,7 +1,13 @@
 /* First-pass triage of the CCDV-F simulation bank, for review before any
  * data changes (Phase 2 of docs/CCDV-F-SIM-REWORK-PLAN.md).
  *
- *   node tools/ccdvf-triage.js     writes docs/CCDV-F-TRIAGE.md
+ *   node tools/ccdvf-triage.js              writes docs/CCDV-F-TRIAGE.md
+ *   node tools/ccdvf-triage.js --json FILE  also writes the piles as JSON,
+ *                                           for a theme batch to work from
+ *
+ * A question that already has an `scn` was placed by a theme PR, so it
+ * stays in that setup and counts toward its domain before anything else
+ * is filled.
  *
  * Reads the bank and the setups in data-exams.js and changes nothing. Every
  * pile it suggests is a suggestion: the rules below are blunt on purpose, so
@@ -15,13 +21,13 @@
  *
  * Piles.
  *   keep    decision-shaped, fits a setup with room
- *   drill   recall-shaped ("which TWO statements are accurate"), or surplus
- *           that no setup has room for
+ *   surplus recall-shaped ("which TWO statements are accurate"), or a good
+ *           item no setup has room for. Archived for review, not moved to
+ *           the drills: sim questions never join the drill pool (decided
+ *           2026-12-21; drills stay purpose-written).
  *   retire  a near-duplicate of another sim item that is being kept, or of a
  *           CCDV-F drill question. Moving such an item to drills would fail
  *           `npm run validate` (dupcheck), so it can only be retired.
- * Multi-select items can't go to drills as they stand (drills have no
- * multi-select format), so the report marks them for a rewrite.
  */
 const fs = require('fs'), vm = require('vm');
 const P = require('./paths');
@@ -153,14 +159,15 @@ simPairs.forEach(p => {
 /* ---------- piles ---------- */
 items.forEach(it => {
   const id = it.q.id;
+  // Already placed by a theme PR: settled, whatever the rules would say now.
+  if (it.q.scn) { it.pile = 'keep'; it.setup = it.q.scn; it.pinned = true; return; }
   if (dupOf[id]) { it.pile = 'retire'; it.reasons.push('near-duplicate of sim ' + dupOf[id]); return; }
   if (it.recall) {
     if (drillTwin[id]) { it.pile = 'retire'; it.reasons.push('recall, and drills already have ' + drillTwin[id].join(', ')); return; }
-    it.pile = 'drill'; it.reasons.push('recall-shaped stem');
-    if (it.multi) it.reasons.push('multi-select: rewrite single-answer');
+    it.pile = 'surplus'; it.reasons.push('recall-shaped stem');
     return;
   }
-  if (!it.setup) { it.pile = 'drill'; it.reasons.push('no setup covers ' + it.q.objectives.join(', ')); return; }
+  if (!it.setup) { it.pile = 'surplus'; it.reasons.push('no setup covers ' + it.q.objectives.join(', ')); return; }
   it.pile = 'keep';
   if (drillTwin[id]) it.reasons.push('drill twin ' + drillTwin[id].join(', ') + ': keep one, retire the other');
 });
@@ -190,7 +197,12 @@ const domLoad = {};
    CI) kept one to three items. The charge spreads a domain across its
    setups before any setup gets deep. */
 const SPREAD = 1.5;
-let open = items.filter(it => it.pile === 'keep');
+items.filter(it => it.pinned).forEach(it => {
+  load[it.setup] = (load[it.setup] || 0) + 1;
+  domLoad[it.q.domains[0]] = (domLoad[it.q.domains[0]] || 0) + 1;
+  it.reasons.push('placed');
+});
+let open = items.filter(it => it.pile === 'keep' && !it.pinned);
 for (;;) {
   let best = null;
   for (const it of open) {
@@ -220,7 +232,7 @@ for (;;) {
 }
 open.forEach(it => {
   const dom = it.q.domains[0];
-  it.pile = drillTwin[it.q.id] ? 'retire' : 'drill';
+  it.pile = drillTwin[it.q.id] ? 'retire' : 'surplus';
   it.reasons.push((domLoad[dom] || 0) >= quotas[dom]
     ? 'surplus: ' + domOf[dom].name + ' already holds its ' + quotas[dom]
     : 'surplus: ' + it.cands.map(c => c.id).join(', ') + ' full');
@@ -252,7 +264,7 @@ L.push('# CCDV-F simulation triage', '',
   '## Summary', '',
   '| pile | items |', '|---|---|',
   '| keep (sim, under a setup) | ' + keep.length + ' |',
-  '| move to drills | ' + by('drill').length + ' |',
+  '| archive (surplus) | ' + by('surplus').length + ' |',
   '| retire | ' + by('retire').length + ' |',
   '| **total** | **' + items.length + '** |', '',
   'Target: about ' + TARGET + ' sim items. Setups capped at ' + CAP + ' in this pass.', '',
@@ -282,15 +294,20 @@ setups.forEach(s => {
   if (!its.length) { L.push('_No items yet. Needs new questions (Phase 4)._', ''); return; }
   L.push(head, ...its.map(row), '');
 });
-L.push('## Move to drills', '',
-  'Each needs converting to the drill schema (`q`, `opts`, 0-based `a`, `why`, single `d`) '
-  + 'and a drill id. Multi-select items need a single-answer rewrite first.', '',
-  head, ...by('drill').map(row), '');
+L.push('## Archive (surplus)', '',
+  'Taken out of the simulation into the review-only archive (`npm run sim:archive`). '
+  + 'Not moved to the drills: sim questions never join the drill pool.', '',
+  head, ...by('surplus').map(row), '');
 L.push('## Retire', '',
   'Never reuse these ids. A retired sim item drops out of past attempts\' missed-question review.', '',
   head, ...by('retire').map(row), '');
 
 fs.writeFileSync(OUT, L.join('\n'));
+const jAt = process.argv.indexOf('--json');
+if (jAt > 0) fs.writeFileSync(process.argv[jAt + 1], JSON.stringify(items.map(it => ({
+  id: it.q.id, pile: it.pile, setup: it.pile === 'keep' ? it.setup : null,
+  cands: it.cands.map(c => c.id), domain: it.q.domains[0], objectives: it.q.objectives,
+  multi: it.multi, pinned: !!it.pinned, reasons: it.reasons })), null, 1));
 console.log('Wrote ' + P.resolve('docs/CCDV-F-TRIAGE.md').replace(P.ROOT, '.') + ': keep '
-  + keep.length + ', drill ' + by('drill').length + ', retire ' + by('retire').length
+  + keep.length + ', surplus ' + by('surplus').length + ', retire ' + by('retire').length
   + ' of ' + items.length);

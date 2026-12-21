@@ -56,8 +56,8 @@ that already holds a caveat on a handful of items. Drills use `q`, `opts`,
 3. Wrong options are good answers that are slightly worse, not lazy ones.
 4. More Python reading, eval regression and judge calibration, tool use, and
    permissions and security.
-5. The bank shrinks to about 250 strong sim items. Nothing useful is thrown
-   away.
+5. The bank shrinks to about 300 strong sim items. Removed items are
+   archived, so past attempts can still review them.
 6. Every question is answerable from the study notes.
 7. Every explanation still says why each option wins or loses and ties back to
    the tiebreakers.
@@ -111,23 +111,16 @@ bulk rewrite.
    - **Keep and rework.** Strong items. Lightly rewrite the stem so it hangs
      off a setup and asks for a decision. Set `scn` to the setup id. These
      make up the sim.
-   - **Move to drills.** Recall items ("what does this parameter do"),
-     near-duplicates and items that don't fit any setup. Convert them to the
-     drill schema (`q`/`opts`/0-based `a`/`why`/single `d`, a drill id prefix)
-     and add them to the drill banks (`data-questions-*`) with
-     `kind: "recall"`. They stay in the app, just not in the sim. Drills have
-     no multi-select format, so a multi-select item is rewritten as
-     single-answer, kept in the sim, or retired. Each item ends up in exactly
-     one pool: never keep a copy in both, even under a shared `family`, or the
-     drill gives the sim question away.
+   - **Archive as surplus.** Recall items ("what does this parameter do")
+     and good items no setup has room for. They leave the sim through
+     `npm run sim:archive`. They don't move to the drills: sim questions
+     never join the drill pool, which stays purpose-written (decided
+     December 21, 2026). A thin drill pool gets new drill questions instead.
    - **Retire.** Items that are wrong, stale (`volatile` and failing a check
-     against current docs) or weak. Never reuse an id. `RENAMED_QIDS` only
-     migrates drill history (`S.history`, `S.seen`). Sim attempts and
-     rotation exposure are keyed by sim id and aren't touched by it. A removed
-     sim id is simply skipped when a past attempt is reviewed, so nothing
-     breaks, but it drops out of that attempt's missed-question review. Accept
-     that, or add sim-attempt migration before the first retirement.
-3. **Target** about 250 in the sim, in line with the other exams.
+     against current docs) or weak, and near-duplicates of a kept item. They
+     leave through `npm run sim:archive` too, with a reason readers see.
+     Never reuse an id.
+3. **Target** about 300 in the sim, in line with the other exams.
 4. Write the triage result to a report file before changing data, so Chris can
    review the piles first.
 
