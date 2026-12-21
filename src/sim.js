@@ -146,8 +146,17 @@ function simTiebreakers() { return typeof TIEBREAKERS === 'undefined' ? [] : TIE
 function simTiebreakerFor(name) { return simTiebreakers().find(t => t.tags.includes(name)) || null; }
 function simScenarioName(id, exam) {
   const ex = EXAMS[exam || simExam()] || {};
-  const s = (ex.scenarios || []).find(x => x.id === id);
+  const s = (ex.scenarios || []).find(x => x.id === id) || simSetup(id, exam);
   return s ? s.t : id;
+}
+/* A CCDV-F setup (EXAMS[exam].setups): our own short company briefing that a
+   run of questions is asked against. Unlike `scenarios` they don't make a
+   paper by themselves yet; a domain paper shows a question's setup above it
+   (simRender), so a stem written to lean on the briefing still reads whole. */
+function simSetup(id, exam) {
+  if (!id) return null;
+  const ex = EXAMS[exam || simExam()] || {};
+  return (ex.setups || []).find(x => x.id === id) || null;
 }
 /* Only the results and history tables look objectives up by id, to label
    rows from saved attempts. An attempt sat under an earlier guide carries
@@ -461,8 +470,21 @@ function simRender() {
           + SIM.target + ' and are not part of a scenario block.'));
     }
   } else if (!block.scn) {
-    // A domain paper: no scenario to brief, so no heading at all.
-    head.hidden = true;
+    /* A domain paper has no scenario blocks, but a question written against a
+       setup needs its briefing: the stem leaves the company and stack to it.
+       Open when the setup changes from the previous question, folded to its
+       name when the same setup runs on. Without a setup, no heading at all. */
+    const su = simSetup(q.scn, SIM.exam);
+    if (su) {
+      const prev = SIM.i > 0 ? SIM.list[SIM.i - 1].q.scn : null;
+      const det = el('details', 'simscnbox');
+      det.open = prev !== q.scn;
+      det.appendChild(el('summary', 'simscnname', su.t));
+      det.appendChild(el('p', 'simscnctx', su.ctx));
+      head.appendChild(det);
+    } else {
+      head.hidden = true;
+    }
   } else if (block.context) {
     const det = el('details', 'simscnbox');
     det.open = firstOfBlock;
@@ -1071,6 +1093,9 @@ function simReviewMissed(a, missed) {
     // read as one to study for, and a retired-as-wrong answer isn't trusted.
     if (q.archived) card.appendChild(el('div', 'muted small simarchived',
       'No longer in the bank: ' + q.archived.reason));
+    // A setup's question leans on its briefing, so review repeats it.
+    const su = simSetup(q.scn, a.exam);
+    if (su) card.appendChild(el('p', 'simscnctx', su.ctx));
     card.appendChild(el('p', 'simmissstem', q.stem));
     // The exhibit again: a question about code cannot be reviewed without it.
     if (q.exhibit) card.appendChild(simExhibit(q.exhibit));
