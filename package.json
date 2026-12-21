@@ -21,6 +21,7 @@
     "docs:counts": "node tools/counts-doc.js",
     "version": "node tools/stamp-version.js && git add app/index.html",
     "sim:objectives": "node tools/sim-objectives.js",
+    "sim:archive": "node tools/sim-archive.js",
     "triage:ccdvf": "node tools/ccdvf-triage.js"
   },
   "engines": {

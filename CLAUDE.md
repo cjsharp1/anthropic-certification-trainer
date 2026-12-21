@@ -116,6 +116,11 @@ including duplicates reviewed but not yet resolved. Retiring a question
 means adding it to `RENAMED_QIDS` in `app.js`, mapped to its surviving
 twin, so saved answers carry over. Never reuse a retired id.
 
+Simulation questions are retired differently: `npm run sim:archive -- <id>
+--reason "..."` moves one into `data-sim-archive.js`, where past attempts can
+still review it but no paper draws it. Never delete a sim question outright.
+`RENAMED_QIDS` doesn't reach sim attempts.
+
 Question-writing conventions worth keeping:
 
 - The stem must name its subject. "Match the tool to its job" reads as though
