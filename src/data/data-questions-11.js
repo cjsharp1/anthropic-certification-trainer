@@ -179,7 +179,7 @@ QUESTIONS.push(
   contentDate:"2026-11-24",
   volatile:true },
 
-{ id:"aox-014",
+{ id:"aox-014", family:"project-memory-scope",
   exam:"CCAO-F",
   d:"a5",
   sk:"AOF-3.3",
@@ -191,7 +191,7 @@ QUESTIONS.push(
   contentDate:"2026-11-24",
   volatile:true },
 
-{ id:"aox-015",
+{ id:"aox-015", family:"chat-memory-controls",
   exam:"CCAO-F",
   d:"a3",
   sk:"AOF-6.2",
@@ -323,7 +323,7 @@ QUESTIONS.push(
   contentDate:"2026-12-01",
   volatile:true },
 
-{ id:"aox-026",
+{ id:"aox-026", family:"project-memory-scope",
   exam:"CCAO-F",
   d:"a5",
   sk:"AOF-3.3",

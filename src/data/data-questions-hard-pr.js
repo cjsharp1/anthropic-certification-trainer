@@ -42,20 +42,7 @@ QUESTIONS.push(
 
 /* ---- p2: Solution Design and Architecture (18%) ---- */
 
-{ id:"hd-p2-01", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario",
-  q:"A client asks for a multi-agent system. The work is a five-step pipeline with a known order. They have read about agents and are enthusiastic. What does the engagement call for?",
-  a:2,
-  opts:["Build what they asked for — they own the requirement, they have read the material, and overriding it exceeds the brief.","Build the pipeline and call it the multi-agent system — the outcome they are buying is the pipeline, not the label.","Show the comparison — cost, predictability, debuggability — recommend the pipeline, and build what they choose once the tradeoff is visible.","Propose the pipeline as phase one and the multi-agent design as phase two — their goal stays alive, and something ships."],
-  why:"Surfacing a tradeoff the client cannot see is the expertise they engaged you for, and the decision stays theirs once it is visible. The first option mistakes deference for professionalism. The second is the one to be clear about: describing a pipeline as something it is not is a misrepresentation, whatever the outcome. The fourth sounds diplomatic and commits to a second phase that the comparison may show should never be built."},
 
-{ id:"hd-p2-02", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario",
-  q:"A system must hit 99% accuracy. Measured accuracy is 94% and six weeks of prompt and model work has moved it to 94.6%. What is the architectural response?",
-  a:1,
-  opts:["Continue iterating, since 94.6% from 94% over six weeks is real progress and the remaining gap is a matter of sustained effort.",
-        "Stop closing the gap in the model and design around it: route the least confident cases to a person so the system as a whole meets the bar.",
-        "Challenge the 99% requirement, since a number arrived at without reference to what an error actually costs is not a real constraint.",
-        "Move to a more capable tier, because six weeks of prompt work without a breakthrough indicates the task exceeds this model's capability."],
-  why:"The evidence is that prompt-level work has plateaued, and the standard pattern is to automate the confident majority and route the rest — the system meets 99% even though the model does not. The third option is sometimes the right conversation and does not get to be the first move, because it asks the client to lower a bar before you have shown what you can build against it. The fourth is worth testing and is a tier change presented as a plan."},
 
 { id:"hd-p2-03", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario",
   q:"Two designs meet the requirement. One is a single agent with eight tools; the other splits into three agents by privilege boundary — read-only research, drafting, and a billing agent. The second costs more in latency and coordination. When is it right?",
@@ -63,7 +50,7 @@ QUESTIONS.push(
   opts:["When the privileges genuinely differ, because a single agent holds the union of them and one confused run or injection can reach all eight tools.","When the team is large enough that three agents can be owned and operated separately without the coordination overhead becoming its own bottleneck.","When the task is complex enough that a single agent's context would otherwise fill with material drawn from unrelated parts of the same work.","Whenever billing is involved at all, since financial operations should always be isolated from the rest of a system as a matter of standing policy."],
   why:"Splitting by privilege converts a design question into a containment one: with one agent, a successful injection during a support interaction reaches billing authority it never needed. The third option is a genuine reason to split and a weaker one, since context can be managed within a single agent. The second is about team structure rather than the system. The fourth reaches the right answer here by a rule that would also split things that do not need splitting."},
 
-{ id:"hd-p2-04", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario", volatile:true, contentDate:"2026-12-01",
+{ id:"hd-p2-04", family:"managed-agents-data-custody", exam:"CCAR-P", d:"p2", difficulty:"hard", kind:"scenario", volatile:true, contentDate:"2026-12-01",
   q:"A financial services client uses Claude Platform on AWS under a zero-data-retention arrangement with Anthropic, and wants an agent that runs multi-hour reconciliation jobs that execute code. It wants to keep AWS billing and has a small platform team. The proposal is hosted Claude Managed Agents on that platform, with sessions in Anthropic's cloud sandbox. What should the review conclude?",
   a:1,
   opts:["Approve it: the platform bills through AWS, and the managed harness spares a small team from running an agent loop and a sandbox of its own.",
@@ -78,7 +65,7 @@ QUESTIONS.push(
   q:"Prompt A scores 91% and prompt B 93% on a 60-case eval. A team proposes shipping B. What is the sound reading?",
   a:2,
   opts:["Ship B, since two points is two points, and the higher score on the same suite, absent any other reason, settles it.","Re-run both three times, take the more frequent winner, and treat one pass over 60 cases as too noisy to trust.","Two points on 60 cases is about one item, which the suite cannot resolve, so decide on cost, latency or maintainability.","Ship A, since inside the margin of error the established prompt wins, and B brings unknown behavior with it."],
-  why:"60 cases means each one is 1.7 points, so a two-point difference is roughly one item changing hands and the suite cannot tell the two apart. The second option is the subtle trap: re-running a deterministic scoring pass over a fixed set does not generate new information about which prompt is better. The fourth reaches a defensible decision by inventing a tiebreak rule rather than naming the real one, which is that the measurement does not decide it."},
+  why:"60 cases means each one is 1.7 points, so a two-point difference is roughly one item changing hands and the suite cannot tell the two apart. The second option is the subtle trap: outputs do vary from run to run, but re-running the same 60 cases only measures that noise; a majority vote over three passes adds no resolution, since each pass still turns on one or two items. The fourth reaches a defensible decision by inventing a tiebreak rule rather than naming the real one, which is that the measurement does not decide it."},
 
 { id:"hd-p3-02", exam:"CCAR-P", d:"p3", difficulty:"hard", kind:"scenario",
   q:"A model-as-judge scores an eval suite and reports 96%. Human review of a 30-case sample agrees with the judge on 29. A reviewer says this validates the judge. What is the limit of that conclusion?",
@@ -86,7 +73,7 @@ QUESTIONS.push(
   opts:["Thirty cases is far too small a sample to validate a judge, and the agreement rate needs several hundred before it can mean very much.","Agreement at 29 of 30 sits within noise of the 96% the judge reported, so the sample has confirmed the judge's number rather than its judgment.","The sample should have been drawn from the cases the judge marked as failures, since agreement on the passes is by far the easier half.","It validates the judge on the distribution sampled, so a blind spot shared with the generator stays invisible"],
   why:"Calibrating a judge against human labels is the right practice and what it establishes depends entirely on what was sampled. A judge sharing the generator's blind spot is systematically wrong in the same direction, and a sample from the same distribution agrees with it in the same direction. The third option is a good idea and addresses a different weakness. The first names a real concern about sample size that is secondary to what the sample was drawn from."},
 
-{ id:"hd-p3-03", exam:"CCAR-P", d:"p3", difficulty:"hard", kind:"scenario",
+{ id:"hd-p3-03", family:"repeated-trials-paired-eval", exam:"CCAR-P", d:"p3", difficulty:"hard", kind:"scenario",
   q:"Two prompts for a classification task must be compared within a budget of 1,200 model calls. Pilot runs show the same prompt flips its label on about 15% of cases between runs, and deployed traffic spans 12 categories of very different frequency. The review must also show which individual cases each prompt gets right reliably rather than by chance. Which design gives the most interpretable comparison?",
   a:3,
   opts:["1,200 distinct cases drawn at random from traffic, run once and split evenly between the prompts, so coverage of the distribution is widest.",

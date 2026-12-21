@@ -198,14 +198,14 @@ QUESTIONS.push(
         "Use the largest context window available, so no message is truncated"],
   why:"High-volume, narrow tasks are where a faster tier usually matches quality at a fraction of the cost — but only measurement against your own labels shows whether it clears the bar. Consistency with the rest of the app is not a reason to overpay."},
 
-{ id:"hdv-v2-02", exam:"CCDV-F", d:"v2", heldOut:true, kind:"recall",
-  q:"What does raising <code>temperature</code> change?",
+{ id:"hdv-v2-02", exam:"CCDV-F", d:"v2", heldOut:true, kind:"recall", volatile:true, contentDate:"2026-12-16",
+  q:"On models and API versions that still accept it, what does raising <code>temperature</code> change?",
   a:3,
   opts:["How long the model spends reasoning before it responds",
         "How closely the response follows the system prompt's instructions",
         "The maximum length the generated response is allowed to reach",
         "How much variation appears across repeated runs of the same prompt"],
-  why:"Temperature governs sampling variability — low values make output more repeatable, higher values more varied. It does not change instruction-following, response length or reasoning effort."},
+  why:"Temperature governs sampling variability — low values make output more repeatable, higher values more varied. It does not change instruction-following, response length or reasoning effort. Claude 4.7 and later models accept only the default value, and from API version 2026-10-21 the parameter is rejected on every model."},
 
 { id:"hdv-v2-03", exam:"CCDV-F", d:"v2", heldOut:true, kind:"scenario",
   q:"Latency is the binding constraint on a feature and quality is already acceptable. What is the first lever?",
@@ -223,7 +223,7 @@ QUESTIONS.push(
         "Routing simple requests to a cheaper tier than complex ones",
         "Lowering temperature so fewer tokens are sampled per response",
         "Trimming conversation history that no longer affects the answer"],
-  why:"Caching, tier routing and history trimming each reduce billed tokens or their rate. Temperature affects which tokens are chosen, not how many are generated or what they cost."},
+  why:"Caching, tier routing and history trimming each reduce billed tokens or their rate. Temperature, where it is still accepted, affects which tokens are chosen, not how many are generated or what they cost; current models reject it outright."},
 
 { id:"hdv-v2-05", family:"eval-before-model-switch", exam:"CCDV-F", d:"v2", heldOut:true, kind:"scenario",
   q:"A new model version is released. What is the responsible way to adopt it?",
@@ -556,7 +556,7 @@ QUESTIONS.push(
         "Instructing the model to ignore instructions found in content",
         "Marking untrusted content clearly as data within the prompt",
         "Requiring confirmation before any consequential action"],
-  why:"Constraining tool capability, labeling untrusted content and gating consequential actions all hold up because they do not depend on the model resisting the attack. An instruction to ignore instructions is itself just text in the prompt."},
+  why:"Constraining tool capability and gating consequential actions hold up because they do not depend on the model resisting the attack. Labeling untrusted content as data does not make it safe, but it gives the model a structural signal that shifts the odds. An instruction to ignore instructions is itself just text in the prompt, with no structure behind it."},
 
 { id:"hdv-v6-04", exam:"CCDV-F", d:"v6", heldOut:true, kind:"scenario",
   q:"A tool executes a database query the model composes. What is the right design?",

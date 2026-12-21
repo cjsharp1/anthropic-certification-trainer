@@ -1,83 +1,28 @@
 {
-  "aox-014|aox-026": {
-    "verdict": "same-lesson",
+  "aox-013|as-a3-16": {
+    "verdict": "distinct",
     "exam": "CCAO-F",
-    "family": "project-memory-scope",
-    "note": "Both rest on per-Project memory isolation; aox-014 recalls what a Project draws on, aox-026 applies it to client separation. aox-014 leaves out that outside-Project memory can be switched off per Project."
+    "note": "One asks what memory is for; the other how to keep two clients' memory apart (separate Projects)."
   },
   "aox-017|aox-035": {
     "verdict": "distinct",
     "exam": "CCAO-F",
     "note": "One defines what a Skill is; the other is the security risk of an untrusted Skill."
   },
-  "ar-d1-05|ar-d2-07": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "structured-tool-errors",
-    "note": "Both rest on returning failures as structured tool_results, but one is an orchestrator handling a crashed subagent and the other is how a tool signals failure in general."
-  },
   "ar-d1-09|ar-d3-02": {
     "verdict": "distinct",
     "exam": "CCAR-F",
     "note": "One asks which mechanism guarantees a command never runs (enforcement vs instruction); the other is recall of which hook exit code blocks."
-  },
-  "ar-d1-09|ar-d3-08": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "enforce-not-instruct",
-    "note": "Same answer (PreToolUse hook or deny rule over prompt-level instructions), but ar-d3-08 adds the permission-skip condition and PostToolUse/.gitignore distractors."
-  },
-  "ar-d1-18|ar-d1-37": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "simplest-construct-first",
-    "note": "Both ask when agency is justified over a single prompt, one from the one-pass side and one from the cost side."
-  },
-  "ar-d1-22|hd-d1-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d1-06",
-    "note": "Same unconverging evaluator-optimizer loop, same answer (iteration cap with a defined outcome). hd-d1-06 has the stronger distractors and explanation."
   },
   "ar-d2-01|hdv-v5-01": {
     "verdict": "distinct",
     "exam": "CCDV-F",
     "note": "One asks the required fields of a tool definition, the other what drives tool selection; related vocabulary, different facts."
   },
-  "ar-d2-03|hd-d2-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d2-02",
-    "note": "Same read-only calendar scenario with delete_event and the same answer (client-side tool allowlist). hd-d2-02 has fuller distractors and explains the server-split alternative; note ar-d2-03 also counts toward CCDV-F, so retiring it removes it there."
-  },
-  "ar-d2-05|ar-d2-16": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "tool-choice-any-vs-named",
-    "note": "Both turn on any guaranteeing a call versus the named form guaranteeing which tool, approached from schema-pinning and from guaranteed-call recall."
-  },
-  "ar-d2-16|hd-d4-01": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "tool-choice-any-vs-named",
-    "note": "Recall of which settings guarantee a call versus diagnosing why any still yields multiple schemas; same presence-vs-shape distinction."
-  },
-  "ar-d3-02|hd-d3-01": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "hook-exit-code-2",
-    "note": "Recall of the blocking exit code versus diagnosing a hook that exits 1; the scenario exercises the same fact."
-  },
   "ar-d3-02|hdv-v3-11": {
     "verdict": "distinct",
     "exam": "CCDV-F",
     "note": "Exit-code recall versus hooks as the deterministic mechanism in the Agent SDK; different lessons."
-  },
-  "ar-d3-06|hd-d3-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d3-03",
-    "note": "Both ask where a rule developers cannot disable belongs, answer managed settings. hd-d3-03 names the threat (anyone with commit access) and explains why the committed hook is the trap."
   },
   "ar-d3-08|dv-v6-22": {
     "verdict": "distinct",
@@ -89,326 +34,20 @@
     "exam": "CCDV-F",
     "note": "PreToolUse as the blocking event versus hooks as the way to make an action deterministic."
   },
-  "ar-d3-13|ar-d3-26": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "check-loaded-config",
-    "note": "Both say to check which configuration files loaded first; ar-d3-26 adds the user-level vs project-level cause."
-  },
-  "ar-d3-17|hd-d3-01": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d3-01",
-    "note": "Same exit-1 hook diagnosis and answer. hd-d3-01 has realistic distractors (PostToolUse, JSON decision) and a better explanation."
-  },
-  "ar-d3-17|hx-d3-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hx-d3-09",
-    "note": "Both are a hook that detects correctly but exits non-2 and blocks nothing. ar-d3-17 has odd distractors padded with the number 1; keeping the held-out twin, so the drill copy stops leaking the held-out measurement. hd-d3-01 also covers this lesson."
-  },
-  "ar-d3-20|hx-d3-14": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hx-d3-14",
-    "note": "Both ask why a subagent declares its own tool access, answer least privilege. hx-d3-14 names the inheritance alternative in the stem; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "ar-d3-32|hx-d3-01": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hx-d3-01",
-    "note": "Both ask where project knowledge every session needs belongs, answer committed project memory, with near-identical explanations. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "ar-d4-03|ar-d4-22": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "ar-d4-03",
-    "note": "Same negative-amount case and same answer (schema checks structure, semantics need an application validator). ar-d4-03 has the concrete stem and the fuller explanation, and ar-d4-22 has padded, stilted distractors."
-  },
   "ar-d4-06|dv-v4-02": {
     "verdict": "distinct",
     "exam": "CCDV-F",
     "note": "Placement and count of few-shot examples versus the general split of system-prompt content; one shared option only."
-  },
-  "ar-d4-11|hd-d4-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d4-02",
-    "note": "Both diagnose zero cache reads on identical-looking requests, answer a varying prefix byte. hd-d4-02 rules out the minimum-length distractor by stating 12k tokens, whereas in ar-d4-11 that distractor is also a plausible cause; ar-d4-11 counts toward CCDV-F."
   },
   "ar-d4-14|ar-d5-08": {
     "verdict": "distinct",
     "exam": "CCAR-F",
     "note": "One is a validation-retry loop that should stop and fail loudly; the other is classifying a request-too-large error as non-retryable."
   },
-  "ar-d4-20|hd-d4-02": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-F",
-    "family": "prompt-cache-misses",
-    "note": "Both diagnose a poor cache hit rate, but ar-d4-20 wants length plus stability while hd-d4-02 states 12k tokens so that only prefix variation is left."
-  },
   "ar-d5-08|ar-d5-25": {
     "verdict": "distinct",
     "exam": "CCAR-F",
     "note": "Different errors with opposite answers: request-too-large is not retryable, a rate limit is retried with backoff and jitter."
-  },
-  "ar-d5-15|hd-d5-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d5-02",
-    "note": "Same first-and-last-but-not-middle synthesis symptom, same lost-in-the-middle answer. hd-d5-02 rules out overflow in the stem and has stronger distractors; ar-d5-15 adds the mitigation, which could move into hd-d5-02's explanation."
-  },
-  "as-a1-04|as-a1-12": {
-    "verdict": "same-lesson",
-    "exam": "CCAO-F",
-    "family": "verify-figures-against-source",
-    "note": "Both are about checking extracted figures against the source, one before use and one diagnosing a mismatched total."
-  },
-  "as-a1-19|hao-a1-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a1-09",
-    "note": "Same multi-select question on which outputs need the closest checking (figures, regulations, attributions). Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a2-01|hao-a2-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a2-03",
-    "note": "Both ask what to define first when automating a recurring document, answer a concrete standard for good output. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a2-02|hao-a2-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a2-09",
-    "note": "Both ask which task to automate first, answer frequent, checkable and cheap to get wrong. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a2-07|hao-a2-02": {
-    "verdict": "same-lesson",
-    "exam": "CCAO-F",
-    "family": "workflow-candidate-criteria",
-    "note": "Mirror images (good vs poor candidate) built on the same criteria. as-a2-07 has a key error: it marks \"must be completed with no human review\" correct and leaves \"involves language, summarization or drafting\" unmarked, the opposite of what its own explanation says."
-  },
-  "as-a2-12|hao-a2-08": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a2-08",
-    "note": "Same handover-documentation multi-select with the same answer set. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a2-13|hao-a2-04": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a2-04",
-    "note": "Same good-on-routine-but-fails-on-unusual-inputs case, answer scope it and route the rest to a person. as-a2-13's options are unparallel (two are three words long); keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a2-14|hao-a2-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a2-07",
-    "note": "Both ask how to handle a multi-step process, answer split it into checkable steps. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a3-03|as-a3-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "as-a3-03",
-    "note": "Both are multi-select questions on which responsibilities stay with the user, answers centred on accuracy and audience fit. as-a3-03 is the fuller version, and the input-data point in as-a3-06 could join it."
-  },
-  "as-a3-07|hao-a3-05": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a3-05",
-    "note": "Same disclosure question, answer where the reader's judgment depends on authorship. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a3-09|hao-a3-08": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a3-08",
-    "note": "Same data-needing-authorization multi-select with parallel categories. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a3-10|hao-a3-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a3-06",
-    "note": "Both are Claude screening job applicants, answer decisions about people need human judgment and recourse. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a3-13|hao-a3-07": {
-    "verdict": "same-lesson",
-    "exam": "CCAO-F",
-    "family": "attributed-content-misrepresentation",
-    "note": "Both say decline to attribute generated words to a real person, but the testimonial case adds illustrative-label and after-the-fact-consent distractors that the colleague case lacks."
-  },
-  "as-a4-03|as-a4-05": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "as-a4-05",
-    "note": "Same specific-structure question, answer a worked example. as-a4-05's explanation names the concrete ambiguities; hao-a4-08 is a third copy."
-  },
-  "as-a4-05|hao-a4-08": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a4-08",
-    "note": "Same structure-for-downstream question, answer a worked example. hao-a4-08 adds edge cases and a parses-whichever distractor; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a4-07|hao-a4-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a4-07",
-    "note": "Same what-a-role-changes question, answer register and depth, not capability. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a4-08|hao-a4-01": {
-    "verdict": "same-lesson",
-    "exam": "CCAO-F",
-    "family": "show-an-example-of-format",
-    "note": "Both fix one wrong output property by concrete specification, but one is tone and the other is a table layout, with different distractors."
-  },
-  "as-a4-09|hao-a4-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a4-09",
-    "note": "Same inconsistent-prompt multi-select with the same three correct practices. Keep the held-out twin, so the drill copy stops leaking the held-out measurement; hao-a7-07 is a third copy."
-  },
-  "as-a4-09|hao-a7-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a7-07",
-    "note": "Same inconsistent-prompt multi-select and answer set. Keep the held-out twin, so the drill copy stops leaking the held-out measurement; note hao-a7-07 and hao-a4-09 also duplicate each other in the held-out pool."
-  },
-  "as-a4-11|hao-a4-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a4-06",
-    "note": "Same unwanted-paragraph fix, answer state explicitly that it should be left out. as-a4-11 has padded distractors; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a4-13|hao-a4-04": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a4-04",
-    "note": "Same works-for-me-not-a-colleague prompt, answer hidden context. as-a4-13's correct option is the longest; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a5-02|as-a5-03": {
-    "verdict": "same-lesson",
-    "exam": "CCAO-F",
-    "family": "match-tier-to-difficulty",
-    "note": "A general how-to-choose-a-tier question versus a specific hard task that calls for a capable model; same principle."
-  },
-  "as-a5-05|hao-a5-01": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a5-01",
-    "note": "Same high-volume short classification, answer lead with cost and throughput. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a5-06|hao-a5-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a5-03",
-    "note": "Same costly-error ambiguous document, answer capability. Near-identical explanations; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a5-08|hao-a5-05": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a5-05",
-    "note": "Same repeatedly pasted reference material, answer a Project. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a5-10|hao-a5-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a5-06",
-    "note": "Same multi-source gathering question, answer Research mode. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a7-02|as-a7-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "as-a7-02",
-    "note": "Both are correct but too-long output, answer state the length or format. as-a7-02 names Claude in the stem and explains more; hao-a7-05 is a third copy."
-  },
-  "as-a7-02|hao-a7-05": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a7-05",
-    "note": "Same too-long-output fix. hao-a7-05 has parallel distractors without as-a7-02's padded dashes; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a7-03|hao-a7-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a7-03",
-    "note": "Both are a prompt that degraded over time, answer check whether the inputs changed. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a7-06|hao-a7-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a7-02",
-    "note": "Same what-to-carry-into-a-fresh-conversation question, answer live conclusions and constraints. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "as-a7-09|hao-a7-05": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hao-a7-05",
-    "note": "Same too-long-output fix with near-identical explanations. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e1-17|hdp-e1-12": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e1-12",
-    "note": "Same MCP tool sprawl (60k tokens, selection errors), answer defer tools behind tool search. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e2-09|hdp-e2-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e2-06",
-    "note": "Same noisy-neighbour bulk import causing 429s, answer per-tenant quotas at the gateway. hdp-e2-06 adds the separate-key distractor; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e2-19|hdp-e2-15": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e2-15",
-    "note": "Same stage-wise RAG diagnosis (right passage in the candidates but not the top 5), answer reranking. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e3-03|hdp-e3-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e3-03",
-    "note": "Same ZDR-plus-tracing question, answer metadata-only capture. hdp-e3-03 also teaches that ZDR does not cover your own vendor; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e3-11|hdp-e3-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e3-07",
-    "note": "Same high-volume trace sampling question, answer tail-based sampling with a uniform baseline. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e3-12|hdp-e3-08": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e3-08",
-    "note": "Same unrelated-looking failures, answer slice failure rates by cohort. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e5-03|hdp-e5-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e5-02",
-    "note": "Same eval contamination from few-shot examples. hdp-e5-02 states the leak directly; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e5-12|hdp-e5-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e5-09",
-    "note": "Same booking-agent metric question, answer completion verified against the system of record. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e5-14|hdp-e5-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e5-07",
-    "note": "Same extraction-service metric, answer field-level accuracy against verified values. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e7-11|hdp-e7-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e7-07",
-    "note": "Same long-lived API keys in CI/Kubernetes, answer workload identity federation. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "dp-e8-04|hdp-e8-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCDV-P",
-    "keep": "hdp-e8-03",
-    "note": "Same AI code reviewer gating rollout, answer shadow mode then gate once calibrated. Keep the held-out twin, so the drill copy stops leaking the held-out measurement."
   },
   "dv-v1-03|dv-v8-21": {
     "verdict": "distinct",
@@ -465,72 +104,6 @@
     "exam": "CCDV-F",
     "note": "Transport recall versus choosing transport plus per-user OAuth for a shared remote server."
   },
-  "hao-a1-05|hd-a1-02": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAO-F",
-    "keep": "hd-a1-02",
-    "note": "Same summary omission, answer check the source because an omission leaves no trace. hd-a1-02 has the concrete contract, the cheap clause-headings method and the stronger explanation."
-  },
-  "hd-d1-01|hx-d1-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d1-01",
-    "note": "Both are an intermittently truncated nightly report caused by an unhandled max_tokens stop. hd-d1-01 states the loop's branches and has the more instructive explanation."
-  },
-  "hd-d3-01|hx-d3-09": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-F",
-    "keep": "hd-d3-01",
-    "note": "Same detects-but-does-not-block hook, same exit-code-2 answer. hd-d3-01 is the richer version; hx-d3-09 is also a twin of ar-d3-17."
-  },
-  "hd-p2-01|hpr-p2-01": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p2-01",
-    "note": "Both are a stakeholder asking for multi-agent on a fixed five-step pipeline, answer show the comparison and recommend the pipeline. hd-p2-01 has the sharper distractors (relabelling, phase two) and explanation."
-  },
-  "hd-p2-02|hpr-p2-06": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p2-02",
-    "note": "Both are 94% measured against a 99% requirement, answer route low-confidence cases to humans. hd-p2-02 adds plateau evidence and stronger distractors."
-  },
-  "hd-p2-04|hpr-p2-13": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-P",
-    "family": "managed-agents-data-custody",
-    "note": "Both concern where Managed Agents state lives under data constraints, but the answers differ: a self-hosted sandbox fits hpr-p2-13, while hd-p2-04 rejects the hosted runtime under ZDR."
-  },
-  "hd-p2-04|prx-003": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p2-04",
-    "note": "Both are a ZDR client proposing hosted Managed Agents, answer reject because hosted Managed Agents is not ZDR-eligible. hd-p2-04 also tests the AWS platform angle; prx-003's HIPAA point could move into its explanation."
-  },
-  "hd-p3-03|prx-015": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-P",
-    "family": "repeated-trials-paired-eval",
-    "note": "Both rely on repeated trials when run-to-run variance is high, but hd-p3-03 is a budgeted, stratified design choice while prx-015 only asks for several runs per case."
-  },
-  "hd-p3-03|prx-016": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p3-03",
-    "note": "Same budget-allocation question with the same shape of answer (fewer shared cases, three runs each, paired). hd-p3-03 adds stratification and the per-case requirement that justifies the answer."
-  },
-  "hd-p5-02|pr-p3-11": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p5-02",
-    "note": "Same six-months-on complaints with nothing changed, answer input/expectation drift. hd-p5-02 rules out the pinned model explicitly and has the stronger explanation."
-  },
-  "hd-p6-01|pr-p6-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hd-p6-01",
-    "note": "Both are teams with divergent prompts for one task, answer a shared, centrally owned, parameterized template. hd-p6-01 has the stronger distractors (central ownership, style guide)."
-  },
   "hd-v4-01|hdv-v6-01": {
     "verdict": "distinct",
     "exam": "CCDV-F",
@@ -550,53 +123,5 @@
     "verdict": "distinct",
     "exam": "CCDV-F",
     "note": "Definition of injection versus which measures reduce risk."
-  },
-  "hpr-p1-02|pr-p1-02": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-P",
-    "family": "data-boundary-deployment",
-    "note": "Both are no-data-leaves-the-boundary constraints that shape deployment, but the keys disagree on redaction: pr-p1-02 counts it in the answer, hpr-p1-02 calls it a complement. Worth reconciling."
-  },
-  "hpr-p3-13|prx-020": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hpr-p3-13",
-    "note": "Both are a pinned model retiring and a successor that regresses in places, answer re-baseline and re-tune before cutting over. Keep the held-out twin, so the drill copy stops leaking the held-out measurement; prx-020's point that deferring past retirement is impossible could go in its explanation."
-  },
-  "hpr-p4-01|pr-p4-03": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "hpr-p4-01",
-    "note": "Both ask what governance a system affecting individuals needs, answer a decision record and a route to contest. hpr-p4-01 adds a named owner and has stronger distractors; keep the held-out twin, so the drill copy stops leaking the held-out measurement."
-  },
-  "pr-p3-02|pr-p3-13": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "pr-p3-02",
-    "note": "Both ask what process should already be in place for a model upgrade, answer pinning plus a regression/eval baseline. pr-p3-02 has a concrete symptom in the stem; pr-p3-13's correct option is the longest and most specific."
-  },
-  "pr-p3-05|pr-p3-10": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "pr-p3-10",
-    "note": "Same question with conflicting keys: pr-p3-05 says enabling prompt caching needs eval re-validation, pr-p3-10 says caching is behaviour-neutral. Caching does not change outputs according to the Anthropic docs, so pr-p3-10 is the accurate one; pr-p3-05 should be retired or corrected."
-  },
-  "pr-p3-11|pr-p5-03": {
-    "verdict": "same-lesson",
-    "exam": "CCAR-P",
-    "family": "usage-drift",
-    "note": "Same six-months-later drift scenario, but one asks for the cause (input drift) and the other for the practice that catches it (live monitoring)."
-  },
-  "pr-p5-04|pr-p5-07": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "pr-p5-04",
-    "note": "Both ask what makes a cost projection defensible, answer measured usage times volume with a range. pr-p5-04 has a single answer and a concrete sponsor scenario."
-  },
-  "pr-p6-01|pr-p6-10": {
-    "verdict": "duplicate-pending",
-    "exam": "CCAR-P",
-    "keep": "pr-p6-01",
-    "note": "Same multi-tier consistency question; both answers are one central contract plus validation. pr-p6-01 has the fuller explanation; pr-p6-10's distractors are padded."
   }
 }

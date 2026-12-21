@@ -175,7 +175,7 @@ QUESTIONS.push(
         "The model will call both tools and reconcile whichever result it prefers",
         "Only the first server registered will have its version of the tool available",
         "The agent may call one while the prompt and the operator assume the other"],
-  why:"Name collisions across servers are a correctness hazard: the agent resolves to one implementation while everyone reasoning about the system assumes the other. Namespacing tool names by service prevents it. Nothing automatically rejects, merges or hides the duplicate."},
+  why:"Name collisions across servers are a correctness hazard: the agent resolves to one implementation while everyone reasoning about the system assumes the other. Namespacing tool names by service prevents it. Some clients namespace for you (Claude Code exposes each MCP tool as <code>mcp__&lt;server&gt;__&lt;tool&gt;</code>), but a client that flattens names is not required to reject, merge or hide the duplicate."},
 
 { id:"hx-d2-05", exam:"CCAR-F", d:"d2", heldOut:true, kind:"recall",
   q:"Which practices keep a tool catalog maintainable as it grows?",
@@ -208,7 +208,7 @@ QUESTIONS.push(
   q:"What does MCP's client-server split mean for where you enforce authorization?",
   a:3,
   opts:["In the tool description, which tells the model what it is and is not allowed to do","In the client, which decides which of the server's tools to expose","In the model's system prompt, which sets the boundaries of the session","On the server, which executes the operation and must check it independently"],
-  why:"The server runs the code, so it is the only place a check cannot be bypassed. Client-side exposure and prompt instructions shape what is likely to be attempted, not what is possible, and a description is read by the model rather than enforced."},
+  why:"The server runs the code, so it is the only place a check cannot be bypassed. Client-side exposure and prompt instructions shape what is likely to be attempted, not what is possible, and a description is read by the model rather than enforced. Limiting which tools your own client exposes is still the right way to restrict your agent, but it is not authorization: another client can call the server directly."},
 
 { id:"hx-d2-09", exam:"CCAR-F", d:"d2", heldOut:true, kind:"scenario",
   q:"A tool needs a parameter the user has not supplied and the model cannot infer. What should the tool do?",
@@ -232,7 +232,7 @@ QUESTIONS.push(
   q:"Why are parallel tool calls returned in a single user message rather than several?",
   a:1,
   opts:["Because the API processes a single message rather faster than several in sequence","Because the assistant turn requesting them is one turn, and its results answer it as one","Because splitting them up would exceed the maximum number of messages allowed","Because the model cannot correlate results that arrive in separate user messages"],
-  why:"The conversation alternates turns: one assistant turn containing several tool_use blocks is answered by one user turn containing the matching tool_result blocks. Splitting breaks that structure and is rejected. It is a protocol requirement rather than a performance optimization."},
+  why:"The conversation alternates turns: one assistant turn containing several tool_use blocks is answered by one user turn containing the matching tool_result blocks. Splitting breaks that structure: the docs list one user message per result as the wrong format, and it teaches Claude to make fewer parallel calls. The rule follows from the turn structure rather than from performance."},
 
 { id:"hx-d2-12", exam:"CCAR-F", d:"d2", heldOut:true, kind:"scenario",
   q:"A tool integration works in development but fails in production with permission errors. What is the most likely cause?",
@@ -278,11 +278,11 @@ QUESTIONS.push(
   opts:["A generous timeout, so that the review completes even on an unusually large diff","A retry step, so that a transient failure does not end up blocking the pull request","Verbose output, so that a human reviewer can see what the agent actually considered","Non-interactive mode with permissions resolved in advance and a checked exit status"],
   why:"An automated run must never wait for input and must report its outcome in a form the pipeline acts on. Timeouts, retries and verbosity are useful, but a run that stops at a permission prompt or whose status is never checked fails regardless."},
 
-{ id:"hx-d3-05", scn:["devprod"], exam:"CCAR-F", d:"d3", heldOut:true, kind:"recall",
+{ id:"hx-d3-05", scn:["devprod"], exam:"CCAR-F", d:"d3", heldOut:true, kind:"recall", volatile:true, contentDate:"2026-12-16",
   q:"What is the relationship between a slash command and a skill?",
   a:2,
-  opts:["A slash command is a skill that has been given a shorter invocation name","A skill is a slash command that the model may invoke without being asked","A command runs on explicit invocation, while a skill is guidance the model may draw on","They are the same mechanism, with the name differing by where the definition is stored"],
-  why:"The difference is who initiates: a command is something you invoke, a skill is reusable instruction the model loads when it judges it relevant. They are distinct mechanisms rather than two names for one thing."},
+  opts:["A slash command is a skill that has been given a shorter invocation name","A skill loads only when the model chooses it, while a command runs only when typed","Commands are merged into skills: both create a /name that Claude may also invoke","They are separate systems that share nothing except the leading slash used to run them"],
+  why:"Custom commands have been merged into skills. A file in <code>.claude/commands/</code> and a skill in <code>.claude/skills/</code> both create a <code>/name</code> you can type, and Claude can invoke either on its own unless <code>disable-model-invocation: true</code> is set. Skills add a folder for supporting files, which is why new work should prefer them. The old split, commands typed and skills model-loaded, no longer holds."},
 
 { id:"hx-d3-06", exam:"CCAR-F", d:"d3", heldOut:true, kind:"scenario",
   q:"An agent keeps running a slow full test suite when a targeted run would do. Where should the guidance live?",
@@ -395,7 +395,7 @@ QUESTIONS.push(
   q:"An extraction returns a date as '03/04/2026' and downstream systems disagree about what it means. Where is the fix?",
   a:1,
   opts:["In the prompt, instructing the model to use a format such as ISO 8601","In the schema, constraining the field to a single explicit format such as ISO 8601","In the downstream systems, which should settle on one shared interpretation","In a post-processing step, which normalizes any date format after extraction"],
-  why:"A format the schema can express should be enforced there, where it is checked rather than requested. A prompt instruction is advisory, downstream agreement does not fix the ambiguous value, and post-processing has to guess the original intent."},
+  why:"A format the schema can express should be enforced there, where it is checked rather than requested. A prompt instruction is advisory, downstream agreement does not fix the ambiguous value, and post-processing has to guess the original intent. The schema pins the form; deciding whether 03/04 means March or April still needs a prompt rule, such as reading the order from the source's locale."},
 
 { id:"hx-d4-07", exam:"CCAR-F", d:"d4", heldOut:true, kind:"scenario",
   q:"A long prompt contains the task, a reference document, and output rules. What ordering serves both caching and quality?",
@@ -404,7 +404,7 @@ QUESTIONS.push(
         "Document first, then the task and rules, so the material is read before the ask",
         "Stable rules and instructions first, the document next, then the specific task",
         "Rules last, immediately before generation, so they are freshest in context"],
-  why:"Stable content first makes the prefix cacheable, and restating the specific task after a long document counters it being buried. Putting variable content first destroys the cache; putting rules alone at the end loses the cacheable prefix."},
+  why:"Standing rules belong first, ideally in the system parameter, where they form a stable, cacheable prefix. Within the request, Anthropic's guidance puts the long document above the query and the specific task last; queries at the end improved quality by up to 30 percent in its tests. Putting the task before the document buries it, and moving the rules after the document gives up the cacheable prefix."},
 
 { id:"hx-d4-08", scn:["extract"], exam:"CCAR-F", d:"d4", heldOut:true, kind:"recall",
   q:"What is the difference between structured output and a tool call for getting JSON?",

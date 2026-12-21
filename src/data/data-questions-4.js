@@ -43,18 +43,8 @@ QUESTIONS.push(
   opts:["Users are using it wrong","The eval set does not represent real usage","The model has degraded","The metrics are miscalculated and do not reflect the real result"],
   why:"A suite that passes while users complain is measuring the wrong thing — usually because it was built from imagined cases rather than observed ones. Sample real traffic, find where it diverges from your set, and fold those cases in. 'Users are using it wrong' describes usage your design failed to anticipate, which is your problem to solve."},
 
-{ id:"pr-p3-05", exam:"CCAR-P", d:"p3", kind:"recall",
-  q:"Which optimization steps should be validated against evals before rollout?",
-  multi:true, a:[0,1,2,3],
-  opts:["Switching to a cheaper model tier","Shortening the system prompt","Enabling prompt caching","Changing the output schema","Renaming internal variables in the calling code"],
-  why:"All of them. Each looks locally safe and can shift behavior: a cheaper tier changes capability, a shorter prompt may drop a constraint that was doing quiet work, caching can change what content sits in the prefix, and a schema change alters what the model is asked to produce. Re-run the suite on every one. A refactor that cannot change what is sent to the model has no effect on output quality, so it needs no eval run."},
 
 /* ================= CCAR-P · p4 — Governance & Risk (14%) ================= */
-{ id:"pr-p4-03", exam:"CCAR-P", d:"p4", kind:"scenario",
-  q:"A system makes recommendations that affect people's access to a service. What governance element is essential?",
-  a:1,
-  opts:["A disclaimer telling users that AI was involved in it","A documented basis for each decision, and a way to contest it","A model accurate enough to be trusted without review","Response times fast enough to feel interactive to users"],
-  why:"Decisions affecting people require explicability and recourse: a record of what drove each recommendation, and a path for someone to challenge it and reach a human. A disclaimer notifies without providing either. Accuracy reduces error rates but says nothing about what happens to the person on the wrong end of one."},
 
 { id:"pr-p4-04", exam:"CCAR-P", d:"p4", kind:"recall",
   q:"What belongs in a risk register for a production Claude system?",
@@ -76,11 +66,6 @@ QUESTIONS.push(
   why:"Build from measured usage on real tasks, not list price — actual consumption includes retries, tool-call round trips, and prompt overhead that a per-token figure hides. Give a range rather than a point estimate, and state the volume assumption, so the sponsor can see which variable moves the number."},
 
 /* ================= CCAR-P · p6 — Models, Prompting, Context (13%) ================= */
-{ id:"pr-p6-03", exam:"CCAR-P", d:"p6", kind:"scenario",
-  q:"Different teams have written their own prompts for the same underlying task, with varying quality. What architectural remedy fits?",
-  a:1,
-  opts:["Mandate that a central team reviews every prompt before any team uses it","A shared library of versioned, tested templates teams compose against","Ban custom prompts so every team uses the same standard wording","Standardize on one model tier so prompt differences matter less"],
-  why:"Give teams a tested artifact to build on rather than a gate to pass through: versioned templates spread improvements automatically and leave room for legitimate variation. Central review becomes a bottleneck, banning customization ignores real differences between use cases, and the model is not the source of the variance."},
 
 { id:"pr-p6-04", exam:"CCAR-P", d:"p6", kind:"recall",
   q:"When designing context strategy for a long-lived assistant, what should be decided explicitly?",
@@ -96,7 +81,7 @@ QUESTIONS.push(
   why:"Measure outcomes that matter — how long work takes end to end and whether quality holds — paired with qualitative input, since numbers alone miss friction developers feel. Volume metrics like generated lines or invocation counts reward activity rather than results, and optimizing for them actively misleads."},
 
 /* ================= CCAO-F — Associate Foundations ================= */
-{ id:"as-a1-04", exam:"CCAO-F", d:"a1", kind:"scenario",
+{ id:"as-a1-04", family:"verify-figures-against-source", exam:"CCAO-F", d:"a1", kind:"scenario",
   q:"Claude produces a table of figures for a report. What should you check before using it?",
   a:1,
   opts:["That the formatting is consistent throughout","That the figures trace back to the source data","That the table has been sorted correctly","That the column headers are clear to a reader"],
@@ -120,13 +105,8 @@ QUESTIONS.push(
   opts:["Accuracy of what is published","Appropriateness for the audience","Compliance with policy and regulation","Judgment about whether to act on a recommendation","Generating the first draft"],
   why:"All of them. The tool changes how the work is produced, not who is accountable for it. This is the central responsible-use principle at Associate level: the person sending, publishing, or acting on output owns it regardless of what drafted it. Drafting is precisely what you are delegating. What stays with you is judgment about the result, not the production of it."},
 
-{ id:"as-a4-03", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"You need output in a very specific structure for a downstream process. Best prompting approach?",
-  a:1,
-  opts:["Describe the required structure in careful detail","Provide a filled-in example of the exact structure","Ask for output that is 'well-structured' instead","Request the output twice over and compare the two"],
-  why:"A concrete example removes ambiguity that prose descriptions leave open — the model matches a demonstrated shape more reliably than it reconstructs one from description. 'Well-structured' is subjective, and comparing two outputs diagnoses inconsistency without fixing the underspecification causing it."},
 
-{ id:"as-a5-03", exam:"CCAO-F", d:"a5", kind:"scenario",
+{ id:"as-a5-03", family:"match-tier-to-difficulty", exam:"CCAO-F", d:"a5", kind:"scenario",
   q:"A task needs careful reasoning over a complex document, and accuracy matters more than speed. What should guide your choice?",
   a:1,
   opts:["The cheapest option, because cost per call is what compounds at volume","A more capable model, since the task's difficulty justifies it","The fastest option, because a long document already takes time to process","Several cheaper calls, because splitting the document spreads the difficulty"],
@@ -139,11 +119,6 @@ QUESTIONS.push(
   why:"Guidance consulted once at onboarding is not recalled months later under time pressure. Put it where the decision happens — in the tool's configuration, in the workspace, in a template — so the right behavior is the easy path. Wikis and annual modules serve as reference, not as the primary control."},
 
 /* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
-{ id:"as-a7-03", exam:"CCAO-F", d:"a6", kind:"scenario",
-  q:"A prompt that worked well last month now gives worse results on similar inputs. What is worth checking first?",
-  a:1,
-  opts:["Assume the model has got worse and switch to a more capable tier","Whether the inputs have actually changed in some way the prompt did not anticipate","Rewrite the prompt completely, since the old version has clearly stopped working","Switch to a different tool, since the prompt is no longer producing value"],
-  why:"'Similar inputs' often turn out not to be — a new document format, longer content, or a case the prompt never covered. Compare a failing input against one that used to work before concluding anything about the model. A full rewrite discards what was working and makes the cause harder to identify."},
 
 /* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
 { id:"as-a7-04", exam:"CCAO-F", d:"a4", kind:"recall",

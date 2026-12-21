@@ -14,7 +14,7 @@ QUESTIONS.push(
   q:"Claude summarizes a 40-page contract and the summary reads cleanly. What is the most reliable way to check it?",
   a:2,
   opts:["Ask Claude whether its own summary is accurate and also complete","Re-run the prompt and compare the two summaries for their agreement","Spot-check the claims that would change a decision against the source","Check that the summary covers every single section of the contract"],
-  why:"Verification has to touch the source. Asking the model to grade itself returns the same confidence that produced the summary, and two runs agreeing only shows the error is stable, not that it is absent. Completeness is worth checking, but a decision made on a wrong clause costs more than one made on a missing paragraph — so start where being wrong matters."},
+  why:"Verification has to touch the source. Asking the model to grade itself returns the same confidence that produced the summary, and two runs agreeing only shows the error is stable, not that it is absent. Completeness matters too, since an omitted clause can change a decision as surely as a wrong one, but confirming every section is mentioned says nothing about whether what is stated is right — so start with the claims a decision rests on."},
 
 { id:"as-a1-07", exam:"CCAO-F", d:"a1", kind:"recall",
   q:"What does it mean that Claude can be confidently wrong?",
@@ -46,7 +46,7 @@ QUESTIONS.push(
   opts:["The rest is probably fine since you found the error","The whole response should be discarded","Nothing, because each claim still needs its own check","Errors usually cluster, so check nearby text"],
   why:"Errors are not distributed in a way you can reason about from one sample. Finding one neither clears the remainder nor condemns it, and there is no reliable tendency for mistakes to cluster. The only safe reading is that the rest carries the same unknown risk it did before."},
 
-{ id:"as-a1-12", exam:"CCAO-F", d:"a1", kind:"scenario",
+{ id:"as-a1-12", family:"verify-figures-against-source", exam:"CCAO-F", d:"a1", kind:"scenario",
   q:"You ask Claude to extract figures from a report into a table and the totals do not match the source. What is the most useful next step?",
   a:1,
   opts:["Ask Claude to recalculate the totals from the figures that it has extracted","Check whether the individual extracted figures are right before trusting any total","Reformat the table and then try again, since the layout may have confused it","Accept the extracted figures and correct the total by hand afterwards"],
@@ -88,11 +88,6 @@ QUESTIONS.push(
   opts:["One of the two has made a mistake in the way that they entered the prompt","Variation is expected, so neither can be trusted without checking against the source","The longer of the two summaries is the more complete, and should be preferred","The model is malfunctioning badly, and both of the results ought to be discarded"],
   why:"Responses vary between runs by design, so divergence is not evidence of a mistake or a fault. What it does show is that neither output can be treated as the authoritative reading of the document — the source settles it. Length is not a proxy for completeness."},
 
-{ id:"as-a1-19", exam:"CCAO-F", d:"a1", kind:"recall",
-  q:"Which output types warrant the closest verification?",
-  multi:true, a:[0,2,3],
-  opts:["Figures that feed a financial decision","A first-draft outline for your own use","Claims about current regulations","Statements attributed to a named source"],
-  why:"Financial figures, regulatory claims and attributed statements combine high error likelihood with real consequences. A private working outline carries almost none — you are the only reader and you will revise it anyway, so spending review effort there takes it from somewhere it matters."},
 
 /* ---- a2: Workflow Integration and Solution Design (16%) ---- */
 
@@ -102,9 +97,9 @@ QUESTIONS.push(
   opts:["Which model tier to use, since that sets both the quality and the running cost","What the current process actually produces and how you would know the output is acceptable","How to write the prompt, since just about everything else depends on getting it right","Whether colleagues are willing to adopt the thing once it has actually been built"],
   why:"Without a definition of an acceptable result you cannot tell whether the automated version works, and every later decision — model, prompt, review step — is guesswork. Adoption and tooling matter, but they come after you can judge the output."},
 
-{ id:"as-a2-07", exam:"CCAO-F", d:"a2", kind:"recall",
+{ id:"as-a2-07", family:"workflow-candidate-criteria", exam:"CCAO-F", d:"a2", kind:"recall",
   q:"What makes a task a good candidate for a Claude-assisted workflow?",
-  multi:true, a:[0,1,3],
+  multi:true, a:[0,1,2],
   opts:["It recurs often enough to repay the setup","A knowledgeable person can tell good output from bad","It involves language, summarization or drafting","It must be completed with no human review"],
   why:"Frequency justifies the investment, a judge makes quality checkable, and language work is what the tool is suited to. Requiring zero review is a reason for caution rather than a qualification: it removes the step that catches the errors."},
 
@@ -132,23 +127,8 @@ QUESTIONS.push(
   opts:["A measured baseline of the current process and a trial on real examples","An estimate derived from how quickly the model returns a response","A comparison with published case studies from similar organizations","The figures the vendor publishes for productivity improvement"],
   why:"A defensible number comes from your own before-and-after measurement on real inputs, including the review time. Model latency measures the wrong thing, and external case studies and vendor figures describe someone else's process rather than yours."},
 
-{ id:"as-a2-12", exam:"CCAO-F", d:"a2", kind:"recall",
-  q:"What should be documented when a Claude workflow is handed to colleagues?",
-  multi:true, a:[0,1,2],
-  opts:["What the workflow is for and when not to use it","The prompt itself, in a location that stays current","What review the output needs before use","The exact wording of every response it has produced"],
-  why:"Scope, the current prompt and the required review are what another person needs to run it safely and know its limits. Keeping a log of past outputs has occasional audit value but is not what makes a handover usable."},
 
-{ id:"as-a2-13", exam:"CCAO-F", d:"a2", kind:"scenario",
-  q:"A workflow produces good output most of the time but fails unpredictably on unusual inputs. What is the right response?",
-  a:2,
-  opts:["Abandon the workflow","Add more detail to the prompt until it handles everything","Define which inputs it is for, and route the rest to a human","Accept the failures as a cost of automation"],
-  why:"Scoping to the cases it handles well is what makes an imperfect tool safe to use, and the exceptions still get handled — by a person. Chasing complete coverage through prompt length tends to degrade the common case, and simply accepting failures leaves the unusual inputs unhandled."},
 
-{ id:"as-a2-14", exam:"CCAO-F", d:"a2", kind:"scenario",
-  q:"You are mapping a multi-step process for Claude. What usually works better than one long prompt?",
-  a:1,
-  opts:["A more detailed single prompt that covers every part of the whole process in order","Breaking it into steps you can check between, so a failure is visible where it happens","Running the same prompt several times over and then comparing the results you get","Using a more capable model tier, one that can hold the whole process at once"],
-  why:"Separate steps give you a checkpoint between each one, so you can see which stage went wrong instead of inspecting a final answer and guessing. A longer prompt and a stronger model both leave the whole chain opaque, and repeated runs tell you about variance rather than correctness."},
 
 /* ---- a3: Governance, Risk, and Responsible Use (15%) ---- */
 
@@ -158,17 +138,7 @@ QUESTIONS.push(
   opts:["Anything not explicitly forbidden is permitted, at least until a written policy says otherwise","Ask Claude whether the data you are about to paste would count as sensitive in this context","Apply the same standard you would to any other external service, and get the question answered","Use the data but strip the names out first, which addresses the main concern in practice"],
   why:"Silence in a policy is not permission. The existing rules for sending data to any third party already apply, and the gap should be raised rather than resolved privately. Removing names often fails to de-identify records, and the model is not a source of truth about your obligations."},
 
-{ id:"as-a3-06", exam:"CCAO-F", d:"a3", kind:"recall",
-  q:"Which responsibilities remain with the person using Claude?",
-  multi:true, a:[0,1,2],
-  opts:["Accuracy of what is published","Appropriateness of the data provided to it","Whether the output is suitable for its audience","The internal workings of the model"],
-  why:"Accuracy, input choices and fitness for the audience are all decisions the user makes and remains answerable for. How the model works internally is not something the user controls or can be accountable for."},
 
-{ id:"as-a3-07", exam:"CCAO-F", d:"a3", kind:"scenario",
-  q:"When is disclosing that content was AI-assisted most clearly warranted?",
-  a:1,
-  opts:["Whenever an AI tool was involved at any stage at all of producing the content","When the reader's judgment of the content depends on believing a human produced it","Only when a law or a regulation specifically requires that disclosure be made","Never, since the output becomes your own work once you have reviewed it fully"],
-  why:"Disclosure matters where the audience's trust rests on authorship — a personal recommendation, an expert assessment, a creative submission. A blanket rule for every spell-check-level use becomes noise, while waiting for a legal requirement ignores the cases where the expectation is social rather than statutory."},
 
 { id:"as-a3-08", exam:"CCAO-F", d:"a3", kind:"scenario",
   q:"A colleague used Claude to produce an analysis that informed a decision, and it contained an error. Who is accountable?",
@@ -176,17 +146,7 @@ QUESTIONS.push(
   opts:["The provider of the tool that produced the work","Nobody at all, since it was an honest mistake","The reviewer who read the work and approved it","The colleague who produced and submitted the work"],
   why:"Accountability sits with the person who used the tool and submitted the result; that does not change because a model was involved. A reviewer who approved it may share responsibility, but the author does not shed theirs by having had one."},
 
-{ id:"as-a3-09", exam:"CCAO-F", d:"a3", kind:"recall",
-  q:"Which data types normally require explicit authorization before being used with an AI tool?",
-  multi:true, a:[0,1,3],
-  opts:["Customer personal information","Unreleased financial results","Published marketing copy","Employee records"],
-  why:"Personal data, material non-public information and employee records all carry legal or contractual restrictions on where they may be sent. Already-published material carries none, since it is public by definition."},
 
-{ id:"as-a3-10", exam:"CCAO-F", d:"a3", kind:"scenario",
-  q:"You want to use Claude to screen job applications. What is the central concern?",
-  a:0,
-  opts:["Decisions about people need human judgment, auditability and a route to challenge","Whether the model is fast enough to handle the application volume in season","Whether applicants would object to their application being screened this way","The cost per application, which multiplies across a large hiring round"],
-  why:"Consequential decisions about individuals bring requirements that throughput and cost do not address: a person accountable for the outcome, a record of why each decision was made, and a way for the affected person to contest it."},
 
 { id:"as-a3-11", exam:"CCAO-F", d:"a3", kind:"scenario",
   q:"A workflow sends customer support tickets to Claude for summarization. What should be checked first?",
@@ -200,7 +160,7 @@ QUESTIONS.push(
   opts:["Errors propagate into decisions with no checkpoint","Accountability becomes unclear after the fact","Confident phrasing discourages the scrutiny the content needs","The model will refuse to answer"],
   why:"Unreviewed output moves errors straight into decisions, muddies who answers for them, and arrives in a register that actively suppresses scepticism. Refusing to answer is not the failure mode — the model answering fluently is."},
 
-{ id:"as-a3-13", exam:"CCAO-F", d:"a3", kind:"scenario",
+{ id:"as-a3-13", family:"attributed-content-misrepresentation", exam:"CCAO-F", d:"a3", kind:"scenario",
   q:"Someone asks you to use Claude to generate content attributed to a real colleague without telling them. How should you respond?",
   a:1,
   opts:["Do it — but keep a record of what was generated and who asked","Decline — it misrepresents a real person without their knowledge","Do it — if the content reflects what they would have said anyway","Ask Claude — whether attributed content is acceptable practice"],
@@ -220,11 +180,6 @@ QUESTIONS.push(
   opts:["It is longer and more detailed, leaving less room for interpretation","It uses precise technical vocabulary the model is likely to recognize","It states what the output should contain and how you will judge it","It is phrased politely, which tends to produce more cooperative responses"],
   why:"An instruction works when a second person reading it would produce the same thing you wanted — which means naming the content and the standard. 'Be thorough' fails that test; 'cover these four points, one paragraph each' passes. Length, jargon and politeness are unrelated."},
 
-{ id:"as-a4-05", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"You need output in a specific structure for a downstream process. What is most reliable?",
-  a:1,
-  opts:["Describing the required structure carefully in words","Showing a worked example of exactly the format you want","Asking for output that is 'clean and structured'","Requesting the output twice over and comparing them"],
-  why:"An example pins down the details a description leaves ambiguous — field order, separators, how empty values appear. Prose descriptions leave each of those open to interpretation, and a vague request for structure invites a different shape each run."},
 
 { id:"as-a4-06", exam:"CCAO-F", d:"a4", kind:"scenario",
   q:"A complex request keeps producing partial answers. What usually helps most?",
@@ -232,23 +187,13 @@ QUESTIONS.push(
   opts:["Asking the model to be a good deal more thorough with it","Using a more capable model tier for making that request","Repeating the key requirement once more right at the end","Breaking the request into parts and doing them in sequence"],
   why:"Partial answers usually mean too much was asked at once, and decomposition addresses that directly: each part gets full attention and you can see which one fell short. Exhortations to thoroughness, a stronger model and repeated instructions all leave the overloaded request intact."},
 
-{ id:"as-a4-07", exam:"CCAO-F", d:"a4", kind:"recall",
-  q:"What is the purpose of giving Claude a role or perspective in a prompt?",
-  a:2,
-  opts:["It makes the model more accurate on questions within that specialism","It unlocks specialized capability the model does not otherwise apply","It sets the vocabulary, depth and assumptions appropriate to that audience","It reduces token usage by narrowing what the model considers relevant"],
-  why:"A role shapes register and assumed background — what to explain and what to take as read. It does not add capability or accuracy; asking for a doctor's perspective does not make clinical claims more reliable."},
 
-{ id:"as-a4-08", exam:"CCAO-F", d:"a4", kind:"scenario",
+{ id:"as-a4-08", family:"show-an-example-of-format", exam:"CCAO-F", d:"a4", kind:"scenario",
   q:"Your prompt produces good content in the wrong tone. What is the most efficient fix?",
   a:0,
   opts:["Describe the tone concretely, ideally with an example of the register you want","Start a new conversation, since the current one has settled on a tone","Switch to a different model, which may have a more suitable default voice","Shorten the prompt so the tone instruction is not lost among other detail"],
   why:"Only the tone is failing, so that is what the prompt should address — and tone words like 'professional' mean different things to different readers, which is why a sample of the target register works better than an adjective. Changing conversation, model or length discards what is already working."},
 
-{ id:"as-a4-09", exam:"CCAO-F", d:"a4", kind:"recall",
-  q:"Which practices tend to improve a prompt that is producing inconsistent results?",
-  multi:true, a:[0,1,3],
-  opts:["Replacing subjective criteria with checkable ones","Providing an example of acceptable output","Adding a request to be careful","Stating what to do with edge cases"],
-  why:"Checkable criteria, a worked example and explicit edge-case handling all remove room for interpretation, which is where inconsistency comes from. Asking the model to be careful adds words without changing what the instruction actually specifies."},
 
 { id:"as-a4-10", exam:"CCAO-F", d:"a4", kind:"scenario",
   q:"You are iterating on a prompt. What makes the process efficient?",
@@ -256,11 +201,6 @@ QUESTIONS.push(
   opts:["Rewriting the whole prompt completely on each pass through","Changing one thing at a time and testing on the same inputs","Making several of the improvements at once, to save time","Asking Claude itself to improve the prompt on your behalf"],
   why:"Isolating one change against a fixed set of inputs is what tells you which edit helped. Rewriting or bundling changes gives you a different result with no way to attribute it, so improvements cannot be kept deliberately."},
 
-{ id:"as-a4-11", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"Claude keeps including a caveat paragraph you do not want. What is the most direct fix?",
-  a:2,
-  opts:["Ignore the caveat and delete that paragraph by hand on every single run","Ask a good deal more forcefully, making the instruction harder to overlook","State explicitly that the output should not include caveats or disclaimers","Shorten the prompt, so that the caveat has rather less to attach itself to"],
-  why:"Naming the unwanted element directly is what removes it. Deleting by hand every run is the cost you are trying to avoid, repetition and emphasis do not add information, and shortening the prompt does not say anything about caveats."},
 
 { id:"as-a4-12", exam:"CCAO-F", d:"a4", kind:"recall",
   q:"When does providing examples in a prompt help most?",
@@ -268,25 +208,10 @@ QUESTIONS.push(
   opts:["When the task is factually difficult and the model needs grounding","When the response should be longer than the model produces by default","When you want faster responses, since examples shorten the reasoning","When format, style or edge-case handling is hard to describe precisely"],
   why:"Examples communicate shape far more precisely than description, which is why they are most valuable where the requirement is about form rather than fact. They do not make a factually hard question easier, and they add to the prompt rather than speeding it up."},
 
-{ id:"as-a4-13", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"A prompt works well for you but produces poor results when a colleague uses it. What is the likely cause?",
-  a:1,
-  opts:["They are using a different model — it reads the identical prompt differently","The prompt relies on context you supply without realizing — background or prior conversation","They have typed the prompt in wrongly — small differences change the result","Prompts do not transfer between people — their histories differ far too much"],
-  why:"A prompt developed in a working conversation often leans on background that was established earlier or lives in your head, and only shows its dependency when someone runs it cold. Prompts do transfer — but only once those assumptions are written into them."},
 
 /* ---- a5: Product and Model Selection (12%) ---- */
 
-{ id:"as-a5-05", exam:"CCAO-F", d:"a5", kind:"scenario",
-  q:"You need to classify several thousand short items by topic. Which consideration should lead?",
-  a:0,
-  opts:["Throughput and cost, since the task is simple and high-volume","Maximum reasoning capability, since every classification should be accurate","Context window size, since many items can then be classified per call","Output formatting control, since the categories must come back consistently"],
-  why:"Short, well-defined classification is where a faster, cheaper tier performs comparably at a fraction of the cost, and at thousands of items that difference dominates. Deep reasoning and a large context window do not help a task whose inputs are individually small and simple."},
 
-{ id:"as-a5-06", exam:"CCAO-F", d:"a5", kind:"scenario",
-  q:"A task involves careful reasoning over an ambiguous document where being wrong is expensive. What should drive the choice?",
-  a:2,
-  opts:["The cheapest tier that produces usable output for the document","Response speed, since an ambiguous document takes longer to work through","Capability, because the cost of an error outweighs the per-call difference","Context window size, so the whole ambiguous document fits at once"],
-  why:"Where errors are expensive, the gap between tiers in cost is small relative to the cost of getting it wrong. Optimizing for price or latency here saves the wrong resource, and window size addresses how much you can send rather than how well it is reasoned about."},
 
 { id:"as-a5-07", exam:"CCAO-F", d:"a5", kind:"recall",
   q:"How should a model tier be chosen for a new task?",
@@ -294,11 +219,6 @@ QUESTIONS.push(
   opts:["Start with the most capable tier available and downgrade once quality is established","Try the cheapest tier that might work and move up if quality falls short on real examples","Match the tier to whatever the team's budget comfortably allows it to spend per month","Use the newest model available, on the basis that it supersedes the earlier ones"],
   why:"Testing upward on your own examples establishes what the task actually needs, rather than paying for capability you cannot show is required. Defaulting to the top tier is explicitly called out as wasting cost and latency, and budget or recency are not measures of fit."},
 
-{ id:"as-a5-08", exam:"CCAO-F", d:"a5", kind:"scenario", volatile:true, contentDate:"2026-11-24",
-  q:"Your team repeatedly pastes the same reference material into separate conversations. What product feature addresses this?",
-  a:2,
-  opts:["A longer context window, so the material fits alongside the work","A more capable model tier that retains the reference more reliably","A Project with instructions and knowledge that load automatically","Saving the material in a shared document people paste from"],
-  why:"Projects exist for exactly this: shared instructions and knowledge that are present in every conversation without anyone re-pasting them. A bigger window still requires sending the material each time, and a shared document relies on people remembering to use it."},
 
 { id:"as-a5-09", exam:"CCAO-F", d:"a5", kind:"recall",
   q:"Which statements about the context window are accurate?",
@@ -306,11 +226,6 @@ QUESTIONS.push(
   opts:["It covers the whole conversation plus any attachments and the response","A larger window improves reasoning quality","Filling a large window on every call has a real cost","The window resets after each response"],
   why:"The window spans everything the model considers at once and you pay for what you send, so routinely filling a large one is expensive. It does not make the model reason better, and it does not reset between turns — the conversation accumulates within it, which is what eventually saturates it."},
 
-{ id:"as-a5-10", exam:"CCAO-F", d:"a5", kind:"scenario", volatile:true, contentDate:"2026-11-24",
-  q:"A task needs multi-source gathering before an answer can be given. Which capability fits?",
-  a:1,
-  opts:["A larger context window, so all the sources fit in one conversation","Research mode, which gathers across sources before answering","A faster model tier, so several sources can be consulted quickly","A Project, with the relevant sources added to its knowledge"],
-  why:"Research mode is the feature for questions that require collecting from several sources before responding. A bigger window holds more material you have already found, Projects carry standing context, and speed does not help a gathering problem."},
 
 { id:"as-a5-11", exam:"CCAO-F", d:"a5", kind:"scenario", volatile:true, contentDate:"2026-11-24",
   q:"You need a document you will revise over several sessions. Which feature is designed for that?",
@@ -382,11 +297,6 @@ QUESTIONS.push(
   opts:["The model has lost the thread — a long topic drifts out of focus over time","The conversation has saturated — earlier detail competes with all that followed","The model is not capable enough — quality falls off in any long exchange","The prompt has drifted — repeated edits have blunted what it once said"],
   why:"This is the signature of a saturated conversation: the symptom is vaguer answers that drop detail you supplied early on. The fix is a fresh conversation with the essentials restated, not a stronger model or a rewritten prompt."},
 
-{ id:"as-a7-06", exam:"CCAO-F", d:"a5", kind:"scenario",
-  q:"You start a new conversation to escape saturation. What should you carry over?",
-  a:2,
-  opts:["The entire previous conversation, so nothing is lost in the move","Nothing at all — the point of starting fresh is to start clean","Only the conclusions and constraints that still matter","The last few exchanges, which carry the most recent context"],
-  why:"Re-pasting the history recreates the problem immediately, and starting with nothing throws away decisions you already made. Restating just the live conclusions and constraints is what makes the new conversation work."},
 
 { id:"as-a7-08", exam:"CCAO-F", d:"a4", kind:"recall",
   q:"What should you do before rewriting a prompt that is underperforming?",
@@ -394,10 +304,5 @@ QUESTIONS.push(
   opts:["Switch to a more capable model and see whether that resolves it","Add more detail to the prompt so less is left to interpretation","Start a new conversation in case the current one has saturated","Work out which part of the output is actually wrong"],
   why:"Diagnosing which aspect fails — format, scope, accuracy, tone — tells you what to change, and often the fix is one sentence rather than a rewrite. Changing model, adding detail or restarting are all actions taken before knowing what the problem is."},
 
-{ id:"as-a7-09", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"The output is correct but far too long. What is the most direct fix?",
-  a:1,
-  opts:["Ask for a summary of the output that you got","State the length or format you need, concretely","Use a faster model tier for making the request","Break the task down into several smaller pieces"],
-  why:"Length is a specification you can simply state — 'three bullets, one sentence each' — and it is the one thing failing here. Summarizing afterwards adds a step, and model or task changes address problems you do not have."}
 
 );

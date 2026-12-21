@@ -69,7 +69,9 @@ const find = cls => NODES.filter(n => n._cls && n._cls.has(cls));
 function realistic() {
   const now = Date.now();
   const history = {}, sessions = [];
-  const ids = ['ar-d1-01','ar-d1-03','ar-d2-01','ar-d2-03','ar-d3-01','ar-d4-01','ar-d5-01'];
+  // Every id must count toward CCAR-F. ar-d2-03 once did, until a duplicate
+  // cleanup left it serving CCDV-F only and its answers dropped out of the total.
+  const ids = ['ar-d1-01','ar-d1-03','ar-d2-01','ar-d2-04','ar-d3-01','ar-d4-01','ar-d5-01'];
   let day = 20;
   for (let s = 0; s < 6; s++, day -= 3) {
     const base = now - day * DAY;

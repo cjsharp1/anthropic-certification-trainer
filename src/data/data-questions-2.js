@@ -55,7 +55,7 @@ QUESTIONS.push(
   opts:["Instruct each subagent in its prompt to check whether the file already has content","Run the subagents sequentially so the second writes only after the first has finished","Have each write to a distinct location and merge the results in the orchestrator","Add a retry on write failure so a clobbered write is detected and performed again"],
   why:"Give each worker its own output location and make merging an explicit orchestrator responsibility. Serializing the work fixes the symptom at the cost of the parallelism you wanted. A prompt instruction is probabilistic, and retries don't help when the problem is a last-writer-wins race rather than a failure."},
 
-{ id:"ar-d1-18", exam:"CCAR-F", d:"d1", kind:"recall",
+{ id:"ar-d1-18", family:"simplest-construct-first", exam:"CCAR-F", d:"d1", kind:"recall",
   q:"When is a single well-designed prompt preferable to an agentic loop?",
   a:1,
   opts:["Never, because an agentic loop is the better choice","When the task is well-defined and achievable in one pass","When the task requires a great many tool calls","When the output has to be structured to a schema"],
@@ -94,7 +94,7 @@ QUESTIONS.push(
   opts:["Move to a model with a far larger context window, so the payload no longer saturates it","Have the tool return a filtered, summarized result shaped to what the model actually needs","Call the tool a good deal less often and cache its result between the calls that remain","Raise the output ceiling, so the model is able to work through the whole of the payload"],
   why:"Tool output is part of your context budget, and dumping raw payloads into it is a design error — the tool should return what the model needs to reason with, not everything the upstream API happened to send. Filter, paginate, or summarize server-side. A bigger window just delays saturation, and calling less often sacrifices capability to avoid fixing the tool."},
 
-{ id:"ar-d2-16", exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"recall",
+{ id:"ar-d2-16", family:"tool-choice-any-vs-named", exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"recall",
   q:"Which tool_choice settings guarantee that at least one tool is called?",
   multi:true, a:[1,2],
   opts:["auto","any","the named tool form","none"],
@@ -126,7 +126,7 @@ QUESTIONS.push(
   opts:["A skill runs in its own context window with its own tool access; a subagent is loaded into the current one","A skill is load-on-demand instructions in the current context; a subagent has its own window and tools","A subagent is a packaged prompt template loaded on demand; a skill is a background process with its own tools","A skill must be invoked explicitly by a slash command; a subagent is selected automatically by the model"],
   why:"A skill injects instructions into the session you're already in — cheap, and it shares your context. A subagent is a distinct assistant with an isolated window, its own system prompt, and its own tool access, which is what makes it useful for keeping bulky work out of the parent conversation. Choose based on whether you need instructions or isolation."},
 
-{ id:"ar-d3-13", scn:["devprod"], exam:"CCAR-F", d:"d3", kind:"scenario",
+{ id:"ar-d3-13", family:"check-loaded-config", scn:["devprod"], exam:"CCAR-F", d:"d3", kind:"scenario",
   q:"A team member reports that a rule in CLAUDE.md 'isn't working.' What is the most useful first diagnostic?",
   a:1,
   opts:["Rewrite the rule more forcefully so the model is less likely to ignore it","Check which configuration files actually loaded this session","Move the rule into a hook so it is enforced rather than merely suggested","Restart the session so the configuration is re-read from disk"],
@@ -142,7 +142,7 @@ QUESTIONS.push(
   q:"A headless run must produce machine-parseable output for a build script. What do you need?",
   a:1,
   opts:["Only the non-interactive flag, which is the thing that makes a run scriptable at all","Non-interactive mode plus a structured output format, with pre-authorized tool permissions","Interactive mode, with its output piped straight into the build script that consumes it","A PostToolUse hook that writes the result into a JSON file the build step then reads"],
-  why:"Three things together: non-interactive so it runs and exits, a structured output format so the script can parse a verdict rather than scrape prose, and pre-authorized permissions so nothing blocks waiting for approval. Missing the last one is the classic cause of a CI job that hangs until it times out."},
+  why:"Three things together: non-interactive so it runs and exits, a structured output format so the script can parse a verdict rather than scrape prose, and pre-authorized permissions so the tools it needs are approved. Missing the last one leaves a run that finishes with work missing: in a non-interactive run, a call that needs approval is denied because nobody is there to approve it."},
 
 { id:"ar-d3-16", exam:"CCAR-F", d:"d3", kind:"recall",
   q:"What is the correct order of escalation when shaping agent behavior?",
@@ -153,7 +153,7 @@ QUESTIONS.push(
 /* ========================================================================
    CCAR-F · D4 — Prompt Engineering & Structured Output (20%) — continued
    ======================================================================== */
-{ id:"ar-d4-11", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"scenario",
+{ id:"ar-d4-11", exam:"CCDV-F", d:"v4", kind:"scenario",
   q:"Your prompt caching shows no cache reads despite apparently identical requests. What should you look for?",
   a:1,
   opts:["The TTL has expired between the two calls — each request writes a fresh, unread entry","Something in the prefix varies between calls — a timestamp, ID or unstable serialization","The model does not support caching at all — the marker is accepted and then ignored","The prefix is below the minimum length — so the request bills as ordinary input"],
@@ -404,17 +404,7 @@ QUESTIONS.push(
 /* ========================================================================
    CCAO-F — Associate Foundations — continued
    ======================================================================== */
-{ id:"as-a2-01", exam:"CCAO-F", d:"a2", kind:"scenario",
-  q:"You want to automate a recurring report your team writes by hand. What should you establish first?",
-  a:1,
-  opts:["Which model to use, since that determines quality and cost from the start","What a good output looks like, concretely enough to judge results against","How much the automated version will cost to run at the current frequency","Who will approve the output before it is sent on to its audience"],
-  why:"Without an explicit standard you can't tell whether the automation is working — 'looks fine' drifts from reviewer to reviewer and week to week. Define the criteria using examples of good past reports, then evaluate against them. Model, cost, and approvals all follow once you know what you're aiming at."},
 
-{ id:"as-a2-02", exam:"CCAO-F", d:"a2", kind:"scenario",
-  q:"Which task is the best candidate for a first Claude workflow in a team new to it?",
-  a:1,
-  opts:["A high-stakes task with no tolerance at all for any error","A frequent, well-understood task where output is easy to verify","A task that nobody on the team currently understands well","The most complex task that is sitting on the team's backlog"],
-  why:"Start where mistakes are cheap and verification is easy: a frequent task gives you volume to learn from, and verifiable output lets you see quality honestly. High-stakes and poorly-understood tasks are where early failures do lasting damage to both the work and the team's willingness to try again."},
 
 { id:"as-a4-02", exam:"CCAO-F", d:"a4", kind:"recall",
   q:"What makes a prompt instruction effective?",
@@ -429,11 +419,6 @@ QUESTIONS.push(
   why:"Recurring, stable context belongs in a configuration file that loads each session — written once, consistent for everyone on the team, and editable in one place. Pasting works but drifts as people edit their copies. Asking the model to remember doesn't persist across sessions, since each one starts fresh."},
 
 /* The id keeps "a7", a domain guide v1.1 retired; see data-questions-6.js. */
-{ id:"as-a7-02", exam:"CCAO-F", d:"a4", kind:"scenario",
-  q:"Claude's answer is correct but far too long for your purpose. Most direct fix?",
-  a:1,
-  opts:["Ask it to try again — a second attempt is often tighter than the first one was","Specify the length and format you want — word count, bullet count or structure","Switch to a model whose replies run shorter — the same request, but less text","Split the question up into smaller ones — then combine all of the answers"],
-  why:"Underspecified output length produces whatever the model judges reasonable. State the constraint concretely — 'three bullets, under 50 words each' — and you get it. 'Try again' gives no new information, and switching models doesn't address an instruction that never contained the requirement."},
 
 { id:"as-a3-02", exam:"CCAO-F", d:"a3", kind:"scenario",
   q:"You use Claude to draft client-facing content. What disclosure practice is appropriate?",

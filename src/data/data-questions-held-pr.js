@@ -32,7 +32,7 @@ QUESTIONS.push(
   opts:["Raise the SLA so it accommodates the model's worst observed latency","Run two calls in parallel and return whichever of them finishes first","Set a timeout with a defined degraded path, and measure how often it fires","Cache aggressively, so that most requests never reach the model at all"],
   why:"An SLA in a request path needs a bounded worst case, which means a timeout and a defined behavior when it trips — then you manage the rate. Duplicate calls double cost for a modest tail improvement, and caching helps only the repeated requests."},
 
-{ id:"hpr-p1-02", exam:"CCAR-P", d:"p1", heldOut:true, kind:"scenario",
+{ id:"hpr-p1-02", family:"data-boundary-deployment", exam:"CCAR-P", d:"p1", heldOut:true, kind:"scenario",
   q:"A regulated client requires that no customer data leaves their cloud region. How does this constrain the architecture?",
   a:0,
   opts:["It dictates the deployment channel, which must offer in-region processing","It rules out model-based processing of that customer data altogether","It is satisfied by encrypting data in transit and at rest","It requires redacting identifiers before any request is sent"],
@@ -60,7 +60,7 @@ QUESTIONS.push(
   why:"Duplicated integration means safety controls, logging and version pinning are each reimplemented and drift apart, so a policy change has to be made in every one. Spend and contention are consequences you can manage; the governance surface is the structural problem."},
 
 { id:"hpr-p1-06", exam:"CCAR-P", d:"p1", heldOut:true, kind:"recall",
-  q:"What distinguishes the Anthropic API from Amazon Bedrock, Google Vertex AI or Microsoft Foundry as a deployment surface?",
+  q:"What distinguishes the Anthropic API from Amazon Bedrock, Claude on Google Cloud or Microsoft Foundry as a deployment surface?",
   a:2,
   opts:["Model weights, which each cloud tunes separately for its own users",
         "Prompt and tool-definition formats, which are specific to each surface",
@@ -253,7 +253,7 @@ QUESTIONS.push(
         "The behavior when validation fails, defined and exercised"],
   why:"The shape will eventually be wrong, so the design has to say what happens then — reject, retry, escalate — and that path must be tested. Testing, tier and repair all reduce the rate without defining the failure behavior."},
 
-{ id:"hpr-p2-13", exam:"CCAR-P", d:"p2", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
+{ id:"hpr-p2-13", family:"managed-agents-data-custody", exam:"CCAR-P", d:"p2", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
   q:"A US insurer wants a document agent with its own code sandbox. Inference must stay in the US, the sandbox and its files must stay on the insurer's own infrastructure, and nobody wants to build or maintain an agent loop. Which runtime fits?",
   a:2,
   opts:["Managed Agents in Anthropic's cloud sandbox, with US inference pinned",

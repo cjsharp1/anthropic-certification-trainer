@@ -11,7 +11,7 @@ QUESTIONS.push(
 
 /* ---- d1: Agentic Architecture & Orchestration ---- */
 
-{ id:"ar-d1-37", exam:"CCAR-F", d:"d1", kind:"scenario",
+{ id:"ar-d1-37", family:"simplest-construct-first", exam:"CCAR-F", d:"d1", kind:"scenario",
   q:"An agentic loop costs roughly four times what a single prompt costs for the same task. When is that defensible?",
   a:2,
   opts:["Whenever the output quality comes out measurably higher than whatever the single prompt gave you","Never, because one well-written prompt should always be preferred on cost grounds whatever happens","When the task genuinely needs the model to decide its own path, and a fixed sequence cannot express it","Whenever the available budget allows for it, since agentic designs are more capable in the general case"],
@@ -118,10 +118,10 @@ QUESTIONS.push(
 /* ---- d3: Claude Code Configuration & Workflows ---- */
 
 { id:"ar-d3-29", exam:"CCAR-F", d:"d3", also:{"CCDV-F":"v7"}, kind:"scenario",
-  q:"A project rule and a user-level rule conflict. Which applies, and why does it matter?",
+  q:"A project setting and a user-level setting conflict. Which applies, and why does it matter?",
   a:2,
-  opts:["The user rule, because configuration closest to the individual is the most specific","The more recent rule, because later configuration supersedes what came before it","The project rule, because a fixed precedence chain decides it and project outranks user","Neither consistently, because the model weighs both and picks whichever fits the moment"],
-  why:"Settings resolve by a fixed chain — managed, CLI args, local, project, user — so the project rule wins and the outcome is the same on every machine. The user layer sits at the bottom of that chain rather than the top, which is the intuition the first option appeals to. Recency plays no part, and nothing is left to the model to weigh at the time."},
+  opts:["The user setting, because configuration closest to the individual is the most specific","The more recent setting, because later configuration supersedes what came before it","The project setting, because a fixed precedence chain decides it and project outranks user","Neither consistently, because the model weighs both and picks whichever fits the moment"],
+  why:"Settings resolve by a fixed chain — managed, CLI args, local, project, user — so the project setting wins and the outcome is the same on every machine. The user layer sits at the bottom of that chain rather than the top, which is the intuition the first option appeals to. Recency plays no part, and nothing is left to the model to weigh at the time."},
 
 { id:"ar-d3-30", scn:["devprod"], exam:"CCAR-F", d:"d3", also:{"CCDV-F":"v7"}, kind:"recall",
   q:"What does a deny permission rule guarantee that an instruction does not?",
@@ -135,11 +135,6 @@ QUESTIONS.push(
   opts:["That it prints a message naming the failed check, so a reader sees 1 clear cause for it","That it is a PreToolUse hook exiting 2, configured at a scope the CI run actually loads","That it runs in under 1 second, so that every commit the team makes still stays fast","That it is documented in project memory, so all 12 of the team know that it exists"],
   why:"Blocking requires the pre-execution event and exit code 2, and the configuration has to be in a layer the headless run reads — a hook defined only in a local file the CI checkout lacks does nothing. Messaging, speed and documentation do not make it enforce."},
 
-{ id:"ar-d3-32", exam:"CCAR-F", d:"d3", also:{"CCDV-F":"v7"}, kind:"scenario",
-  q:"Onboarding a new engineer, you want the agent to know the project's conventions on day one. Where does that belong?",
-  a:2,
-  opts:["In the team wiki, where any of the engineers can look them up","In each individual engineer's own personal configuration file","In committed project memory, so it arrives with the checkout","In the system prompt that is sent along with every request"],
-  why:"Committed configuration travels with the repository, so a fresh clone has it immediately and improvements reach everyone. A wiki is not loaded by the agent, personal configuration has to be set up per person, and hand-built system prompts are not how project context is supplied."},
 
 { id:"ar-d3-33", scn:["devprod"], exam:"CCAR-F", d:"d3", kind:"recall",
   q:"Which statements about plan mode are correct?",
@@ -155,17 +150,12 @@ QUESTIONS.push(
 
 /* ---- d4: Prompt Engineering & Structured Output ---- */
 
-{ id:"ar-d4-22", scn:["extract"], exam:"CCAR-F", d:"d4", also:{"CCDV-F":"v4"}, kind:"scenario",
-  q:"A schema-validated output passes validation but is semantically wrong — a negative amount where only positives make sense. What does this show?",
-  a:1,
-  opts:["The schema is malformed, since a valid one, correctly written, would have rejected it","Schema validates structure, not meaning, so semantic rules need their own check","The model tier is too low, so the constraint, though expressed, was never applied","The prompt needs more examples, showing clearly, concretely what a valid value is"],
-  why:"A type of 'number' is satisfied by any number. Constraints that depend on meaning have to be enforced separately, in the schema's own validation rules where expressible or in code after parsing."},
 
 { id:"ar-d4-23", scn:["extract"], exam:"CCAR-F", d:"d4", also:{"CCDV-F":"v4"}, kind:"recall",
   q:"Why is a tool call more reliable than text parsing for structured output?",
   a:2,
-  opts:["Tool calls are billed at a lower rate than an equivalent text response","A tool call is produced without the reasoning step, so there is less to go wrong","The arguments arrive already structured and schema-checked, not extracted from prose","A tool call either succeeds or is rejected outright, so a malformed one never reaches your code"],
-  why:"Text responses can wrap valid JSON in commentary, fences or apology, each of which breaks a parser. Tool arguments arrive as structured data validated against the declared schema. They can still be semantically wrong, and they are not cheaper."},
+  opts:["Tool calls are billed at a lower rate than an equivalent text response","A tool call is produced without the reasoning step, so there is less to go wrong","The arguments arrive as structured data shaped by a schema, not extracted from prose","A tool call either succeeds or is rejected outright, so a malformed one never reaches your code"],
+  why:"Text responses can wrap valid JSON in commentary, fences or apology, each of which breaks a parser. Tool arguments arrive as structured data shaped by the declared schema, and with <code>strict: true</code> they are guaranteed to match it. They can still be semantically wrong, and they are not cheaper."},
 
 { id:"ar-d4-24", exam:"CCAR-F", d:"d4", also:{"CCDV-F":"v4"}, kind:"scenario",
   q:"Validation fails on a structured response. How many times should you re-prompt before giving up?",

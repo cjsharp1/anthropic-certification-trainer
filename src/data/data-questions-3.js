@@ -22,11 +22,6 @@ QUESTIONS.push(
   opts:["Parallelization; the main risk is that the specialized handlers produce conflicting results","Routing; a misclassification sends the request down an entirely wrong path","Evaluator–optimizer; the main risk is that the loop never converges on an answer","Prompt chaining; the main risk is that a step is skipped and its output never produced"],
   why:"Routing, and its characteristic weakness is that the classification step is a single point of failure — everything downstream is correct work on the wrong branch. Mitigate with a fallback or general-purpose branch for low-confidence classifications, rather than forcing every request into a specialized handler."},
 
-{ id:"ar-d1-22", exam:"CCAR-F", d:"d1", kind:"scenario",
-  q:"Your evaluator–optimizer loop has run twelve iterations without the critique passing. What should the design include?",
-  a:1,
-  opts:["A more capable model for the critic, so its judgment converges more quickly","A maximum iteration cap with a defined outcome when it is reached","A stricter critique prompt, so the evaluator stops rejecting acceptable drafts","More few-shot examples, so the optimizer learns what an acceptable draft looks like"],
-  why:"Any loop whose exit depends on a model judgment needs a bound, because the critic may be unsatisfiable — demanding something the generator cannot produce, or applying inconsistent standards run to run. Cap the iterations and define what happens at the cap: return the best attempt, escalate, or fail explicitly. Without that, the loop can run until something else stops it."},
 
 { id:"ar-d1-23", scn:["research"], exam:"CCAR-F", d:"d1", kind:"recall",
   q:"Which conditions suggest decomposing work into subagents rather than one agent?",
@@ -47,11 +42,6 @@ QUESTIONS.push(
   why:"An audit trail must be trustworthy, which rules out anything the model produces — a model asked to log its own actions may omit, misdescribe, or hallucinate entries, and that is precisely the failure an audit exists to catch. Record in the execution layer where every call passes through code you control."},
 
 /* ================= CCAR-F · D3 — Claude Code Config (20%) ================= */
-{ id:"ar-d3-17", scn:["devprod"], exam:"CCAR-F", d:"d3", kind:"scenario",
-  q:"A hook is intended to block a dangerous command but the command runs anyway. The hook script exits 1 on detection. What is wrong?",
-  a:1,
-  opts:["The hook is on the wrong tool — the matcher never fires on 1","Exit 1 is non-blocking — exit 2 is the blocking code","Hooks cannot block commands at all — they only observe 1 of them","The matcher pattern is too broad — it matches more than 1 thing"],
-  why:"The logic is right and the exit code is wrong. Only exit 2 blocks and feeds stderr back; every other non-zero code is reported as a non-blocking error while the action proceeds. This is an easy bug to ship because the hook <em>appears</em> to work — it detects correctly and logs correctly, it just never stops anything."},
 
 { id:"ar-d3-18", exam:"CCAR-F", d:"d3", kind:"recall",
   q:"What is the difference between configuration that shapes behavior and configuration that enforces it?",
@@ -65,11 +55,6 @@ QUESTIONS.push(
   opts:["One root configuration file holding both sets of conventions behind conditions","Directory-level configuration in each team's subtree, loaded when work touches it","A hook that checks the file path on every edit and applies the right rules","Separate repositories, one per team, each with its own configuration"],
   why:"Nested directory configuration scopes naturally: each team's conventions load when work touches their subtree, and neither team's context carries the other's rules. A root file with conditional language makes every session read both sets and asks the model to apply the right one. A hook enforces where guidance suffices, and splitting the repo is a large change to solve a configuration question."},
 
-{ id:"ar-d3-20", scn:["research"], exam:"CCAR-F", d:"d3", kind:"recall",
-  q:"Why does a subagent definition specify its own tool access?",
-  a:1,
-  opts:["To improve speed — a shorter tool list is matched against more quickly","To apply least privilege — a subagent gets only the tools its job requires","Because tools cannot be inherited — each subagent must declare its own","To reduce token cost — fewer definitions ride along with each request"],
-  why:"Scoping tools per subagent is least privilege applied to delegation: a read-only research agent has no business holding write or execute access. It limits the blast radius if that agent is confused or injection-compromised, and it sharpens routing by removing irrelevant options from its decision."},
 
 { id:"ar-d3-21", exam:"CCAR-F", d:"d3", kind:"scenario",
   q:"A workflow should run only when you explicitly invoke it, never when the model decides it is relevant. What do you configure?",
@@ -102,7 +87,7 @@ QUESTIONS.push(
   opts:["They are interchangeable; the system prompt is just the first message by convention","System carries stable instructions, persona and constraints; messages carry the conversation","The system prompt is where examples belong, while instructions go in the messages array","Instructions in the messages array take precedence, since they arrive later in the request"],
   why:"System holds what's true for every request — role, rules, format, stable examples — and messages hold the exchange itself. Keeping the boundary clean makes the system prompt cacheable, keeps instructions separate from untrusted user data, and makes the whole thing easier to reason about when behavior goes wrong."},
 
-{ id:"ar-d4-20", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"scenario",
+{ id:"ar-d4-20", family:"prompt-cache-misses", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"scenario",
   q:"Cost is dominated by a large system prompt sent on every request, and caching is already enabled but hit rates are low. What should you investigate first?",
   a:1,
   opts:["Whether the model being used supports prompt caching at the tier it was actually requested on","Whether the prefix is long enough to meet the minimum and stable enough to match between calls","Whether the output ceiling has been set high enough for the cached prompt to be of any use","Whether streaming is interfering with the cache write that happens on the very first request"],
@@ -203,11 +188,11 @@ QUESTIONS.push(
   why:"All of them. Anything originating outside your trust boundary can carry text designed to steer the agent, and the indirect channels — a fetched page, an uploaded document, a third-party API response — are the dangerous ones precisely because nobody is watching them the way they watch the chat box. Your system prompt is the trusted instruction layer — it is the thing everything else is untrusted relative to."},
 
 /* ================= CCAR-P — Architect Professional ================= */
-{ id:"pr-p1-02", exam:"CCAR-P", d:"p1", kind:"scenario",
+{ id:"pr-p1-02", family:"data-boundary-deployment", exam:"CCAR-P", d:"p1", kind:"scenario",
   q:"An enterprise requires that no customer data leaves their network boundary. How does this constrain the architecture?",
   a:1,
   opts:["It rules out using the service, since any call leaves the network","It drives deployment choice, data handling and redaction before any call","Encryption in transit satisfies the requirement without any design changes","It applies only to data used for training, not to inference requests"],
-  why:"It's a deployment and data-flow constraint rather than a blocker. Options include a cloud deployment within an approved boundary, contractual and residency guarantees, or redacting and tokenizing sensitive fields before any call. Encryption in transit doesn't address it — the data still leaves the boundary, which is the thing being prohibited."},
+  why:"It's a deployment and data-flow constraint rather than a blocker. The boundary itself comes from the deployment channel: a cloud deployment within an approved boundary, backed by contractual and residency guarantees. Redacting and tokenizing sensitive fields before any call complements that choice rather than replacing it. Encryption in transit doesn't address it — the data still leaves the boundary, which is the thing being prohibited."},
 
 { id:"pr-p3-03", exam:"CCAR-P", d:"p3", kind:"scenario",
   q:"Stakeholders want to know if the system is 'good enough to ship.' What makes that question answerable?",
@@ -228,7 +213,7 @@ QUESTIONS.push(
   opts:["One of the two runs is broken; that one should be discarded as unreliable","Output varies by nature; if the difference matters, tighten the prompt or validation","The model is simply unreliable; consistency cannot be expected from it at all","You must always run it twice; compare the pair before trusting either of them"],
   why:"Variation is expected — these are probabilistic systems. The useful question is whether the difference is material: variation in wording is fine, variation in a figure or conclusion is a signal that your prompt underspecifies the task or that the output needs validation. Running twice and comparing is a reasonable diagnostic, not a workflow."},
 
-{ id:"as-a5-02", exam:"CCAO-F", d:"a5", kind:"recall",
+{ id:"as-a5-02", family:"match-tier-to-difficulty", exam:"CCAO-F", d:"a5", kind:"recall",
   q:"What should guide choosing between a faster, cheaper model and a more capable one?",
   a:1,
   opts:["Always use the most capable model available for every task","Task difficulty, verified against examples of your actual work","The newest release, since it supersedes the earlier models","Cost alone, choosing the cheapest tier that returns an answer"],

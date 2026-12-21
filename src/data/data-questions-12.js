@@ -39,14 +39,6 @@ QUESTIONS.push(
         "The Agent SDK embedded inside the team's existing web service process"],
   why:"Managed Agents is the runtime built for long-running asynchronous work: Anthropic runs the harness, the sandbox and the event history, so the team operates none of it. The other three are all viable and each makes the team own the loop, the sandbox or the session store, which the missing platform team rules out. The absent ZDR requirement matters, because hosted Managed Agents sessions are stateful and are not ZDR-eligible."},
 
-{ id:"prx-003", exam:"CCAR-P", d:"p2", kind:"scenario", volatile:true, contentDate:"2026-12-01",
-  q:"A healthcare client has a zero-data-retention arrangement and a HIPAA BAA, and wants a long-running agent with tool execution. A proposal runs it on Claude Managed Agents in Anthropic's cloud sandbox. What should the architecture review say?",
-  a:1,
-  opts:["It fits, since the BAA covers every Anthropic-hosted feature by default",
-        "It conflicts: hosted Managed Agents is not ZDR- or HIPAA-eligible",
-        "It fits once PII is redacted from prompts before each session starts",
-        "It conflicts only if the agent's sessions run longer than thirty days"],
-  why:"Managed Agents stores conversation history, sandbox state and outputs server-side, and Anthropic's documentation lists it as not eligible for ZDR or HIPAA coverage; the ZDR exception is self-hosted Managed Agents, and the HIPAA exclusion applies to every Managed Agents feature. The client needs a runtime whose state it holds, such as a self-hosted Agent SDK loop over the Messages API. Redaction lowers sensitivity without changing eligibility."},
 
 { id:"prx-004", exam:"CCAR-P", d:"p2", kind:"scenario",
   q:"A support platform has a ceiling of $0.40 per ticket, and its stated value pillar this year is solution cost. Proposal A adds a premium-tier agent that resolves 8% more tickets at $0.55 each. Proposal B adds caching and routing that cut cost to $0.22 with resolution unchanged. Which is the sound decision?",
@@ -151,23 +143,15 @@ QUESTIONS.push(
 
 /* ---- p3 / D4: Evaluation, Testing, and Optimization ---- */
 
-{ id:"prx-015", exam:"CCAR-P", d:"p3", kind:"scenario",
+{ id:"prx-015", family:"repeated-trials-paired-eval", exam:"CCAR-P", d:"p3", kind:"scenario", volatile:true, contentDate:"2026-12-16",
   q:"Two prompt configurations are compared on 80 cases with one run each. Re-running the same configuration flips the outcome on about 10% of cases. Which experimental design gives an interpretable comparison?",
   a:0,
   opts:["Run each case several times per configuration, then compare pass rates",
         "Run each configuration a second time and keep whichever score is higher",
         "Set temperature to zero, which makes every run fully reproducible",
         "Double the set to 160 cases while still running each case only once"],
-  why:"When one configuration flips on a tenth of cases from run to run, a single pass per case cannot separate the configuration's effect from sampling noise. Several trials per case give a per-case pass rate under each configuration, and a paired comparison on the same cases shows whether the difference exceeds the variance you measured. Temperature zero reduces but does not guarantee determinism, and more single-run cases add power without ever measuring the run-to-run variance."},
+  why:"When one configuration flips on a tenth of cases from run to run, a single pass per case cannot separate the configuration's effect from sampling noise. Several trials per case give a per-case pass rate under each configuration, and a paired comparison on the same cases shows whether the difference exceeds the variance you measured. Temperature is not a lever: current models and API versions reject sampling parameters, and even temperature zero never guaranteed identical outputs. More single-run cases add power without ever measuring the run-to-run variance."},
 
-{ id:"prx-016", exam:"CCAR-P", d:"p3", kind:"scenario",
-  q:"An eval budget allows about 600 model calls to compare two prompt configurations on a task where run-to-run variance is known to be high. Which allocation yields the most interpretable comparison?",
-  a:1,
-  opts:["600 different cases each run once, with 300 assigned to each config",
-        "100 shared cases, each run three times under both configurations",
-        "20 hand-picked hard cases, each run 15 times under both configurations",
-        "300 shared cases, each run a single time under both configurations"],
-  why:"Shared cases make the comparison paired, which removes case difficulty from the difference, and repeated trials measure the variance the stem says is high, so 100 cases three times under each configuration spends the budget on both needs. Unpaired cases waste power, twenty hand-picked cases do not represent the deployed distribution, and a single trial per case cannot tell a configuration effect from run noise."},
 
 { id:"prx-017", exam:"CCAR-P", d:"p3", kind:"scenario",
   q:"An LLM judge rates support answers for helpfulness, and its scores diverge from human review: the judge consistently prefers longer answers that reviewers mark as padded. Which correction addresses the responsible bias?",
@@ -196,14 +180,6 @@ QUESTIONS.push(
         "Verbosity bias: cap response length before the judge sees outputs"],
   why:"A rising score with nothing changed under test points at the measuring instrument. A judge called through an alias can move to a new snapshot, and its standard moves with it. Pin the judge to a dated version and re-score a fixed, human-labeled anchor set periodically, so any shift in the judge shows up as disagreement with the labels rather than as phantom improvement."},
 
-{ id:"prx-020", exam:"CCAR-P", d:"p3", kind:"scenario", volatile:true, contentDate:"2026-12-01",
-  q:"The pinned production model retires in ten weeks. Its successor regresses on two of twelve eval categories with the current prompts, and re-tuning is estimated at four weeks. What is the sound migration response?",
-  a:3,
-  opts:["Defer the migration until a later snapshot stops regressing on those",
-        "Switch to the successor now and patch the two categories after launch",
-        "Keep the current pin, since a pinned version cannot change under you",
-        "Re-tune prompts for the successor, re-baseline the evals, then switch"],
-  why:"A deprecation timeline turns pin-or-defer into a dated decision: once a model is retired, requests to it fail, so the pin buys time only until then. Ten weeks fits a four-week re-tune with room to re-baseline the evals on the successor and run it alongside production before cutover. Deferring past retirement is not available, and shipping known regressions skips work the timeline allows."},
 
 /* ---- p4 / D5: Governance, Safety, and Risk Management ---- */
 
@@ -299,7 +275,7 @@ QUESTIONS.push(
         "The availability figure, since no cloud service can offer above 99.5%",
         "A length limit on summaries, since output length cannot be bounded",
         "Latency, since an SLA that omits it is invalid until it is stated"],
-  why:"Even at temperature zero, outputs are not guaranteed identical across calls, so determinism has to be restated as a quality envelope with defined tolerances, or made true architecturally by storing and replaying the first result for a given input. Availability is a real question to check against the provider's commitments and the degraded path, not an impossibility, and max_tokens bounds length."},
+  why:"Model outputs are not guaranteed identical across calls, and no sampling setting makes them so, so determinism has to be restated as a quality envelope with defined tolerances, or made true architecturally by storing and replaying the first result for a given input. Availability is a real question to check against the provider's commitments and the degraded path, not an impossibility, and max_tokens bounds length."},
 
 { id:"prx-031", exam:"CCAR-P", d:"p5", kind:"scenario",
   q:"A draft architecture decision record selects a model tier for contract triage and states that \"the model will correctly route all high-risk contracts\". Legal is the stakeholder who must accept the risk. What revision does the ADR need?",

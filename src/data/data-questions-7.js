@@ -95,11 +95,6 @@ QUESTIONS.push(
   opts:["The total size of the prompt being sent on each request","The model tier in use, since caching behaves differently per tier","Whether a large stable prefix is reused enough to amortize the write","Whether the output is structured, which changes what can be cached"],
   why:"Caching stores a prefix, so the benefit depends on that prefix being both substantial and genuinely reused — caching something read once costs more than it saves. Tier and output shape do not determine the economics."},
 
-{ id:"pr-p6-10", exam:"CCAR-P", d:"p6", kind:"scenario",
-  q:"An application uses several model tiers for different tasks. What keeps behavior consistent across them?",
-  a:1,
-  opts:["Using identical prompts across every single one of the tiers the app calls","Define the output contract and validate it, whichever tier produced the result","Routing every one of the requests through the most capable tier available","Setting exactly the same temperature on each tier, so that sampling matches"],
-  why:"Consistency is enforced at the boundary: a declared contract plus validation makes the tier an implementation detail. Identical prompts do not guarantee identical behavior across tiers, and uniform routing abandons the reason for tiering."},
 
 { id:"pr-p6-11", exam:"CCAR-P", d:"p6", kind:"scenario",
   q:"A long-running assistant gradually loses track of earlier decisions. What is the design-level fix?",
@@ -201,11 +196,6 @@ QUESTIONS.push(
   opts:["Dropping to a cheaper model tier","Enabling prompt caching","Shortening the system prompt","Changing the output schema"],
   why:"Tier, prompt content and schema all change what comes back and must be re-scored. Prompt caching alters cost and latency while leaving the request content identical, which is what makes it the one lever that is behavior-neutral by itself."},
 
-{ id:"pr-p3-11", exam:"CCAR-P", d:"p3", kind:"scenario",
-  q:"Quality complaints rise six months after launch although nothing in your system changed. What is the most likely cause?",
-  a:1,
-  opts:["The model has silently degraded since the system was last evaluated","The inputs or expectations have drifted from what the system was built for","The evaluation suite stopped running and the regression went unnoticed","Infrastructure latency increased, so users perceive the output as worse"],
-  why:"Systems age against a moving world: the traffic mix changes, usage broadens, expectations rise. That is why evals need refreshing from production data rather than being a launch artefact. The other explanations would be visible in monitoring."},
 
 { id:"pr-p3-12", exam:"CCAR-P", d:"p3", kind:"recall",
   q:"What does a mixed evaluation methodology combine?",
@@ -213,11 +203,6 @@ QUESTIONS.push(
   opts:["Scores from several tiers, weighted, and combined into one overall figure","Automated tests, run at different frequencies, at each stage of the pipeline","Automated scoring for scale, human review for judgment, production for reality","Unit tests of the components, integration tests of the whole, run together"],
   why:"Each method covers the others' blind spots: automation scales but only measures what you encoded, human review catches quality machines miss but does not scale, and production signals reveal what neither anticipated."},
 
-{ id:"pr-p3-13", exam:"CCAR-P", d:"p3", kind:"scenario",
-  q:"A model version upgrade is available. What process should already be in place?",
-  a:3,
-  opts:["Automatic adoption of whichever version happens to be newest","A rollout schedule that has been agreed with the stakeholders","A plan to rewrite all of the prompts for the new version","A pinned version, a stored eval baseline and a rollback path"],
-  why:"Pinning plus a baseline turns an upgrade into a measured decision, and a rollback path makes a bad outcome reversible. Automatic adoption removes the decision entirely, and a schedule or rewrite plan presupposes the upgrade is an improvement."},
 
 { id:"pr-p3-14", exam:"CCAR-P", d:"p3", kind:"scenario",
   q:"An LLM-as-judge evaluation gives scores that do not match human reviewers. What should you do?",
@@ -259,11 +244,6 @@ QUESTIONS.push(
 
 /* ---- p5 / D6: Stakeholder Communication and Lifecycle Management (7%) ---- */
 
-{ id:"pr-p5-07", exam:"CCAR-P", d:"p5", kind:"recall",
-  q:"What makes a cost projection for a Claude rollout defensible?",
-  multi:true, a:[0,1,3],
-  opts:["Measured token usage from representative traffic","Stated assumptions about volume growth","A per-seat license comparison","A sensitivity range rather than a single figure"],
-  why:"Measured usage, explicit assumptions and a range that shows what happens if volume doubles are what survive scrutiny. A per-seat comparison describes a different pricing model and does not estimate your consumption."},
 
 { id:"pr-p5-08", exam:"CCAR-P", d:"p5", kind:"scenario",
   q:"How should an architectural decision be communicated to a non-technical sponsor?",

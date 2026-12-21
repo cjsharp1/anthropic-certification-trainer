@@ -83,15 +83,26 @@ H('1. Repeated drills keep circulating the pool');
   const TRIALS = 12;
   const now = Date.now();
   const allReps = [];
+  const goodReps = [];
   const distincts = [];
   let firstRun = null;
+  // The most one session can hold: the pool less the family members that sit
+  // out. Measured rather than written down, because retiring or adding a d3
+  // question moves it, and a hardcoded 28 had quietly gone stale.
+  const poolSize = boot(blank()).api.pickQuestions('CCAR-F', 999, { domain: 'd3' }).length;
+  // Asking for more than the pool holds once crashed: the draw count was fixed
+  // before family members sat out, so the pool ran dry and the next pick read
+  // past the end. Reaching this line at all is the assertion.
+  ok(poolSize > 10, 'an oversized request returns the whole pool, ' + poolSize + ' questions');
   for (let t = 0; t < TRIALS; t++) {
     const st = blank();
     const rounds = [];
+    const goods = [];
     for (let r = 0; r < 6; r++) {
       const { api } = boot(st);
       const list = api.pickQuestions('CCAR-F', 10, { domain: 'd3' });
       rounds.push(list.map(q => q.id));
+      goods.push(list.filter((q, i) => (i % 3) !== 0).map(q => q.id));
       list.forEach((q, i) => {
         const good = (i % 3) !== 0;
         (st.history[q.id] = st.history[q.id] || []).push(
@@ -103,6 +114,7 @@ H('1. Repeated drills keep circulating the pool');
     for (let i = 1; i < rounds.length; i++) {
       const prev = new Set(rounds[i - 1]);
       reps.push(rounds[i].filter(x => prev.has(x)).length);
+      goodReps.push(rounds[i].filter(x => goods[i - 1].includes(x)).length);
     }
     if (!firstRun) firstRun = reps;
     allReps.push(...reps);
@@ -111,15 +123,26 @@ H('1. Repeated drills keep circulating the pool');
   const avg = allReps.reduce((a, b) => a + b, 0) / allReps.length;
   const worst = Math.max(...allReps);
   const avgDistinct = distincts.reduce((a, b) => a + b, 0) / distincts.length;
+  const avgGood = goodReps.reduce((a, b) => a + b, 0) / goodReps.length;
+  // Six of each ten are answered correctly; a uniform draw of 10 from the pool
+  // would bring back 6 * 10 / poolSize of them.
+  const uniformGood = 6 * 10 / poolSize;
   console.log('     one trial: ' + firstRun.join(', ') + '   (before the fix: 0,1,4,10,9)');
   console.log('     over ' + TRIALS + ' trials: mean overlap ' + avg.toFixed(1)
-    + '/10, worst single round ' + worst + ', mean distinct ' + avgDistinct.toFixed(1) + '/28');
-  // A uniform draw of 10 from 28 would repeat 3.6/10 on average. Beating that
-  // shows just-answered questions really are pushed down, not merely shuffled.
-  ok(avg < 3.6, 'mean overlap ' + avg.toFixed(1) + '/10 beats a uniform draw (3.6)');
+    + '/10, worst single round ' + worst + ', mean distinct ' + avgDistinct.toFixed(1)
+    + ' (one session holds at most ' + poolSize + '; families rotate across sessions)');
+  // Only the questions just answered correctly are measured. Misses are meant
+  // to come straight back, so counting them made total overlap track the pool
+  // size: it read 2.7 on a pool of 34 and sat on the old fixed 3.6 bar once
+  // retirements left 29, failing one run in five with the picker unchanged.
+  // Beating a uniform draw on the correct ones shows they really are pushed
+  // down, not merely shuffled.
+  ok(avgGood < uniformGood, 'correct answers come back ' + avgGood.toFixed(1)
+    + '/round, under a uniform draw (' + uniformGood.toFixed(1) + ')');
   // No round should ever come back wholesale, which is the reported bug.
   ok(worst < 10, 'no round is a complete repeat, worst was ' + worst);
-  ok(avgDistinct >= 20, 'most of the 28-question pool is reached, mean ' + avgDistinct.toFixed(1));
+  ok(avgDistinct >= poolSize * 0.7, 'most of the ' + poolSize + '-question pool is reached, mean '
+    + avgDistinct.toFixed(1));
 }
 
 H('2. Selection is not deterministic');
