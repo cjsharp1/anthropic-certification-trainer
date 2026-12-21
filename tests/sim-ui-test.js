@@ -113,7 +113,7 @@ vm.runInContext([
   fs.readFileSync(PATHS.resolve('report.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
   ';globalThis.__o={initSim,renderSim,simStart,simRender,simPick,simGo,simReview,isStruck,'
-  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,SIM_QUESTIONS,SIM_ARCHIVE,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,wilsonInterval,simRangeText,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
+  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,EXAMS,SIM_QUESTIONS,SIM_ARCHIVE,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,wilsonInterval,simRangeText,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
 ].join('\n;\n'), ctx, { filename: 'sim-ui.js' });
 const O = ctx.__o;
 const view = () => ctx.__view;
@@ -793,6 +793,38 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
   ok(txt.includes('No longer in the bank: Moved to the drills'), 'and says the question has left the bank, with why');
   O.S.simAttempts.pop();
   O.SIM_ARCHIVE.pop();
+}
+/* A CCDV-F question written against a setup leaves the company and stack to
+   the setup's briefing. Domain papers have no scenario blocks, so without
+   this the briefing never appeared and a reworded stem read with its context
+   missing. Review repeats it for the same reason, and names the setup rather
+   than printing its id. */
+{
+  const su = O.EXAMS['CCDV-F'].setups[0];
+  O.S.exam = 'CCDV-F';
+  O.clearSIM();
+  O.simStart('practice', {});
+  const P = O.getSIM();
+  const [a, b, c] = P.list.slice(0, 3).map(it => it.q);
+  const was = [a.scn, b.scn, c.scn];
+  a.scn = su.id; b.scn = su.id; c.scn = null;
+  const box = () => find(BY_ID.simScenario, n => n._cls && n._cls.has('simscnbox'))[0];
+  P.i = 0; O.simRender();
+  ok(!BY_ID.simScenario.hidden && box() && box().open && textOf(BY_ID.simScenario).includes(su.t)
+     && textOf(BY_ID.simScenario).includes(su.ctx),
+     'a domain paper shows the setup\'s briefing, open, above its first question');
+  P.i = 1; O.simRender();
+  ok(box() && !box().open && textOf(BY_ID.simScenario).includes(su.t),
+     'the next question on the same setup keeps it, folded to its name');
+  P.i = 2; O.simRender();
+  ok(BY_ID.simScenario.hidden, 'a question with no setup shows no heading');
+  const wrongKey = a.options.find(o => o.key !== [].concat(a.correct)[0]).key;
+  O.simReviewMissed({ exam: 'CCDV-F', answers: { [a.id]: { picked: wrongKey, ok: false } } }, [{ q: a }]);
+  const rv = textOf(BY_ID.simResultBody);
+  ok(rv.includes(su.t) && rv.includes(su.ctx) && !rv.includes(su.id + ' '),
+     'missed-question review names the setup and repeats its briefing');
+  [a.scn, b.scn, c.scn] = was;
+  O.clearSIM();
 }
 ok(wheres.includes('Exam Simulation (CCDV-F)'), 'the report form offers the CCDV-F simulation as a location');
 O.S.exam = 'CCAR-F';
