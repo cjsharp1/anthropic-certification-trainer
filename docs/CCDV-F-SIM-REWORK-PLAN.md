@@ -1,6 +1,6 @@
 # CCDV-F Exam Simulation rework plan
 
-Status: in progress. Proposed December 18, 2026; steps 1 and 2 of the order of work below are done.
+Status: in progress. Proposed December 18, 2026; steps 1 to 3 of the order of work below are done.
 
 The CCDV-F simulation should feel like the real exam. Today it doesn't. This
 plan says what to change and in what order. Pick it up one phase at a time.
@@ -222,7 +222,9 @@ end-of-paper review screen lists flagged questions with the time remaining
    (`npm run sim:archive`), and domain papers show a question's setup
    briefing above it, so stems trimmed against the briefing read whole
    before the setup mode exists. Done.
-3. Phase 2 moves and retirements, Phase 5 notes for the topics touched.
+3. Phase 2 moves and retirements. Done December 21, 2026: all 297 sim
+   questions sit under one of the 28 setups, 101 are archived, and
+   same-lesson pairs share a `family`. Phase 5 notes are still to do.
 4. Phases 3, 4 and 6 in batches by theme, a few setups per PR.
 5. Phase 1 sim mode once enough setups have 4+ questions. Switch the default
    when every setup in the pool can fill a block.

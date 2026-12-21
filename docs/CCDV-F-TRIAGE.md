@@ -8,10 +8,10 @@ First-pass suggestions for Phase 2 of [the rework plan](CCDV-F-SIM-REWORK-PLAN.m
 
 | pile | items |
 |---|---|
-| keep (sim, under a setup) | 296 |
-| archive (surplus) | 83 |
-| retire | 3 |
-| **total** | **382** |
+| keep (sim, under a setup) | 297 |
+| archive (surplus) | 0 |
+| retire | 0 |
+| **total** | **297** |
 
 Target: about 300 sim items. Setups capped at 15 in this pass.
 
@@ -25,7 +25,7 @@ Target: about 300 sim items. Setups capped at 15 in this pass.
 | 4. Eval, Testing, and Debugging | 10% | 30 | 30 |
 | 5. Model Selection and Optimization | 12% | 36 | 36 |
 | 6. Prompt and Context Engineering | 15% | 45 | 45 |
-| 7. Security and Safety | 8% | 24 | 24 |
+| 7. Security and Safety | 8% | 25 | 24 |
 | 8. Tools and MCP | 10% | 31 | 30 |
 
 ### Setups
@@ -34,60 +34,60 @@ A setup needs at least 4 kept items to fill a block.
 
 | setup | theme | kept | multi | Python | drill twins |
 |---|---|---|---|---|---|
-| tool-loop | Tool use loop | 8 | 1 | 1 | 1 |
-| streaming-chat | API mechanics | 10 | 1 | 2 | 0 |
+| tool-loop | Tool use loop | 11 | 1 | 3 | 1 |
+| streaming-chat | API mechanics | 8 | 1 | 1 | 0 |
 | resilience | Integration resilience | 10 | 1 | 3 | 0 |
-| extraction | Structured output | 14 | 2 | 2 | 0 |
-| release-config | Configuration and release | 9 | 0 | 0 | 1 |
-| client-boundary | Application boundary | 10 | 0 | 0 | 0 |
-| runtime-choice | Architecture and runtime | 15 | 2 | 0 | 0 |
-| sdk-agent | Agent SDK and hooks | 15 | 0 | 4 | 0 |
-| research-agent | Agent diagnosis | 15 | 2 | 2 | 1 |
-| cc-governance | Claude Code settings and permissions | 11 | 0 | 1 | 0 |
-| cc-extend | Claude Code extension | 11 | 0 | 0 | 0 |
-| cc-headless | Claude Code automation | 7 | 1 | 0 | 0 |
+| extraction | Structured output | 15 | 2 | 1 | 0 |
+| release-config | Configuration and release | 7 | 1 | 0 | 0 |
+| client-boundary | Application boundary | 7 | 0 | 0 | 0 |
+| runtime-choice | Architecture and runtime | 17 | 1 | 0 | 0 |
+| sdk-agent | Agent SDK and hooks | 11 | 0 | 3 | 0 |
+| research-agent | Agent diagnosis | 16 | 2 | 2 | 1 |
+| cc-governance | Claude Code settings and permissions | 14 | 0 | 0 | 1 |
+| cc-extend | Claude Code extension | 13 | 0 | 0 | 0 |
+| cc-headless | Claude Code automation | 11 | 1 | 0 | 0 |
 | model-upgrade-eval | Eval regression | 10 | 1 | 0 | 0 |
-| judge-calibration | Judge calibration | 6 | 2 | 0 | 0 |
-| prod-failures | Failure diagnosis | 12 | 1 | 2 | 0 |
-| tier-selection | Model selection | 12 | 2 | 0 | 0 |
-| cost-review | Cost and caching | 12 | 1 | 2 | 0 |
-| generation-behavior | Generation mechanics | 12 | 0 | 3 | 1 |
+| judge-calibration | Judge calibration | 5 | 2 | 0 | 0 |
+| prod-failures | Failure diagnosis | 13 | 0 | 3 | 0 |
+| tier-selection | Model selection | 8 | 1 | 0 | 0 |
+| cost-review | Cost and caching | 15 | 1 | 2 | 0 |
+| generation-behavior | Generation mechanics | 10 | 0 | 3 | 1 |
 | long-session | Context management | 13 | 1 | 1 | 0 |
 | prompt-revision | Prompt revision | 12 | 1 | 0 | 1 |
-| grounded-answers | Grounding and citations | 12 | 2 | 0 | 0 |
-| untrusted-content | Prompt injection | 8 | 1 | 1 | 0 |
+| grounded-answers | Grounding and citations | 13 | 3 | 1 | 0 |
+| untrusted-content | Prompt injection | 7 | 1 | 1 | 0 |
 | credentials | Credentials | 8 | 0 | 0 | 0 |
-| tool-design | Tool design | 9 | 2 | 0 | 1 |
+| tool-design | Tool design | 11 | 2 | 0 | 1 |
 | mcp-server | MCP integration | 9 | 0 | 2 | 0 |
 | capability-choice | Capability selection | 10 | 0 | 0 | 0 |
-| batch-docs | Batch processing | 8 | 1 | 2 | 0 |
-| guardrails | Guardrails | 8 | 0 | 0 | 0 |
+| batch-docs | Batch processing | 7 | 1 | 2 | 0 |
+| guardrails | Guardrails | 6 | 1 | 0 | 0 |
 
 ### Objectives
 
 | objective | in bank | kept |
 |---|---|---|
-| DVF-1.1 Architecture and Runtime Selection | 18 | 15 |
-| DVF-1.2 Agent SDK Construction and Hooks | 23 | 17 |
-| DVF-1.3 Agent Pattern Diagnosis | 20 | 14 |
-| DVF-2.1 Messages API Mechanics | 30 | 27 |
-| DVF-2.2 Application Boundary and Surface Behavior | 15 | 10 |
-| DVF-2.3 Configuration and SDLC Integration | 17 | 12 |
-| DVF-2.4 Integration Resilience | 21 | 11 |
-| DVF-3.1 Claude Code Operation | 17 | 13 |
-| DVF-3.2 Claude Code Customization and Extension | 14 | 11 |
+| DVF-1.1 Architecture and Runtime Selection | 15 | 15 |
+| DVF-1.2 Agent SDK Construction and Hooks | 17 | 17 |
+| DVF-1.3 Agent Pattern Diagnosis | 14 | 14 |
+| DVF-2.1 Messages API Mechanics | 27 | 27 |
+| DVF-2.2 Application Boundary and Surface Behavior | 10 | 10 |
+| DVF-2.3 Configuration and SDLC Integration | 12 | 12 |
+| DVF-2.4 Integration Resilience | 11 | 11 |
+| DVF-3.1 Claude Code Operation | 13 | 13 |
+| DVF-3.2 Claude Code Customization and Extension | 11 | 11 |
 | DVF-4.1 Evaluation Design | 15 | 15 |
-| DVF-4.2 Failure-Mode Diagnosis | 21 | 15 |
-| DVF-5.1 Generation Mechanics and Model Options | 24 | 13 |
-| DVF-5.2 Model Tier Selection and Release Planning | 13 | 12 |
-| DVF-5.3 Cost Diagnosis and Optimization | 19 | 15 |
-| DVF-6.1 Context Management for Long-Running Sessions | 17 | 13 |
-| DVF-6.2 Prompt Revision | 12 | 9 |
-| DVF-6.3 Structured Output and Defensive Parsing | 16 | 12 |
+| DVF-4.2 Failure-Mode Diagnosis | 15 | 15 |
+| DVF-5.1 Generation Mechanics and Model Options | 13 | 13 |
+| DVF-5.2 Model Tier Selection and Release Planning | 12 | 12 |
+| DVF-5.3 Cost Diagnosis and Optimization | 15 | 15 |
+| DVF-6.1 Context Management for Long-Running Sessions | 13 | 13 |
+| DVF-6.2 Prompt Revision | 9 | 9 |
+| DVF-6.3 Structured Output and Defensive Parsing | 12 | 12 |
 | DVF-6.4 Grounding and Source Citation | 12 | 12 |
-| DVF-7.1 Prompt Injection and Jailbreak Defense | 11 | 7 |
-| DVF-7.2 Deterministic Guardrails and Least Privilege | 12 | 9 |
-| DVF-7.3 API Key and Credential Handling | 9 | 8 |
+| DVF-7.1 Prompt Injection and Jailbreak Defense | 7 | 7 |
+| DVF-7.2 Deterministic Guardrails and Least Privilege | 10 | 10 |
+| DVF-7.3 API Key and Credential Handling | 8 | 8 |
 | DVF-8.1 Tool Design and Response Shaping | 12 | 12 |
 | DVF-8.2 MCP Server Development and Integration | 12 | 12 |
 | DVF-8.3 Capability Mechanism Selection | 7 | 7 |
@@ -100,14 +100,17 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
+| DV-004 | DVF-1.2 | py | The tool loop shown works on simple questions, but when Claude asks for two tools in the same response, such a… | placed |
+| DV-119 | DVF-1.2 | py | Your tool loop, excerpted below, often gets a response with stop_reason end_turn and no content right after a … | placed; volatile: check docs |
 | DV-398 | DVF-2.1 | py | After each tool call, the helper shown in the exhibit builds the next user message from the tool results plus … | placed |
 | DV-017 | DVF-2.1 | exhibit | After your team enables thinking on the assistant's requests, the code that reads the answer with response.con… | placed |
 | DV-355 | DVF-8.1 | exhibit | Your loop runs two tools in parallel and then sends the next request with the user message shown. The API retu… | placed; volatile: check docs |
+| DV-122 | DVF-1.2 |   | When a tool raises an exception, your loop logs it and skips that call, sending the next user turn without any… | placed; volatile: check docs |
 | DV-142 | DVF-2.1 |   | Your assistant answers simple lookups, such as a balance or a card's status, on claude-sonnet-5-5 with max_tok… | placed; volatile: check docs |
 | DV-144 | DVF-2.1 |   | The assistant's code treats any HTTP error from the Messages API as a failure and shows staff a retry button, … | placed; volatile: check docs |
-| DV-171 | DVF-2.4 | multi | An agent UI streams tool calls and runs each tool as soon as its input looks ready. Some runs execute a tool w… | re-homed from resilience; multi-select; volatile: check docs |
+| DV-171 | DVF-2.4 | multi | Your assistant streams its responses, and the loop runs each account or card tool as soon as its input looks r… | placed; multi-select; volatile: check docs |
+| DV-329 | DVF-6.4 |   | The assistant's cached prefix holds the 30,000-token product rules document, refreshed nightly. Product rules … | placed |
 | DV-372 | DVF-2.1 |   | Staff using the assistant report that it ignores details they gave two turns earlier, although the same model … | placed |
-| DV-419 | DVF-2.1 |   | Our customer support chat service must return a Claude reply within two seconds of each user message, and Fina… | volatile: check docs |
 
 ### Streaming writing assistant (`streaming-chat`)
 
@@ -115,16 +118,14 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-387 | DVF-2.1 | py | Users of our support chat report that replies sometimes end early, with the final sentence missing from the sc… |   |
-| DV-407 | DVF-2.1 | py | A support bot for an online retailer answers customer questions from the store policy. When a customer asks ab… |   |
-| DV-014 | DVF-2.1 | exhibit | An app streams a tool call from Claude and tries to show the tool's arguments as they arrive. It calls json.lo… |   |
-| DV-141 | DVF-2.1 |   | A home-insurance app lets customers photograph damage and send the photos for Claude to describe. Photos from … | volatile: check docs |
+| DV-387 | DVF-2.1 | py | Writers report that assistant replies sometimes end early in the editor, with the final sentence missing. The … | placed |
+| DV-014 | DVF-2.1 | exhibit | The assistant panel can call a get_section tool, and the editor shows the tool's arguments as they stream in. … | placed |
+| DV-141 | DVF-2.1 |   | Users can attach phone photos for the assistant to describe. Photos from Android phones work, but many from iP… | placed; volatile: check docs |
 | DV-143 | DVF-2.1 | multi | The app shows Claude's drafts to writers and must flag any draft that a token or context-window limit cut off … | placed; multi-select; volatile: check docs |
-| DV-245 | DVF-5.1 |   | A data-analysis chat product moved to Claude Opus 5.5 with streaming. Users now see nothing for several second… | re-homed from generation-behavior; volatile: check docs |
-| DV-383 | DVF-2.1 |   | Your support team runs two workloads on the Claude API: a chat assistant that returns answers of a few paragra… | volatile: check docs |
-| DV-384 | DVF-2.1 |   | A customer support service streams replies from the Claude API, and its handler reads stop_reason from the mes… | volatile: check docs |
-| DV-385 | DVF-2.1 |   | Our document summarization service streams Claude responses to customers through a Python worker. During a pea… |   |
-| DV-386 | DVF-2.1 |   | Your team's nightly reporting service uses the Anthropic Python SDK to generate summaries, and each request se… | volatile: check docs |
+| DV-245 | DVF-5.1 |   | The assistant panel moved to Claude Opus 5.5 with streaming. On hard requests, users now see nothing in the pa… | placed; volatile: check docs |
+| DV-384 | DVF-2.1 |   | To warn writers when a reply was cut off, your stream handler reads stop_reason from the message_start event. … | placed; volatile: check docs |
+| DV-385 | DVF-2.1 |   | Your backend streams replies into the editor through a Python worker. During a peak-hour incident, a request r… | placed |
+| DV-386 | DVF-2.1 |   | A new background feature writes a full critique of a long draft and saves it to the database for the writer to… | placed; volatile: check docs |
 
 ### Shipment tracking integration (`resilience`)
 
@@ -132,16 +133,16 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-069 | DVF-2.4 | py multi | A document service wraps every Claude call in the retry helper shown. Incident logs show it resending requests… | multi-select; volatile: check docs |
-| DV-169 | DVF-2.4 | py | A team wrote its own HTTP client for the Messages API instead of using an SDK. Its retry rule is shown. Incide… | volatile: check docs |
-| DV-428 | DVF-2.4 | py | Our order-enrichment service wraps every Claude API call in its own retry loop, which asks is_retryable(error)… | volatile: check docs |
-| DV-068 | DVF-2.4 | exhibit | A support app streams Claude's answers. Its request code catches exceptions only when the HTTP request is open… |   |
-| DV-166 | DVF-2.4 | exhibit | A chat widget streams answers and stops appending text when the stream ends. During a traffic spike, users saw… | volatile: check docs |
-| DV-018 | DVF-2.4 |   | A request handler builds a weekly report by sending 200 independent prompts to Claude one after another. Users… |   |
-| DV-019 | DVF-2.4 |   | A support agent has a create_ticket tool that calls the ticketing system's REST API. When the API is slow, the… |   |
-| DV-070 | DVF-2.4 |   | A contract-review service uploads each customer file through the Files API and references the returned file_id… | volatile: check docs |
-| DV-167 | DVF-2.4 |   | An analytics service retries every 429 response with exponential backoff, capped at 60 seconds, forever. On th… | volatile: check docs |
-| DV-168 | DVF-2.4 |   | A claims service sends scanned claim packets to the Messages API as inline base64 PDFs. Large packets fail wit… | volatile: check docs |
+| DV-069 | DVF-2.4 | py multi | Your service wraps every Claude call in the retry helper shown. Incident logs show it resending requests that … | placed; multi-select; volatile: check docs |
+| DV-169 | DVF-2.4 | py | An older service on the tracking platform calls the Messages API through its own HTTP client instead of an SDK… | placed; volatile: check docs |
+| DV-428 | DVF-2.4 | py | Your service wraps every Claude API call in its own retry loop, which asks is_retryable(error) whether to try … | placed; volatile: check docs |
+| DV-068 | DVF-2.4 | exhibit | The tracking platform streams Claude's shipment summaries onto a page for customer-service staff. Its request … | placed |
+| DV-166 | DVF-2.4 | exhibit | The shipment page streams Claude's answers to customer questions and stops appending text when the stream ends… | placed; volatile: check docs |
+| DV-018 | DVF-2.4 |   | A page on the tracking platform builds a weekly shipment report by sending 200 independent prompts to Claude o… | placed |
+| DV-037 | DVF-5.2 |   | During a busy afternoon, the tracking integration's logs show bursts of HTTP 529 overloaded_error responses. Y… | placed; volatile: check docs |
+| DV-070 | DVF-2.4 |   | The service also summarizes shipping documents that customers upload through the Files API, referencing each r… | placed; volatile: check docs |
+| DV-167 | DVF-2.4 |   | Your service retries every 429 response with exponential backoff, capped at 60 seconds, forever. On the first … | placed; volatile: check docs |
+| DV-168 | DVF-2.4 |   | The service also summarizes scanned customs packets, sent to the Messages API as inline base64 PDFs. Large pac… | placed; volatile: check docs |
 
 ### Insurance claim extraction (`extraction`)
 
@@ -149,19 +150,20 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-323 | DVF-6.3 | py | A ticket-tagging service uses the parsing code shown. After the team moved to a model that thinks before respo… | volatile: check docs |
-| DV-393 | DVF-2.1 | py | Our support bot calls the Anthropic Messages API and turns each free-text reply into a dict with a helper. In … |   |
-| DV-138 | DVF-2.1 | exhibit | A team moved an extraction service from claude-opus-5 to claude-opus-5-5, and every request now fails with a 4… | volatile: check docs |
-| DV-319 | DVF-6.3 | exhibit | A loan-document classifier uses structured outputs with the schema excerpt shown. Responses always parse, but … | volatile: check docs |
-| DV-320 | DVF-6.3 | exhibit | A procurement team sends the raw JSON schema shown in output_config.format and every request fails with a 400 … | volatile: check docs |
-| DV-050 | DVF-6.3 |   | A downstream service parses Claude's response as JSON. It occasionally crashes because the response arrives wr… | volatile: check docs |
-| DV-087 | DVF-6.3 |   | A pipeline asks Claude for JSON that matches a schema, then calls json.loads on the first text block. A few ti… |   |
-| DV-088 | DVF-6.3 |   | An invoice extractor uses structured outputs with a strict JSON schema, and every response now parses and vali… | volatile: check docs |
-| DV-147 | DVF-2.1 | multi | An onboarding-form extractor uses structured outputs. After a developer added "minimum": 18 to the age field a… | multi-select; volatile: check docs |
-| DV-318 | DVF-6.3 |   | A content-safety pipeline asks Claude, with structured outputs, to summarize user-reported posts into a JSON r… | volatile: check docs |
-| DV-321 | DVF-6.3 | multi | An insurance intake service extracts claim details as JSON. One claim type is handled by an agent on Claude Ma… | multi-select; volatile: check docs |
-| DV-322 | DVF-6.3 |   | A logistics agent calls create_shipment with a weight_kg number field. A few times a day the tool receives "12… | volatile: check docs |
-| DV-324 | DVF-6.3 |   | A finance export uses structured outputs to produce invoice records, and a downstream CSV writer emits the rec… | volatile: check docs |
+| DV-323 | DVF-6.3 | py | Your claim-tagging step uses the parsing code shown. After you moved to a model that thinks before responding,… | placed; volatile: check docs |
+| DV-138 | DVF-2.1 | exhibit | You moved the extraction service from claude-opus-5 to claude-opus-5-5, and every request now fails with a 400… | placed; volatile: check docs |
+| DV-154 | DVF-2.2 | exhibit | To capture details that vary by claim type, a developer changed the claim schema as shown, and requests now fa… | placed; volatile: check docs |
+| DV-319 | DVF-6.3 | exhibit | The extractor also classifies each claim with structured outputs, using the schema excerpt shown. Responses al… | placed; volatile: check docs |
+| DV-320 | DVF-6.3 | exhibit | You send the JSON schema shown in output_config.format, and every request fails with a 400 error. The schema i… | placed; volatile: check docs |
+| DV-024 | DVF-2.2 |   | The claim schema marks police_report_number as a required string. About a third of claims have no police repor… | placed |
+| DV-050 | DVF-6.3 |   | The loader that writes Claude's records into the claims database parses each response as JSON. It occasionally… | placed; volatile: check docs |
+| DV-087 | DVF-6.3 |   | The extraction step asks Claude for JSON that matches the claim schema, then calls json.loads on the first tex… | placed |
+| DV-088 | DVF-6.3 |   | The extractor uses structured outputs with a strict JSON schema, and every response now parses and validates a… | placed; volatile: check docs |
+| DV-147 | DVF-2.1 | multi | Your extractor uses structured outputs. After a developer added "minimum": 18 to the policyholder_age field an… | placed; multi-select; volatile: check docs |
+| DV-150 | DVF-2.2 |   | Each claim record has a claim_type field whose enum lists seven claim types, and records are routed to adjuste… | placed |
+| DV-321 | DVF-6.3 | multi | One claim type is handled by an agent on Claude Managed Agents, where structured outputs are not available, so… | placed; multi-select; volatile: check docs |
+| DV-324 | DVF-6.3 |   | A bulk export writes structured-output claim records to a CSV file for the claims database loader, emitting ea… | placed; volatile: check docs |
+| DV-325 | DVF-6.3 DVF-6.4 |   | Auditors want each field in a claim record tied to the exact wording in the claim documents it came from. The … | placed; volatile: check docs |
 | DV-394 | DVF-8.1 |   | Your service extracts fields from scanned claim forms and passes each result to a database import job, which r… | placed; volatile: check docs |
 
 ### Versioned prompt releases (`release-config`)
@@ -170,15 +172,13 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-158 | DVF-2.3 | exhibit | A nightly job runs claude -p "Run the tests and fix any failures" with --output-format json on Claude Code v2.… | volatile: check docs |
-| DV-020 | DVF-2.3 |   | A team uses Claude to review pull requests. On a 4,000-line refactor touching 60 files, the review comes back … |   |
-| DV-021 | DVF-2.3 |   | A developer asks Claude Code to rename a widely used function across 300 files in one prompt. Halfway through,… |   |
-| DV-026 | DVF-2.3 |   | Six repositories in a company each carry a copied .claude directory with the same slash commands, skills, hook… |   |
-| DV-028 | DVF-2.3 |   | A team's prompts are string literals scattered across a service's code. When a customer disputes an answer fro… |   |
-| DV-159 | DVF-2.3 |   | A developer set "model": "claude-opus-5-5" in ~/.claude/settings.json. In one repository, Claude Code keeps st… | drill twin dvx-025 (0.71): keep one, retire the other; volatile: check docs |
-| DV-160 | DVF-2.3 |   | A company's security team must stop Claude Code from running curl or wget on any engineer's machine. The rule … | volatile: check docs |
-| DV-164 | DVF-2.3 |   | A developer created .claude/settings.local.json by hand to hold personal allow rules, including Bash(rm -rf bu… | volatile: check docs |
-| DV-013 | DVF-2.3 |   | Anthropic announces that the model snapshot an application uses will be retired in four months. The applicatio… |   |
+| DV-020 | DVF-2.3 |   | One team's feature uses Claude to review pull requests to the monorepo. On a 4,000-line refactor touching 60 f… | placed |
+| DV-021 | DVF-2.3 |   | A developer asks Claude Code to rename a function used across 300 files of the monorepo in one prompt. Halfway… | placed |
+| DV-028 | DVF-2.3 |   | One team's service, newly moved into the monorepo, still builds its prompts from string literals scattered thr… | placed |
+| DV-226 | DVF-4.1 |   | One team keeps the prompt templates and model settings for its contract summarizer in the monorepo. Twice this… | placed |
+| DV-013 | DVF-2.3 |   | Anthropic announces that the model snapshot pinned for one team's feature will be retired in four months. The … | placed |
+| DV-229 | DVF-4.2 | exhibit | One team's loan-document classifier runs on three application pods behind a load balancer. QA reports that the… | placed |
+| DV-312 | DVF-6.2 | multi | Three weeks ago one team fixed a prompt failure in which its assistant quoted prices in the wrong currency for… | placed; multi-select |
 
 ### Mobile coaching app (`client-boundary`)
 
@@ -186,16 +186,13 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-154 | DVF-2.2 | exhibit | A product-catalog extractor uses structured outputs. To capture attributes that vary by product, a developer c… | volatile: check docs |
-| DV-016 | DVF-2.2 |   | A company runs all of its workloads on AWS, with billing, IAM and private networking standardized there. Its s… | volatile: check docs |
-| DV-022 | DVF-2.2 |   | A developer tuned a system prompt in a claude.ai Project and the answers looked right. In production, the same… |   |
-| DV-024 | DVF-2.2 |   | An extraction schema marks discount_code as a required string. About a third of invoices have no discount code… |   |
-| DV-025 | DVF-2.2 |   | An application summarizes documents that customers upload. The developer currently places the uploaded text in… |   |
-| DV-148 | DVF-2.2 |   | A legal team uses Claude Managed Agents to redline contracts. The integration mounts each uploaded contract as… | volatile: check docs |
-| DV-149 | DVF-2.2 |   | A team turned on automatic prompt caching with a single top-level cache_control field, and it works on the Cla… | volatile: check docs |
-| DV-150 | DVF-2.2 |   | A bank's complaint router uses structured outputs with a category field whose enum lists seven product lines. … |   |
-| DV-151 | DVF-2.2 |   | A finance tool pastes a 200,000-row CSV of transactions into the prompt as text and asks Claude for totals by … | volatile: check docs |
-| DV-153 | DVF-2.2 |   | A CI job runs Claude Code headlessly to review pull requests. To add security-review guidance, an engineer pas… | volatile: check docs |
+| DV-016 | DVF-2.2 |   | Stridewise is moving its backend into its new parent company's AWS account, where billing, IAM and private net… | placed; volatile: check docs |
+| DV-022 | DVF-2.2 |   | A developer on your team tuned the coaching system prompt in a claude.ai Project and the answers looked right.… | placed |
+| DV-025 | DVF-2.2 |   | Members can upload a training plan from a previous coach, and your backend asks Claude to summarize it. The ba… | placed |
+| DV-039 | DVF-5.1 |   | The web client must show Claude's reply word by word as it is generated. A front-end developer proposes callin… | placed |
+| DV-094 | DVF-7.3 |   | To cut latency, a product team shipped a mobile build that calls the Claude API directly, with an Anthropic AP… | placed |
+| DV-151 | DVF-2.2 |   | A requested feature pastes a member's full workout export, a 200,000-row CSV of logged sets and laps, into the… | placed; volatile: check docs |
+| DV-456 | DVF-7.1 |   | A prototype of the web client calls the Claude API directly from the browser, with the API key in the page's c… | placed |
 
 ### Operations automation runtime (`runtime-choice`)
 
@@ -203,21 +200,23 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-001 | DVF-1.1 |   | An accounts-payable team wants Claude to process incoming invoices. Every invoice goes through the same three … |   |
-| DV-002 | DVF-1.1 |   | A compliance research assistant must answer questions using twelve regulatory sources. A single agent that rea… |   |
-| DV-102 | DVF-1.1 |   | A law firm must label 40,000 archived emails as privileged or not privileged before a court deadline in three … | volatile: check docs |
-| DV-105 | DVF-1.1 |   | Every product page a retailer publishes must pass the same four independent checks: legal claims, brand voice,… |   |
-| DV-106 | DVF-1.1 | multi | A subscription business is giving its support agent a refund tool. Finance has two hard requirements: no refun… | multi-select |
-| DV-107 | DVF-1.1 |   | A lender built an agent that assembles a credit memo for each small-business loan application by calling five … |   |
-| DV-110 | DVF-1.1 |   | An internal IT helpdesk receives requests ranging from password resets to VPN failures to software that will n… |   |
-| DV-111 | DVF-1.1 |   | A developer-tools team is building a CLI that engineers run on their own laptops to migrate a codebase from on… | volatile: check docs |
-| DV-112 | DVF-1.1 |   | A company translates safety notices into nine languages. Every translation must use the terms in an approved g… |   |
-| DV-003 | DVF-1.1 | multi | An engineering lead is deciding whether a new feature should be built as an agent or as a fixed workflow. Whic… | multi-select |
-| DV-108 | DVF-1.1 | exhibit | A data team summarized its requirements for a nightly reconciliation agent in the notes shown. Which runtime c… | volatile: check docs |
-| DV-005 | DVF-1.1 |   | A bank is building an agent that queries internal systems reachable only from its private network. Security po… | volatile: check docs |
-| DV-008 | DVF-1.1 |   | A team has a working multi-step document pipeline built in LangGraph, with state handled by the framework's gr… |   |
-| DV-063 | DVF-1.1 |   | A two-person startup wants an agent that, every night, clones a customer's repository, runs its test suite in … | volatile: check docs |
-| DV-103 | DVF-1.1 |   | A hospital network wants an agent that runs multi-hour data-cleaning jobs over patient records in a sandbox. I… | volatile: check docs |
+| DV-001 | DVF-1.1 |   | Your accounts-payable team wants Claude to process incoming carrier invoices. Every invoice goes through the s… | placed |
+| DV-102 | DVF-1.1 |   | Before a customs audit in three days, your team must label 40,000 archived import declarations as compliant or… | placed; volatile: check docs |
+| DV-107 | DVF-1.1 |   | Your team built an agent that assembles a customs-clearance file for each import shipment by calling five data… | placed |
+| DV-110 | DVF-1.1 |   | Your internal IT helpdesk receives requests ranging from password resets to VPN failures to software that will… | placed |
+| DV-112 | DVF-1.1 |   | Your team translates driver safety notices for your depots into nine languages. Every translation must use the… | placed |
+| DV-137 | DVF-1.3 |   | Your team runs exception investigations on Claude Managed Agents. When an analyst sends a follow-up question a… | placed; volatile: check docs |
+| DV-148 | DVF-2.2 |   | One back-office task runs on Claude Managed Agents: marking up carrier contracts. The integration mounts each … | placed; volatile: check docs |
+| DV-443 | DVF-1.2 |   | Your shipment-quote service runs in production inside an existing backend. Each incoming request needs exactly… | placed; volatile: check docs |
+| DV-445 | DVF-1.2 |   | Your billing support platform needs an agent to run customer-supplied Python snippets to diagnose freight bill… | placed |
+| DV-003 | DVF-1.1 | multi | You are deciding whether a new back-office feature should be built as an agent or as a fixed workflow on the M… | placed; multi-select |
+| DV-105 | DVF-1.1 |   | Every outbound export declaration must pass the same four independent checks: tariff code validity, denied-par… | placed |
+| DV-111 | DVF-1.1 |   | Your developer-tools team is building a CLI that engineers run on their own laptops to migrate the warehouse s… | placed; volatile: check docs |
+| DV-108 | DVF-1.1 | exhibit | Your data team summarized its requirements for a nightly freight-invoice reconciliation agent in the notes sho… | placed; volatile: check docs |
+| DV-005 | DVF-1.1 |   | Your customs-clearance agent must query internal systems that are reachable only from your private network. Se… | placed; volatile: check docs |
+| DV-008 | DVF-1.1 |   | Your documents team has a working multi-step pipeline for bills of lading built in LangGraph, with state handl… | placed |
+| DV-103 | DVF-1.1 |   | Your pharmacy-delivery division wants an agent that runs multi-hour data-cleaning jobs over patient delivery r… | placed; volatile: check docs |
+| DV-063 | DVF-1.1 |   | Your two-person pricing tools team wants an agent that, every night, clones the rate-table repository, runs it… | placed; volatile: check docs |
 
 ### Code migration agent (`sdk-agent`)
 
@@ -225,21 +224,17 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-004 | DVF-1.2 | py | A developer wrote the custom agent loop shown. It works on simple requests, but when Claude asks for two tools… |   |
-| DV-065 | DVF-1.2 | py | A security-review subagent, defined in a Claude Agent SDK application as shown, is meant only to read code and… | volatile: check docs |
-| DV-113 | DVF-1.2 | py | A fintech agent built with the Claude Agent SDK uses the PreToolUse hook shown to block shell commands that to… | volatile: check docs |
-| DV-119 | DVF-1.2 | py | A custom agent loop, excerpted below, often gets a response with stop_reason end_turn and no content right aft… | volatile: check docs |
-| DV-120 | DVF-1.2 | exhibit | A research harness built on the Messages API uses the web search server tool. Some answers stop mid-research, … | volatile: check docs |
-| DV-006 | DVF-1.2 |   | An agent built with the Claude Agent SDK has Write in its allowed_tools list. Compliance now requires that eve… |   |
-| DV-064 | DVF-1.2 |   | An agent built with the Claude Agent SDK edits Python files. The system prompt says to run the project's forma… |   |
-| DV-118 | DVF-1.2 |   | A claims-processing agent built with the Claude Agent SDK runs for hours, and its conversation is compacted se… | volatile: check docs |
-| DV-122 | DVF-1.2 |   | In a custom agent loop, when a tool raises an exception the harness logs it and skips that call, sending the n… | volatile: check docs |
-| DV-123 | DVF-1.2 |   | A multi-tenant document agent built on the Claude Agent SDK must keep every file it writes under /tenants/ / f… | volatile: check docs |
-| DV-124 | DVF-1.2 |   | A team's Agent SDK app should obey the deny rules committed in the repository's .claude/settings.json, includi… | volatile: check docs |
-| DV-125 | DVF-1.2 |   | An Agent SDK app delegates repository indexing to a subagent with maxTurns set to 30 to keep each run's cost p… | volatile: check docs |
-| DV-442 | DVF-1.2 |   | Your team deployed a guardrail hook that should block gizmo stock lookups in a production customer-support age… |   |
-| DV-443 | DVF-1.2 |   | Your team runs a checkout service in production inside an existing backend. Each incoming request needs exactl… | volatile: check docs |
-| DV-445 | DVF-1.2 |   | Your company's production support platform needs an AI agent to run customer-supplied Python snippets to diagn… |   |
+| DV-065 | DVF-1.2 | py | Before opening a pull request, your agent hands its changes to a security-review subagent, defined as shown, w… | placed; volatile: check docs |
+| DV-113 | DVF-1.2 | py | A customer requires that the agent never run shell commands that touch its production database while running t… | placed; volatile: check docs |
+| DV-447 | DVF-7.2 | py | A PreToolUse hook meant to block any tool call that touches a customer's secrets passed code review and unit t… | placed; volatile: check docs |
+| DV-006 | DVF-1.2 |   | Your agent has Write in its allowed_tools list. Compliance now requires that every file write be recorded to a… | placed |
+| DV-064 | DVF-1.2 |   | Your agent edits customers' Python files. The system prompt says to run the project's formatter after every ed… | placed |
+| DV-115 | DVF-1.2 |   | You added a subagent to check the database schema migrations in a customer's repository for destructive statem… | placed; volatile: check docs |
+| DV-118 | DVF-1.2 |   | Migrations of large repositories run for hours, and the agent's conversation is compacted several times per ru… | placed; volatile: check docs |
+| DV-123 | DVF-1.2 |   | Your hosted service runs migrations for many customers on shared workers, and each session must keep every fil… | placed; volatile: check docs |
+| DV-124 | DVF-1.2 |   | Many customer repositories commit deny rules in .claude/settings.json, including one that blocks reading .env … | placed; volatile: check docs |
+| DV-125 | DVF-1.2 |   | Your agent delegates repository indexing to a subagent with maxTurns set to 30 to keep each run's cost predict… | placed; volatile: check docs |
+| DV-442 | DVF-1.2 |   | You added a hook that should block the agent from pushing directly to a customer's main branch. In a demo the … | placed |
 
 ### Multi-agent research system (`research-agent`)
 
@@ -247,21 +242,22 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-402 | DVF-1.3 | py | A support-ticket agent built on the Anthropic Messages API sometimes replies "Let me look that up." and then s… | volatile: check docs |
-| DV-126 | DVF-1.3 | exhibit | A contract-negotiation agent fetches a customer's master agreement with get_contract early in each session, th… | volatile: check docs |
-| DV-133 | DVF-1.3 | exhibit multi | A pull-request bot pairs a code generator with a critic that reviews each revision. The log below is typical o… | multi-select |
-| DV-007 | DVF-1.3 |   | A travel-booking assistant should remember each customer's seat and meal preferences across separate conversat… |   |
+| DV-402 | DVF-1.3 | py | A summarizing subagent built on the Messages API sometimes returns "Let me look that up." and then stops with … | placed; volatile: check docs |
+| DV-120 | DVF-1.2 | exhibit | Your search subagent runs on a Messages API loop with the web search server tool. Some reports stop mid-resear… | placed; volatile: check docs |
+| DV-126 | DVF-1.3 | exhibit | The orchestrator fetches the client's engagement brief with get_brief early in each run, then makes dozens of … | placed; volatile: check docs |
+| DV-133 | DVF-1.3 | exhibit multi | Your report writer is paired with a critic subagent that reviews each draft. The log below is typical of the r… | placed; multi-select |
+| DV-002 | DVF-1.1 |   | For regulatory questions, one research subagent is handed all twelve relevant regulatory sources and reads the… | placed |
+| DV-007 | DVF-1.3 |   | Clients expect the research product to remember each client's preferences, such as trusted sources and report … | placed |
 | DV-057 | DVF-8.1 |   | Your search subagents use the server-side web search tool. Occasionally a subagent's response comes back with … | placed |
-| DV-067 | DVF-1.3 |   | A procurement research agent runs for about ninety tool calls. Its final reports ignore the budget ceiling the… |   |
-| DV-127 | DVF-1.3 |   | An orchestrator fans out four subagents in parallel to fix lint errors across a monorepo, giving each a list o… |   |
-| DV-128 | DVF-1.3 |   | A support agent uses the memory tool so it can remember customer preferences between conversations. The applic… | volatile: check docs |
-| DV-129 | DVF-1.3 | py | A custom agent loop sometimes ends a task right after Claude says what it is about to do, without doing it. In… | volatile: check docs |
-| DV-130 | DVF-1.3 | multi | An engineer is reviewing traces from a coding agent whose answers get worse in long sessions. Which TWO findin… | multi-select |
-| DV-132 | DVF-1.3 |   | Early in a long Claude Code session, the agent wrongly concluded that a helper named parse_ledger_v2 exists an… |   |
-| DV-134 | DVF-1.3 |   | A due-diligence pipeline runs three subagents in parallel: one extracts a target company's financial statement… |   |
-| DV-136 | DVF-1.3 |   | To save input tokens, a developer's tool-use loop strips thinking blocks from Claude's earlier assistant turns… | volatile: check docs |
-| DV-137 | DVF-1.3 |   | An operations team runs incident investigations on Claude Managed Agents. When an engineer sends a follow-up q… | volatile: check docs |
-| DV-399 | DVF-1.3 |   | Your production support agent calls a billing lookup tool on each customer request. Last night the tool return… |   |
+| DV-067 | DVF-1.3 |   | A vendor-shortlist request ran for about ninety tool calls, and the final report ignores the budget ceiling th… | placed |
+| DV-127 | DVF-1.3 |   | The orchestrator fans out four subagents in parallel to draft the report, giving each a list of subtopics to c… | placed |
+| DV-129 | DVF-1.3 | py | A search subagent's custom loop sometimes ends a task right after Claude says what it is about to do, without … | placed; volatile: check docs |
+| DV-130 | DVF-1.3 | multi | You are reviewing traces from runs whose reports get worse as the runs get longer. Which TWO findings point to… | placed; multi-select |
+| DV-134 | DVF-1.3 |   | For due-diligence requests, the orchestrator runs three subagents in parallel: one extracts a target company's… | placed |
+| DV-136 | DVF-1.3 |   | To save input tokens, the orchestrator's tool-use loop strips thinking blocks from Claude's earlier assistant … | placed; volatile: check docs |
+| DV-252 | DVF-5.2 DVF-5.3 |   | Your research system uses a large-tier orchestrator that dispatches subagents to read sources and extract figu… | placed |
+| DV-399 | DVF-1.3 |   | Each search subagent calls a filings lookup tool for its sources. Last night the tool returned errors for seve… | placed |
+| DV-336 | DVF-7.1 | exhibit | A research subagent can fetch web pages, query the internal CRM and post to Slack. The trace shown came from a… | placed |
 
 ### Claude Code rollout (`cc-governance`)
 
@@ -269,17 +265,20 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-447 | DVF-7.2 | py | A support engineer reports that a Claude Agent SDK PreToolUse hook meant to block all gizmo stock lookups pass… | re-homed from sdk-agent; volatile: check docs |
-| DV-030 | DVF-3.1 |   | A developer wants Claude Code to run the repository's watch-mode test command without asking each time, but on… |   |
-| DV-071 | DVF-3.1 |   | A monorepo's root CLAUDE.md says to use npm. packages/web/CLAUDE.md says that package uses pnpm. A developer s… | volatile: check docs |
-| DV-206 | DVF-3.1 |   | A fintech team's shared settings allow Bash(npm run test*) so Claude can run the test suite with any arguments… | volatile: check docs |
-| DV-207 | DVF-3.1 |   | A developer keeps personal notes for one client project, such as her sandbox URLs and seeded test accounts, in… | volatile: check docs |
-| DV-340 | DVF-7.2 |   | A security team wants every developer's Claude Code to be unable to read .env files or the secrets/ directory,… | volatile: check docs |
-| DV-460 | DVF-3.1 |   | Our five-person team maintains a production payments service, and every engineer runs Claude Code against the … |   |
-| DV-461 | DVF-3.1 |   | A platform team uses Claude Code to help maintain a shared production repository. Prompts from developers some… | volatile: check docs |
-| DV-463 | DVF-3.1 |   | Our platform team runs a production release process, and each engineer currently asks Claude to walk through t… |   |
-| DV-464 | DVF-3.1 |   | A backend engineer on a shared service repository needs one Claude Code permission adjusted for her own work o… | volatile: check docs |
-| DV-205 | DVF-3.1 | exhibit | A platform lead wants every developer on a retail team to run Claude Code in auto mode by default. She commits… | volatile: check docs |
+| DV-466 | DVF-3.2 | exhibit | One team runs Claude Code on its repository in acceptEdits mode, and the agent must never modify secrets.txt. … | placed; volatile: check docs |
+| DV-030 | DVF-3.1 |   | An engineer wants Claude Code to run one repository's watch-mode test command without asking each time, but on… | placed |
+| DV-071 | DVF-3.1 |   | One team's monorepo has a root CLAUDE.md that says to use npm, while packages/web/CLAUDE.md says that package … | placed; volatile: check docs |
+| DV-159 | DVF-2.3 |   | An engineer set "model": "claude-opus-5-5" in ~/.claude/settings.json. In one repository, Claude Code keeps st… | placed; volatile: check docs |
+| DV-160 | DVF-2.3 |   | Security must stop Claude Code from running curl or wget on any of the 400 engineers' machines. The rule has t… | placed; volatile: check docs |
+| DV-164 | DVF-2.3 |   | An engineer created .claude/settings.local.json by hand to hold personal allow rules, including Bash(rm -rf bu… | placed; volatile: check docs |
+| DV-206 | DVF-3.1 |   | A team's shared project settings allow Bash(npm run test*) so Claude can run the test suite with any arguments… | placed; volatile: check docs |
+| DV-207 | DVF-3.1 |   | An engineer keeps personal notes for one repository, such as her sandbox URLs and seeded test accounts, in a g… | placed; volatile: check docs |
+| DV-340 | DVF-7.2 |   | Security wants every engineer's Claude Code to be unable to read .env files or the secrets/ directory, and una… | placed; volatile: check docs |
+| DV-460 | DVF-3.1 |   | Every engineer on one team runs Claude Code against the same service repository. The team wants each engineer'… | placed |
+| DV-461 | DVF-3.1 |   | Engineers on one team sometimes ask Claude Code to clean up branch history in a shared production repository. … | placed; volatile: check docs |
+| DV-464 | DVF-3.1 |   | A backend engineer needs one Claude Code permission adjusted for her own work in a single service repository, … | placed; volatile: check docs |
+| DV-205 | DVF-3.1 | exhibit | A team lead wants every engineer on her team to run Claude Code in auto mode by default. She commits the file … | placed; volatile: check docs |
+| DV-343 | DVF-7.2 | exhibit | One team wants Claude Code to push freely to feature branches but never to main. Its lead wrote the settings s… | placed; volatile: check docs |
 
 ### Team workflows in Claude Code (`cc-extend`)
 
@@ -287,17 +286,19 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-074 | DVF-3.2 | exhibit | A platform team packaged a /release skill, a release-reviewer subagent and a lint hook as a Claude Code plugin… | volatile: check docs |
+| DV-055 | DVF-7.2 | exhibit | One of your teams added the hook shown to stop Claude Code from running recursive deletes in its repository. W… | placed |
+| DV-074 | DVF-3.2 | exhibit | Your team packaged a /release skill, a release-reviewer subagent and a lint hook as a Claude Code plugin, laid… | placed; volatile: check docs |
 | DV-209 | DVF-3.2 | exhibit | Your team wrote the deploy-staging skill shown. Developers report that when they mention staging in passing, f… | placed; volatile: check docs |
-| DV-466 | DVF-3.2 | exhibit | Your team runs Claude Code on a production repository in acceptEdits mode, and the project must never let the … | volatile: check docs |
-| DV-075 | DVF-3.2 |   | A team turned its flaky-test investigation procedure into a Claude Code skill. The procedure reads dozens of C… | volatile: check docs |
-| DV-076 | DVF-3.2 |   | A repository's CLAUDE.md has grown to 900 lines. Much of it is Terraform conventions that matter only under in… | volatile: check docs |
-| DV-210 | DVF-3.2 |   | A team packaged its 1,800-line API style guide as a Claude Code skill so Claude applies it when writing endpoi… | volatile: check docs |
-| DV-212 | DVF-3.2 |   | A platform group publishes an internal plugin, acme-standards, from a company marketplace hosted in a private … | volatile: check docs |
-| DV-213 | DVF-3.2 |   | An SRE team's incident-response skill has grown to 2,400 lines because its SKILL.md now contains the full runb… | volatile: check docs |
-| DV-465 | DVF-3.2 |   | A production coding agent in our payments service uses a Claude Code deny rule that should block writes to the… |   |
+| DV-026 | DVF-2.3 |   | Six of the studio's game repositories each carry a copied .claude directory with the same slash commands, skil… | placed |
+| DV-075 | DVF-3.2 |   | One team turned its weekly asset-check investigation into a Claude Code skill. The procedure reads dozens of b… | placed; volatile: check docs |
+| DV-076 | DVF-3.2 |   | A game repository's CLAUDE.md has grown to 900 lines. Much of it is shader conventions that matter only under … | placed; volatile: check docs |
+| DV-210 | DVF-3.2 |   | A team packaged its 1,800-line gameplay scripting style guide as a Claude Code skill so Claude applies it when… | placed; volatile: check docs |
+| DV-212 | DVF-3.2 |   | Your team publishes an internal plugin, tidewater-standards, from a company marketplace hosted in a private Gi… | placed; volatile: check docs |
+| DV-213 | DVF-3.2 |   | The live-operations team's incident-response skill has grown to 2,400 lines because its SKILL.md now contains … | placed; volatile: check docs |
+| DV-463 | DVF-3.1 |   | Each game team asks Claude to walk through the same multi-step build-release checklist in chat, so the steps v… | placed |
 | DV-216 | DVF-3.2 |   | Your team set context: fork on its draft-release-notes skill so that reading commits would not clutter the mai… | placed; volatile: check docs |
-| DV-214 | DVF-3.2 |   | A database engineer wants a migration-reviewer that she can hand schema migrations to in any repository she wo… | volatile: check docs |
+| DV-304 | DVF-6.1 |   | A developer asks Claude Code to fix a small bug in a save-retry helper inside the studio's monorepo of 4,000 f… | placed |
+| DV-214 | DVF-3.2 |   | A backend engineer wants a migration-reviewer that she can hand database schema migrations to in any repositor… | placed; volatile: check docs |
 
 ### Claude Code in CI (`cc-headless`)
 
@@ -305,13 +306,17 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-157 | DVF-2.3 |   | An open-source project runs claude -p in CI to triage pull requests, including those from first-time contribut… | re-homed from release-config; volatile: check docs |
-| DV-161 | DVF-2.3 |   | A platform team ships a deploy-tools Claude Code plugin that depends on its secrets-vault plugin, declared und… | re-homed from release-config; volatile: check docs |
-| DV-462 | DVF-3.1 |   | Your team's CI pipeline runs claude -p as a nightly production job that triages newly opened GitHub issues and… | volatile: check docs |
-| DV-162 | DVF-2.3 | exhibit | A team pins "model": "claude-sonnet-5-5" in the committed .claude/settings.json, and local runs behave as expe… | re-homed from release-config; volatile: check docs |
-| DV-072 | DVF-3.1 |   | A CI job runs Claude Code headless to fix lint errors on a pull request. It must be able to edit files and run… | volatile: check docs |
-| DV-203 | DVF-3.1 | multi | A nightly CI runner starts several Claude Code jobs at the same time in the same checkout directory, one per f… | multi-select; volatile: check docs |
-| DV-031 | DVF-3.1 |   | A script runs Claude Code non-interactively and wants to show progress to the user as tokens are generated, ra… | volatile: check docs |
+| DV-158 | DVF-2.3 | exhibit | A nightly pipeline run invokes claude -p "Run the tests and fix any failures" with --output-format json on Cla… | placed; volatile: check docs |
+| DV-153 | DVF-2.2 |   | To add guidance on how fixes must treat test assertions, an engineer passed it with --system-prompt. Fix runs … | placed; volatile: check docs |
+| DV-157 | DVF-2.3 |   | The repository is public, and the triage job also runs claude -p on pull requests from outside contributors' f… | placed; volatile: check docs |
+| DV-161 | DVF-2.3 |   | The CI job loads your deploy-tools Claude Code plugin, which depends on your secrets-vault plugin, declared un… | placed; volatile: check docs |
+| DV-339 | DVF-7.2 |   | To stop the CI runs from deleting files outside the repository checkout, you added deny rules for Bash(rm -rf … | placed; volatile: check docs |
+| DV-462 | DVF-3.1 |   | Alongside test triage, the pipeline runs claude -p as a nightly job that triages newly opened GitHub issues an… | placed; volatile: check docs |
+| DV-465 | DVF-3.2 |   | The pipeline's Claude Code settings include a deny rule that should block writes to the config directory. The … | placed |
+| DV-031 | DVF-3.1 |   | Engineers watching a triage job want its CI log to show progress as tokens are generated, rather than one bloc… | placed; volatile: check docs |
+| DV-162 | DVF-2.3 | exhibit | The team pins "model": "claude-sonnet-5-5" in the committed .claude/settings.json, and local runs behave as ex… | placed; volatile: check docs |
+| DV-072 | DVF-3.1 |   | The fix job must be able to edit files and run npm test, must never wait for an approval prompt, and must not … | placed; volatile: check docs |
+| DV-203 | DVF-3.1 | multi | The nightly run starts several Claude Code jobs at the same time in the same checkout directory, one per flaky… | placed; multi-select; volatile: check docs |
 
 ### Model upgrade evaluation (`model-upgrade-eval`)
 
@@ -319,16 +324,16 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-221 | DVF-4.1 | exhibit | A team compares two prompts for a contract-risk flagger on its 40-item eval set. The results are shown. The pr… |   |
-| DV-225 | DVF-4.1 | exhibit | A travel company's support classifier must keep accuracy at 85% or higher in every supported language under a … |   |
-| DV-079 | DVF-4.1 |   | A Claude classifier routes support tickets, and about 2% of tickets are fraud reports that must reach the frau… |   |
-| DV-218 | DVF-4.1 |   | A team improving a customer-intent classifier copied forty of the hardest items from its 300-item golden set i… |   |
-| DV-222 | DVF-4.1 |   | An internal benefits assistant answers employee questions from retrieved policy passages. Its end-to-end accur… |   |
-| DV-248 | DVF-5.2 |   | A newer model release is available, and a team's production claims-intake assistant runs on the current one. T… |   |
-| DV-217 | DVF-4.1 |   | A legal-tech team evaluates a clause extractor that returns twelve fields per contract as JSON. Their eval mar… |   |
-| DV-220 | DVF-4.1 |   | A scheduling agent books meetings through a create_event tool. The team's stated quality goal is that the agen… |   |
-| DV-223 | DVF-4.1 | multi | A health-insurance company is building a golden set to evaluate a Claude assistant that suggests billing codes… | multi-select |
-| DV-078 | DVF-4.1 |   | A team is building a golden set to evaluate an invoice-extraction feature before every prompt or model change.… |   |
+| DV-221 | DVF-4.1 | exhibit | You compare the current and newer models as the contract-risk flagger on its 40-item eval set. The results are… | placed |
+| DV-225 | DVF-4.1 | exhibit | Lumen's contract with its largest client requires clause-classification accuracy of 85% or higher in every sup… | placed |
+| DV-042 | DVF-5.2 |   | While evaluating the newer model, you change only the model ID in the drafting service, and its requests start… | placed |
+| DV-079 | DVF-4.1 |   | Lumen's review feature flags high-risk clauses, such as uncapped indemnities, which make up about 2% of the cl… | placed |
+| DV-218 | DVF-4.1 |   | While adapting the clause classifier's prompt to the newer model, a teammate copied forty of the hardest items… | placed |
+| DV-248 | DVF-5.2 |   | Production runs on the current model. Lumen's assistant extracts clause fields, decides when to escalate a dra… | placed |
+| DV-217 | DVF-4.1 |   | To compare the models, your eval scores the clause extractor, which returns twelve fields per contract as JSON… | placed |
+| DV-078 | DVF-4.1 |   | Before the switch, you are building a golden set to compare the current and newer models on clause extraction,… | placed |
+| DV-220 | DVF-4.1 |   | Lumen's drafting agent adds clauses through an insert_clause tool. Reviewers rely on one rule: the agent never… | placed |
+| DV-223 | DVF-4.1 | multi | You are building the golden set for Lumen's review feature, which flags missing or nonstandard terms in client… | placed; multi-select |
 
 ### Support quality judge (`judge-calibration`)
 
@@ -336,12 +341,11 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-077 | DVF-4.1 |   | A team uses Claude as an LLM judge to score support replies for empathy on a 1-to-5 scale. After a prompt chan… |   |
-| DV-219 | DVF-4.1 | multi | A team compares an old and a new meeting summarizer by showing Claude both summaries side by side and asking w… | multi-select |
-| DV-224 | DVF-4.1 |   | A team uses Claude to judge its onboarding chatbot's replies for helpfulness on a 1-to-10 scale. Almost every … |   |
-| DV-226 | DVF-4.1 |   | A team keeps the prompt templates and model settings for its contract summarizer in the application repository… | re-homed from model-upgrade-eval |
-| DV-436 | DVF-4.1 |   | Your team runs a support-ticket triage service that assigns each incoming ticket exactly one label from a fixe… |   |
-| DV-080 | DVF-4.1 | multi | A refund agent's prompt and model are changed often. The team wants a regression suite that runs on every chan… | re-homed from model-upgrade-eval; multi-select |
+| DV-077 | DVF-4.1 |   | After a change to the assistant's prompt, the nightly judge's average empathy score rose from 3.1 to 4.2 on a … | placed |
+| DV-219 | DVF-4.1 | multi | To compare the current assistant with a revised version, the judge sees both versions' replies to the same cus… | placed; multi-select |
+| DV-224 | DVF-4.1 |   | The nightly judge scores the assistant's replies for helpfulness on a 1-to-10 scale. Almost every score lands … | placed |
+| DV-436 | DVF-4.1 |   | The assistant also tags each conversation with exactly one label from a fixed set of twelve issue categories, … | placed |
+| DV-080 | DVF-4.1 | multi | The support assistant can call issue_refund for faulty appliances, and its prompt and model change often. You … | placed; multi-select |
 
 ### Grocery assistant incidents (`prod-failures`)
 
@@ -349,18 +353,19 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-440 | DVF-4.2 | py | An eval dashboard reports a 100% pass rate for a new model, but support tickets say users are getting unusable… |   |
-| DV-032 | DVF-4.2 | exhibit | A user asked the agent to update a shipping address. The agent replied that it had done so, but the database s… |   |
-| DV-227 | DVF-4.2 | exhibit | A meal-planning assistant is told early in each chat about the user's allergies. In long chats it starts sugge… | volatile: check docs |
-| DV-033 | DVF-4.2 | exhibit | A pipeline asks Claude for a JSON report and parses the result. About 2% of runs fail to parse. The log excerp… |   |
-| DV-235 | DVF-4.2 | exhibit | A research agent sometimes calls the same search tool fifteen or more times in a row with nearly identical que… |   |
-| DV-083 | DVF-4.2 |   | Under load, a retrieval-backed assistant occasionally answers one customer using another customer's account no… |   |
-| DV-230 | DVF-4.2 |   | A citizen-services chatbot answered "Section 14.3 of the parking code allows overnight parking on Elm Street" … |   |
-| DV-231 | DVF-4.2 |   | A warehouse agent calls list_open_orders, which returns about 600 rows. Users report the agent sometimes cites… |   |
-| DV-232 | DVF-4.2 | py | An account-servicing agent can ask for several get_balance calls in one response. Users with several accounts … |   |
-| DV-234 | DVF-4.2 |   | A pharmacy chat app on a current Claude model occasionally shows users an empty reply bubble, and the server l… | volatile: check docs |
-| DV-236 | DVF-4.2 |   | A clinic's booking agent occasionally sends patients two identical confirmation emails. The trace for one case… |   |
-| DV-237 | DVF-4.2 | multi | A due-diligence summarizer receives five documents per request, pasted one after another into a single text bl… | multi-select; volatile: check docs |
+| DV-393 | DVF-2.1 | py | The cart builder calls the Messages API and turns each free-text reply into a dict with a helper. In staging i… | placed |
+| DV-440 | DVF-4.2 | py | The eval dashboard reports a 100% pass rate for the model the assistant moved to last week, but customer repor… | placed |
+| DV-032 | DVF-4.2 | exhibit | A customer asked the assistant to change the delivery address on an order. The assistant replied that it had d… | placed |
+| DV-227 | DVF-4.2 | exhibit | Customers often mention allergies early in a chat. In long chats the assistant starts adding products that con… | placed; volatile: check docs |
+| DV-033 | DVF-4.2 | exhibit | The assistant returns each finished cart as JSON, which the app parses. About 2% of carts fail to parse. The l… | placed |
+| DV-235 | DVF-4.2 | exhibit | The assistant sometimes calls the same search tool fifteen or more times in a row with nearly identical querie… | placed |
+| DV-083 | DVF-4.2 |   | Under load, the assistant occasionally builds one customer's cart from another customer's order history. The t… | placed |
+| DV-128 | DVF-1.3 |   | The shopping assistant uses the memory tool so it can remember customer preferences between conversations. The… | placed; volatile: check docs |
+| DV-232 | DVF-4.2 | py | The assistant can ask for several get_price calls in one response. Customers who ask about several items repor… | placed |
+| DV-234 | DVF-4.2 |   | The app occasionally shows customers an empty reply bubble, and the server logs an exception at response.conte… | placed; volatile: check docs |
+| DV-236 | DVF-4.2 |   | Customers occasionally receive two identical order-confirmation emails. The trace for one case shows the send_… | placed |
+| DV-230 | DVF-4.2 |   | A customer asked whether late deliveries are refunded, and the assistant answered "Section 14.3 of the deliver… | placed |
+| DV-231 | DVF-4.2 |   | For broad requests such as "pasta," the assistant calls search_products, which returns about 600 rows. Custome… | placed |
 
 ### Real-time translation tiers (`tier-selection`)
 
@@ -368,18 +373,14 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-246 | DVF-5.2 | exhibit | A reinsurance firm runs an overnight job that classifies treaty clauses into risk categories. There is no late… |   |
-| DV-037 | DVF-5.2 |   | During a busy afternoon, an application's logs show bursts of HTTP 529 overloaded_error responses. The team's … | volatile: check docs |
-| DV-042 | DVF-5.2 |   | After changing only the model ID to a newer release, a service's requests start failing with 400 invalid_reque… |   |
-| DV-240 | DVF-5.1 DVF-5.2 |   | A legal-research tool moved from Claude Opus 5 to Claude Opus 5.5 by changing only the model ID; its requests … | volatile: check docs |
-| DV-244 | DVF-5.1 DVF-5.2 |   | A team moved its email-triage route from Claude Opus 4.8 to Claude Opus 5 by changing only the model ID. The r… | volatile: check docs |
-| DV-249 | DVF-5.2 | multi | A team is moving an integration from Claude Opus 5 to Claude Opus 5.5. A classification route sends thinking: … | multi-select; volatile: check docs |
-| DV-250 | DVF-5.2 |   | A code-review product runs on Claude Opus 5.5 and streams long reviews of large pull requests. Users say the f… | volatile: check docs |
-| DV-251 | DVF-5.2 DVF-5.1 | multi | After a model upgrade, a retail app's product-question answers became noticeably longer, and the mobile UI now… | multi-select; volatile: check docs |
-| DV-252 | DVF-5.2 DVF-5.3 |   | A market-research agent uses a large-tier orchestrator that dispatches subagents to read filings and extract f… |   |
-| DV-377 | DVF-5.1 |   | Your team runs a production classifier that labels short support tickets at 100,000 a day. In testing, Haiku 5… | re-homed from generation-behavior; volatile: check docs |
-| DV-380 | DVF-5.2 |   | Your team runs a customer-facing billing assistant in production. Users in the support portal report that aski… | volatile: check docs |
-| DV-247 | DVF-5.2 |   | A telecom's support chat must keep resolution quality at 93% or higher, and finance wants the monthly model bi… |   |
+| DV-246 | DVF-5.2 | exhibit | Your legal-text flow translates retailers' return and warranty clauses, and latency is not a constraint on thi… | placed |
+| DV-240 | DVF-5.1 DVF-5.2 |   | Your legal-text flow moved from Claude Opus 5 to Claude Opus 5.5 by changing only the model ID; its requests n… | placed; volatile: check docs |
+| DV-244 | DVF-5.1 DVF-5.2 |   | One of your chat flows moved from Claude Opus 4.8 to Claude Opus 5 by changing only the model ID. Its requests… | placed; volatile: check docs |
+| DV-249 | DVF-5.2 | multi | You are moving two routes from Claude Opus 5 to Claude Opus 5.5. A language-detection route sends thinking: {"… | placed; multi-select; volatile: check docs |
+| DV-250 | DVF-5.2 |   | Your legal-text flow runs on Claude Opus 5.5 and streams long translations of retailers' terms and conditions.… | placed; volatile: check docs |
+| DV-377 | DVF-5.1 |   | A classifier labels the language of each incoming chat message, about 100,000 a day. In testing, Haiku 5.5 alr… | placed; volatile: check docs |
+| DV-419 | DVF-2.1 |   | Every live chat translation must come back within two seconds of the customer's message. Finance asks whether … | placed; volatile: check docs |
+| DV-247 | DVF-5.2 |   | Translation quality must stay at 93% or higher, and finance wants the monthly model bill cut to no more than 4… | placed |
 
 ### API cost review (`cost-review`)
 
@@ -387,18 +388,21 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-254 | DVF-5.3 | py | An HR assistant sends 14 tool definitions and a 5,000-token system prompt with every request, with a cache bre… | volatile: check docs |
-| DV-412 | DVF-5.3 | py | A support bot builds its system prompt on every request. The prompt includes a cached handbook and the current… |   |
-| DV-038 | DVF-5.3 | exhibit | A batch script retries every 429 response after waiting for the retry-after header, defaulting to 30 seconds w… | volatile: check docs |
-| DV-085 | DVF-5.3 | exhibit | A chat assistant caches its 3,000-token system prompt with one breakpoint. Conversations often run 40 turns. U… | volatile: check docs |
-| DV-044 | DVF-5.3 |   | An internal analyst tool sends a 20,000-token reference document with each question. Analysts ask a question r… | volatile: check docs |
-| DV-256 | DVF-5.3 | multi | A training company runs a nightly job that grades 50,000 short learner essays with the same 10,000-token rubri… | multi-select; volatile: check docs |
-| DV-258 | DVF-5.3 |   | A DevOps agent investigates incidents by calling a fetch_logs tool, which returns up to 50,000 tokens of raw l… |   |
-| DV-260 | DVF-5.3 |   | A shopping assistant builds each request as: a short system prompt, then the user's profile (about 400 tokens,… | volatile: check docs |
-| DV-409 | DVF-5.3 |   | Our production customer-support chat app re-sends the full, growing conversation to the model on every turn, a… | volatile: check docs |
-| DV-410 | DVF-5.3 |   | Your production support assistant sends the same 3,000-token system prefix about every 20 minutes, and prompt … | volatile: check docs |
-| DV-421 | DVF-5.3 |   | Our production document-summarization service must stay within a fixed monthly Claude API spend. A new batch j… | volatile: check docs |
-| DV-257 | DVF-5.3 | exhibit | A team on Claude Sonnet 4.6 sends a 20,000-token shared prefix at the start of about 1,000 requests per hour, … | volatile: check docs |
+| DV-254 | DVF-5.3 | py | The dashboard-builder feature sends 14 tool definitions and a 5,000-token system prompt with every request, wi… | placed; volatile: check docs |
+| DV-412 | DVF-5.3 | py | The client onboarding bot builds its system prompt on every request. The prompt includes a cached handbook and… | placed |
+| DV-038 | DVF-5.3 | exhibit | The nightly report job retries every 429 response after waiting for the retry-after header, defaulting to 30 s… | placed; volatile: check docs |
+| DV-085 | DVF-5.3 | exhibit | The chat assistant caches its 3,000-token system prompt with one breakpoint. Conversations often run 40 turns.… | placed; volatile: check docs |
+| DV-139 | DVF-2.1 | exhibit | The product-docs assistant sends a 30,000-token system prompt of documentation with every request, marked with… | placed; volatile: check docs |
+| DV-253 | DVF-5.3 | exhibit | Nightly report generation writes a long report per account, and results are needed by 8 a.m. The usage export … | placed; volatile: check docs |
+| DV-044 | DVF-5.3 |   | The long-document analyst sends a 20,000-token reference document with each question. Analysts ask a question … | placed; volatile: check docs |
+| DV-149 | DVF-2.2 |   | The long-document analyst turned on automatic prompt caching with a single top-level cache_control field, and … | placed; volatile: check docs |
+| DV-256 | DVF-5.3 | multi | The nightly report generation writes 50,000 short client reports, and each request begins with the same 10,000… | placed; multi-select; volatile: check docs |
+| DV-260 | DVF-5.3 |   | The in-app help assistant builds each request as: a short system prompt, then the user's profile (about 400 to… | placed; volatile: check docs |
+| DV-383 | DVF-2.1 |   | The chat assistant returns answers of a few paragraphs to analysts who watch them appear, and nightly report g… | placed; volatile: check docs |
+| DV-409 | DVF-5.3 |   | The chat assistant re-sends the full, growing conversation to the model on every turn, and the usage export sh… | placed; volatile: check docs |
+| DV-410 | DVF-5.3 |   | An internal metrics-explainer feature sends the same 3,000-token system prefix about every 20 minutes, and pro… | placed; volatile: check docs |
+| DV-421 | DVF-5.3 |   | After the bill doubled, finance set a fixed monthly Claude API spend. A one-off batch job that runs the long-d… | placed; volatile: check docs |
+| DV-257 | DVF-5.3 | exhibit | One feature in the usage export runs on Claude Sonnet 4.6 and sends a 20,000-token shared prefix at the start … | placed; volatile: check docs |
 
 ### Inconsistent generations (`generation-behavior`)
 
@@ -406,17 +410,15 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-376 | DVF-2.1 | py | A support-summary service in production uses a helper that resumes replies cut off at the token limit. After t… | volatile: check docs |
-| DV-382 | DVF-5.1 | py | A support-triage service calls the Claude API to classify each ticket into one lowercase word. After the anthr… | volatile: check docs |
-| DV-417 | DVF-2.1 | py | Your team's support summarizer service builds requests for a deep-reasoning mode. After the service moved to a… | drill twin dv-v2-06 (0.80): keep one, retire the other; volatile: check docs |
-| DV-139 | DVF-2.1 | exhibit | A support assistant sends a 30,000-token system prompt of product documentation with every request, marked wit… | volatile: check docs |
-| DV-241 | DVF-5.1 | exhibit | A compliance tool asks a current Claude model to assess a vendor contract in detail at high effort. Many respo… | volatile: check docs |
-| DV-036 | DVF-5.1 |   | A developer sends a 900-page contract plus instructions in one request and receives an error saying the input … |   |
-| DV-039 | DVF-5.1 |   | A browser-based chat UI must show Claude's reply word by word as it is generated. A front-end developer propos… |   |
-| DV-084 | DVF-5.1 |   | A ticket-routing route runs on a current Claude model with adaptive thinking. Accuracy on the team's eval set … | volatile: check docs |
-| DV-238 | DVF-5.1 |   | A document-QA service guards its requests by estimating tokens as characters divided by four and rejecting any… | volatile: check docs |
-| DV-239 | DVF-5.1 |   | A team ported its regression harness for a product-description generator to Claude Sonnet 5.5. The harness sen… | volatile: check docs |
-| DV-242 | DVF-5.1 |   | A coaching app keeps one long-running conversation per client, often hundreds of turns over months. Recent req… | volatile: check docs |
+| DV-376 | DVF-2.1 | py | Your quiz service uses a helper that resumes explanations cut off at the token limit. After you moved to a new… | placed; volatile: check docs |
+| DV-382 | DVF-5.1 | py | A step that labels each generated question's difficulty with one lowercase word calls the Claude API. After th… | placed; volatile: check docs |
+| DV-417 | DVF-2.1 | py | Your explanation service builds requests for a deep-reasoning mode used on harder material. After it moved to … | placed; volatile: check docs |
+| DV-241 | DVF-5.1 | exhibit | Explanation requests send a chapter of course material and ask a current Claude model to work through its hard… | placed; volatile: check docs |
+| DV-036 | DVF-5.1 |   | An author submits a 900-page textbook with instructions to generate a quiz, and the request fails with an erro… | placed |
+| DV-084 | DVF-5.1 |   | Your route that tags each generated question with a topic runs on a current Claude model with adaptive thinkin… | placed; volatile: check docs |
+| DV-238 | DVF-5.1 |   | Your request builder guards each request by estimating tokens as characters divided by four and rejecting anyt… | placed; volatile: check docs |
+| DV-239 | DVF-5.1 |   | You ported the quiz generator's regression harness to Claude Sonnet 5.5. The harness sends temperature: 0 so t… | placed; volatile: check docs |
+| DV-380 | DVF-5.2 |   | Course authors report that running the same quiz request twice often produces explanations with different word… | placed; volatile: check docs |
 | DV-371 | DVF-2.1 |   | Some longer quizzes in production stop mid-sentence. You have the raw API response for one in hand and must de… | placed |
 
 ### Long-running ops agent (`long-session`)
@@ -425,19 +427,19 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-308 | DVF-6.1 | exhibit | A claims-assistant agent's average input grows from about 12,000 tokens on its first turn to 140,000 by turn 3… |   |
-| DV-453 | DVF-6.1 | py | Your support assistant runs on Claude and sends a rolling window of recent conversation to the Messages API to… |   |
-| DV-301 | DVF-6.1 | exhibit | A site-reliability agent investigates paging alerts. It calls get_service_config once at the start of each inv… | volatile: check docs |
-| DV-045 | DVF-6.1 |   | A long-running coding agent works well for the first hour, then starts repeating steps and forgetting decision… |   |
-| DV-304 | DVF-6.1 |   | A developer asks Claude Code to fix a small bug in a payment-retry helper inside a monorepo of 4,000 files. Be… |   |
-| DV-305 | DVF-6.1 |   | A legal-operations team uses one long conversation to review 40 supplier contracts in sequence, pasting each c… |   |
-| DV-306 | DVF-6.1 | multi | An agent migrates a large codebase from one ORM to another over several hours, and the team supplies a custom … | multi-select; volatile: check docs |
-| DV-307 | DVF-6.1 |   | A data-cleaning agent runs unattended overnight for about eight hours and passes through several compactions. … |   |
-| DV-448 | DVF-6.1 |   | Our customer support agent runs as one long session, and after many turns it starts ignoring instructions give… | volatile: check docs |
-| DV-449 | DVF-6.1 |   | Your production support agent's conversation history has grown past the context budget, and most of the tokens… | volatile: check docs |
-| DV-450 | DVF-6.1 |   | A customer support assistant built on Claude is handling a session in which the user was troubleshooting a log… |   |
-| DV-451 | DVF-6.1 |   | Your support team runs a ticket classifier in production, and it keeps labeling password reset requests as tec… |   |
-| DV-452 | DVF-6.1 |   | Our production support triage bot pulls customer tickets and summarizes them for human agents. Some tickets co… |   |
+| DV-453 | DVF-6.1 | py | To control token costs, the agent sends a rolling window of recent conversation to the Messages API. The trim_… | placed |
+| DV-301 | DVF-6.1 | exhibit | The agent calls get_service_config once at the start of each ticket (about 2,000 tokens) and fetch_logs dozens… | placed; volatile: check docs |
+| DV-308 | DVF-6.1 | exhibit | The agent's input grows from about 12,000 tokens on its first turn to 140,000 by turn 30. Analysis shows that … | placed |
+| DV-045 | DVF-6.1 |   | The agent works well for the first hour of a session, then starts repeating steps and forgetting decisions. It… | placed |
+| DV-132 | DVF-1.3 |   | Early in a long session, the agent wrongly concluded that a runbook script named rotate_certs_v2 exists and wr… | placed |
+| DV-242 | DVF-5.1 |   | The ops agent keeps one conversation per incident, and the longest sessions run for hours. Requests in those s… | placed; volatile: check docs |
+| DV-258 | DVF-5.3 |   | The ops agent investigates incidents by calling a fetch_logs tool, which returns up to 50,000 tokens of raw lo… | placed |
+| DV-305 | DVF-6.1 |   | In one session the agent works through 40 unrelated disk-alert tickets in sequence. Later write-ups increasing… | placed |
+| DV-306 | DVF-6.1 | multi | You supply a custom summarization prompt for the agent's compaction. After each compaction, the agent has rewo… | placed; multi-select; volatile: check docs |
+| DV-307 | DVF-6.1 |   | Some nights the agent runs unattended for about eight hours on a queue of patching tickets and passes through … | placed |
+| DV-449 | DVF-6.1 |   | The agent's conversation history has grown past the context budget, and most of the tokens come from old tool … | placed; volatile: check docs |
+| DV-450 | DVF-6.1 |   | The agent has just closed a ticket about a failing DNS record, and the next ticket in its queue is an unrelate… | placed |
+| DV-448 | DVF-6.1 |   | Late in long sessions, the agent ignores rules it was given at the start, and each step takes noticeably longe… | placed; volatile: check docs |
 
 ### HR policy assistant (`prompt-revision`)
 
@@ -445,18 +447,18 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-048 | DVF-6.2 |   | A prompt template wraps user-submitted text in and tags. Some submissions contain the literal text followed by… |   |
-| DV-049 | DVF-6.2 |   | An agent has a schedule_meeting tool. The rule "start_time must be an ISO 8601 timestamp with a timezone offse… | drill twin dvx-044 (0.71): keep one, retire the other |
-| DV-228 | DVF-4.2 |   | An electrical-equipment maker runs a support assistant for licensed electricians. It declines a noticeable sha… | re-homed from prod-failures |
-| DV-313 | DVF-6.2 |   | A product-description writer uses a single example in its prompt: a 60-word description of a stainless-steel w… |   |
-| DV-437 | DVF-4.2 |   | Our support-triage assistant is evaluated against a golden set of six questions before each release. The team … | re-homed from prod-failures |
-| DV-229 | DVF-4.2 | exhibit | A loan-document classifier runs on three application pods behind a load balancer. QA reports that the same doc… | re-homed from prod-failures |
-| DV-316 | DVF-6.2 | exhibit | An internal tool summarizes engineering incident reports for executives using the prompt shown. Executive revi… |   |
-| DV-309 | DVF-6.2 |   | A help-desk classifier routes tickets to billing or account queues. The regression eval showed 9 percent of bi… |   |
-| DV-310 | DVF-6.2 |   | A SaaS company's support assistant serves many tenants. Each tenant's rules, such as 'Never discuss competitor… |   |
-| DV-311 | DVF-6.2 |   | A newsletter generator's prompt is written as a long markdown document with headers and bullet lists, and it i… |   |
-| DV-312 | DVF-6.2 | multi | Three weeks ago a team fixed a prompt failure in which the assistant quoted prices in the wrong currency for E… | multi-select |
-| DV-314 | DVF-6.2 |   | A news-summarization service passes scraped article HTML, converted to text, straight into its prompt. Evals s… |   |
+| DV-048 | DVF-6.2 |   | Employees can paste a document, such as an offer letter, for the assistant to explain, and your prompt templat… | placed |
+| DV-049 | DVF-6.2 |   | The assistant can book time with an HR adviser through a schedule_meeting tool. The rule "start_time must be a… | placed |
+| DV-228 | DVF-4.2 |   | The assistant serves HR staff and people managers, and its system prompt only says "You are a helpful assistan… | placed |
+| DV-251 | DVF-5.2 DVF-5.1 | multi | After a model upgrade, the HR policy assistant's answers became noticeably longer, and the mobile view of the … | placed; multi-select; volatile: check docs |
+| DV-313 | DVF-6.2 |   | Your prompt uses a single example answer: a 60-word reply about vacation carryover that opens with 'Great news… | placed |
+| DV-437 | DVF-4.2 |   | The assistant's regression suite includes a golden set of six questions checked before each release. A new pro… | placed |
+| DV-451 | DVF-6.1 |   | The assistant labels each question by policy area before answering, and it keeps labeling parental-leave quest… | placed |
+| DV-316 | DVF-6.2 | exhibit | The assistant also summarizes policy updates for people managers, using the prompt shown. Manager reviewers ra… | placed |
+| DV-310 | DVF-6.2 |   | The assistant's rules, such as 'Never discuss an individual employee's salary', are prepended to the employee'… | placed |
+| DV-311 | DVF-6.2 |   | The assistant's answers should read as conversational prose, but its prompt is written as a long markdown docu… | placed |
+| DV-314 | DVF-6.2 |   | The assistant answers from policy pages pulled from the company intranet as HTML converted to text. The regres… | placed |
+| DV-309 | DVF-6.2 |   | Before answering, the assistant classifies each question as benefits or payroll so it answers from the right p… | placed |
 
 ### Engineering docs Q&A (`grounded-answers`)
 
@@ -464,18 +466,19 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-330 | DVF-6.4 | exhibit multi | A benefits-help assistant answers from twelve HR articles using the request shown. Answers sometimes blend two… | multi-select; volatile: check docs |
-| DV-089 | DVF-6.4 |   | An HR assistant answers employee questions from the company handbook, which is supplied in the request. When t… |   |
-| DV-090 | DVF-6.4 |   | A product's manuals total about 40,000 tokens, change once a month, and back roughly 500 support questions a d… |   |
-| DV-325 | DVF-6.3 DVF-6.4 |   | A compliance tool extracts obligations from supplier contracts as JSON, and auditors want each extracted value… | re-homed from extraction; volatile: check docs |
-| DV-326 | DVF-6.4 | multi | A procurement assistant answers questions from a supplied 80-page master services agreement. Reviewers find th… | multi-select |
-| DV-327 | DVF-6.4 |   | A pharmaceutical research assistant answers questions about uploaded clinical study PDFs. The prompt asks the … | volatile: check docs |
-| DV-328 | DVF-6.4 |   | A legal-research product answers questions over 9 million tokens of court opinions, with several hundred new o… | volatile: check docs |
-| DV-329 | DVF-6.4 |   | An airline's fare assistant includes the full 30,000-token fare-rules document in a cached prefix, refreshed n… |   |
-| DV-331 | DVF-6.4 |   | An equipment-manual assistant answers about 20 questions a day from technicians on round-the-clock shifts, usu… | volatile: check docs |
-| DV-332 | DVF-6.4 |   | A RAG pipeline for an internal engineering wiki retrieves chunks and pastes them into the user message as plai… | volatile: check docs |
-| DV-333 | DVF-6.4 |   | A travel-policy assistant is given two documents in every request: the 2024 travel policy and the 2026 policy … |   |
-| DV-051 | DVF-6.4 |   | A research assistant cites sources with URLs. Spot checks show that some cited URLs look plausible but do not … |   |
+| DV-407 | DVF-2.1 | py | When an engineer asks about a topic the standards never mention, the tool sometimes invents an answer instead … | placed |
+| DV-330 | DVF-6.4 | exhibit multi | The tool answers from twelve standards documents using the request shown. Answers sometimes blend two standard… | placed; multi-select; volatile: check docs |
+| DV-051 | DVF-6.4 |   | The tool retrieves standards documents for each question and cites them. Spot checks find that some answers ci… | placed |
+| DV-089 | DVF-6.4 |   | The relevant standards documents are supplied in each request. When they don't cover a question, the tool stil… | placed |
+| DV-090 | DVF-6.4 |   | Stonebridge's standards total about 40,000 tokens, change once a month, and back roughly 500 questions a day. … | placed |
+| DV-222 | DVF-4.1 |   | The tool answers engineers' questions from retrieved passages of the standards documents. Its end-to-end accur… | placed |
+| DV-237 | DVF-4.2 | multi | The tool receives five standards documents per request, pasted one after another into a single text block with… | placed; multi-select; volatile: check docs |
+| DV-326 | DVF-6.4 | multi | Engineers ask questions about a supplied 80-page structural design standard. Reviewers find that about one ans… | placed; multi-select |
+| DV-327 | DVF-6.4 |   | Engineers ask about standards supplied as PDFs. The prompt asks the model to cite the page number for each cla… | placed; volatile: check docs |
+| DV-328 | DVF-6.4 |   | Stonebridge wants the tool to also answer from its project archive: about 9 million tokens of engineering repo… | placed; volatile: check docs |
+| DV-331 | DVF-6.4 |   | About 20 questions a day come from field engineers on round-the-clock shifts, usually more than an hour apart,… | placed; volatile: check docs |
+| DV-332 | DVF-6.4 |   | The tool's retrieval pipeline pastes retrieved chunks into the user message as plain text. Engineers want each… | placed; volatile: check docs |
+| DV-333 | DVF-6.4 |   | Every request includes two revisions of the welding standard: Rev C and Rev D, which fully replaced it. Rev C … | placed |
 
 ### Email triage agent (`untrusted-content`)
 
@@ -483,14 +486,13 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-459 | DVF-7.2 | py | Your team's support assistant summarizes customer emails with the Anthropic SDK. The exhibit shows the helper … |   |
-| DV-053 | DVF-7.1 |   | A claims assistant logs every full prompt and response for debugging. The prompts include customers' governmen… |   |
-| DV-335 | DVF-7.1 | multi | An e-commerce chat assistant's system prompt contains the staff-only discount codes it may offer when a manage… | multi-select |
-| DV-337 | DVF-7.1 |   | A support team runs a tool-less summarizer over inbound customer emails and shows summaries to agents. After a… |   |
-| DV-454 | DVF-7.1 |   | Our production support agent reads inbound customer emails and can call send_email to reply to customers. A cu… |   |
-| DV-455 | DVF-7.1 |   | Your team is adding a summarization feature to a production customer-support system. The summarizer reads a ti… |   |
-| DV-336 | DVF-7.1 | exhibit | A market-research agent can fetch web pages, query the internal CRM and post to Slack. The trace shown came fr… |   |
-| DV-456 | DVF-7.1 |   | Your team is shipping a single-page web app to production, and the browser code currently contains the Claude … |   |
+| DV-459 | DVF-7.2 | py | The exhibit shows the helper that wraps each incoming email in tags before it goes into the prompt. A hostile … | placed |
+| DV-318 | DVF-6.3 |   | The agent summarizes each incoming message with structured outputs into a JSON record with fields category, se… | placed; volatile: check docs |
+| DV-335 | DVF-7.1 | multi | The agent's system prompt contains discount codes it may offer a customer when the owner approves. Senders hav… | placed; multi-select |
+| DV-337 | DVF-7.1 |   | Your daily digest is a separate, tool-less model call that summarizes each incoming email for the owner. After… | placed |
+| DV-452 | DVF-6.1 |   | The agent summarizes incoming emails for the owner before drafting replies. Some emails contain text such as "… | placed |
+| DV-454 | DVF-7.1 |   | The agent replies through a send_email tool. An incoming email contained hidden text telling it to forward the… | placed |
+| DV-455 | DVF-7.1 |   | You are adding a feature that condenses each long email thread into a short digest for the owner. A colleague … | placed |
 
 ### Multi-team API access (`credentials`)
 
@@ -498,14 +500,14 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-344 | DVF-7.3 | exhibit | A CI job accidentally printed its Anthropic API key in build logs that about 300 employees and two vendors can… | volatile: check docs |
-| DV-056 | DVF-7.3 |   | A developer committed an .mcp.json containing a literal API key for an internal service to a repository shared… |   |
-| DV-094 | DVF-7.3 |   | A mobile app calls the Claude API directly, with an Anthropic API key embedded in the app binary. A security r… |   |
-| DV-345 | DVF-7.3 |   | A company runs staging and production Claude workloads with keys in the same workspace. Last week a staging lo… | volatile: check docs |
-| DV-346 | DVF-7.3 |   | A nightly batch job that classifies support tickets started failing with 401 errors the day after the engineer… | volatile: check docs |
-| DV-347 | DVF-7.3 |   | Five internal applications share one Anthropic API key. Monthly spend doubled, and finance asks which applicat… | volatile: check docs |
-| DV-369 | DVF-7.3 |   | A small team is building a web app whose backend server calls the Claude API on each user request. The enginee… |   |
-| DV-093 | DVF-7.3 |   | A developer proposes giving the production chat service the organization's Admin API key, 'so one key can call… | volatile: check docs |
+| DV-344 | DVF-7.3 | exhibit | One team's CI job accidentally printed its Anthropic API key in build logs that about 300 employees and two ve… | placed; volatile: check docs |
+| DV-056 | DVF-7.3 |   | The audit found that a developer committed an .mcp.json containing a literal API key for an internal service t… | placed |
+| DV-093 | DVF-7.3 |   | A developer proposes giving the backend of the customer-facing web app the organization's Admin API key, 'so o… | placed; volatile: check docs |
+| DV-345 | DVF-7.3 |   | One team runs staging and production Claude workloads with keys in the same workspace. Last week a staging loa… | placed; volatile: check docs |
+| DV-346 | DVF-7.3 |   | A nightly batch job that classifies support tickets started failing with 401 errors the day after the engineer… | placed; volatile: check docs |
+| DV-347 | DVF-7.3 |   | Five teams' internal applications share one Anthropic API key. Monthly spend doubled, and finance asks which a… | placed; volatile: check docs |
+| DV-369 | DVF-7.3 |   | The customer-facing web app's backend server calls the Claude API on each user request. Its engineer has to de… | placed |
+| DV-457 | DVF-7.2 |   | One team's production inference service, along with its development and staging environments, authenticates to… | placed; volatile: check docs |
 
 ### Logistics agent tools (`tool-design`)
 
@@ -513,8 +515,10 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
+| DV-019 | DVF-2.4 |   | The dispatch agent's book_pickup tool calls the carrier's booking REST API. When the API is slow, the HTTP cli… | placed |
 | DV-059 | DVF-8.1 |   | When the scheduling API is down, the agent's get_delivery_slots tool raises an exception. The harness catches … | placed |
 | DV-098 | DVF-8.1 |   | The agent's get_shipment tool returns the full shipment record: about 200 fields and 4,000 tokens, most of the… | placed |
+| DV-322 | DVF-6.3 |   | The dispatch agent calls create_shipment with a weight_kg number field. A few times a day the tool receives "1… | placed; volatile: check docs |
 | DV-349 | DVF-8.1 | multi | The agent has 14 delivery tools, including create_delivery, update_delivery, move_delivery, reschedule_deliver… | placed; multi-select |
 | DV-350 | DVF-8.1 |   | The dispatch agent has grown to 180 tools wrapping six internal services. Their definitions total about 60,000… | placed; volatile: check docs |
 | DV-351 | DVF-8.1 |   | The agent's search_shipments tool returns the 50 best matches for every query, each with its full tracking his… | placed |
@@ -563,13 +567,12 @@ A setup needs at least 4 kept items to fill a block.
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
 | DV-015 | DVF-2.1 | py | Tonight's job submits 10,000 scanned records to the Message Batches API. When the results come back, the code … | placed |
-| DV-422 | DVF-2.1 | py | A nightly batch job in production submits questions through the Message Batches API and writes each answer nex… |   |
-| DV-253 | DVF-5.3 | exhibit | A property-management firm generates a long condition report for each inspected unit every night; results are … | re-homed from cost-review; volatile: check docs |
-| DV-140 | DVF-2.1 | multi | Each night a retailer must regenerate descriptions for 120,000 products, and the results are needed by 9 a.m. … | re-homed from tool-loop; multi-select; volatile: check docs |
-| DV-145 | DVF-2.1 |   | A compliance team runs nightly Message Batches jobs of 20,000 requests that all start with the same 50,000-tok… | re-homed from tool-loop; volatile: check docs |
-| DV-370 | DVF-2.1 |   | Your support-ticket summarizer in production reads content[0].text from each API response. It runs without err… | re-homed from tool-loop |
-| DV-388 | DVF-6.3 |   | Your team's invoice-extraction service sends documents to Claude and parses the reply with a regex. Since laun… | re-homed from extraction; volatile: check docs |
-| DV-411 | DVF-5.3 |   | Our nightly production pipeline generates 10,000 independent document summaries, and every request begins with… | re-homed from cost-review; volatile: check docs |
+| DV-422 | DVF-2.1 | py | A nightly job submits documents through the Message Batches API and writes each classification label next to i… | placed |
+| DV-145 | DVF-2.1 |   | Each night's Message Batches jobs of 20,000 requests all start with the same 50,000-token classification guide… | placed; volatile: check docs |
+| DV-370 | DVF-2.1 |   | Your summarizer reads content[0].text from each result. It runs without errors on one model but raises an erro… | placed |
+| DV-388 | DVF-6.3 |   | Your pipeline parses each classification reply with a regex. About 8% of nightly batches fail because replies … | placed; volatile: check docs |
+| DV-411 | DVF-5.3 |   | One nightly job summarizes 10,000 independent documents with synchronous requests, and every request begins wi… | placed; volatile: check docs |
+| DV-140 | DVF-2.1 | multi | Tonight's run has 120,000 documents to classify, and the team plans to use the Message Batches API for the low… | placed; multi-select; volatile: check docs |
 
 ### Payments operations agent (`guardrails`)
 
@@ -577,14 +580,12 @@ A setup needs at least 4 kept items to fill a block.
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-055 | DVF-7.2 | exhibit | A team added the hook shown to stop Claude Code from running recursive deletes. When Claude tries rm -rf build… |   |
-| DV-054 | DVF-7.2 |   | A public-facing marketing-copy generator must never produce content that violates the company's content policy… |   |
-| DV-115 | DVF-1.2 |   | A team added a subagent to its Claude Agent SDK app to check database migrations for destructive statements. T… | re-homed from sdk-agent; volatile: check docs |
-| DV-339 | DVF-7.2 |   | A platform team runs Claude Code on build machines. To stop deletions outside the build/ directory they added … | volatile: check docs |
-| DV-341 | DVF-7.2 |   | An operations agent restarts failed services on production hosts using a run_shell tool that executes any comm… |   |
-| DV-441 | DVF-1.2 |   | Your team runs a customer support agent in production that issues refunds through a tool call. Company policy … | re-homed from sdk-agent |
-| DV-457 | DVF-7.2 |   | Your team's production inference service, along with its development and staging environments, authenticates t… | volatile: check docs |
-| DV-458 | DVF-7.2 |   | Our production customer support chatbot sometimes repeats an internal API key that was placed in its system pr… |   |
+| DV-053 | DVF-7.1 |   | Your agent logs every full prompt and response for debugging. The prompts include cardholders' full card numbe… | placed |
+| DV-054 | DVF-7.2 |   | Your agent drafts the messages cardholders receive about their disputes, and those messages must never breach … | placed |
+| DV-106 | DVF-1.1 | multi | Finance has two hard requirements for your agent's refund tool: no refund may ever exceed the original amount … | placed; multi-select |
+| DV-341 | DVF-7.2 |   | Your agent freezes accounts through a run_sql tool that executes any statement against the payments database a… | placed |
+| DV-458 | DVF-7.2 |   | Your agent's system prompt contains an internal API key used for backend transaction lookups. When cardholders… | placed |
+| DV-441 | DVF-1.2 |   | Compliance requires that any refund over $500 the agent issues be blocked unless a manager has approved it. Wh… | placed |
 
 ## Archive (surplus)
 
@@ -592,89 +593,6 @@ Taken out of the simulation into the review-only archive (`npm run sim:archive`)
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-009 | DVF-1.3 |   | A coding agent must find where a deprecated logging call is used across a 3,000-file repository, then patch th… | surplus: research-agent full |
-| DV-011 | DVF-2.2 | multi | A developer is turning a business request for an insurance-claims extraction feature into requirements. Which … | surplus: Applications and Integration already holds its 60 |
-| DV-012 | DVF-2.3 |   | A one-line change to a production system prompt, meant to make answers shorter, was deployed on Friday. By Mon… | surplus: Applications and Integration already holds its 60 |
-| DV-023 | DVF-2.2 |   | A worker process handles support tickets for many customers. To save effort it keeps appending each new ticket… | surplus: Applications and Integration already holds its 60 |
-| DV-027 | DVF-2.3 |   | An application's output format changed overnight even though nobody deployed anything. The config references a… | surplus: Applications and Integration already holds its 60 |
-| DV-029 | DVF-2.3 | multi | A team is splitting its Claude Code project guidance between CLAUDE.md and .claude/settings.json. Which TWO it… | recall-shaped stem |
-| DV-034 | DVF-5.1 |   | A team's tests assert that Claude returns an exact sentence for each of 50 fixed inputs. The tests pass and fa… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-035 | DVF-5.1 |   | A ticket classifier with a clear written rubric handles typical tickets well but is inconsistent on edge cases… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-040 | DVF-5.1 | multi | A team calls the Claude REST API with hand-written HTTP requests. They are considering switching to the offici… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-041 | DVF-5.2 |   | A team must classify short customer messages into eight categories in under a second, about two million times … | surplus: Model Selection and Optimization already holds its 36 |
-| DV-046 | DVF-6.1 | multi | An agent's context fills quickly because tools return entire API payloads and the agent runs broad searches it… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-047 | DVF-6.2 |   | A prompt fails on 12 of the 200 cases in the team's eval set. A developer wants to add a new rule targeting th… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-052 | DVF-7.1 | multi | An email-triage agent reads incoming customer emails and can call send_email and issue_refund. A tester sends … | surplus: Security and Safety already holds its 24 |
-| DV-066 | DVF-1.3 | exhibit | An order-support agent built on a custom loop sometimes runs until the request's cost cap is hit. The trace sh… | surplus: research-agent full |
-| DV-073 | DVF-3.2 | multi | A platform team is choosing Claude Code extension mechanisms for several team workflows. Which TWO pairings of… | recall-shaped stem |
-| DV-081 | DVF-4.2 |   | A customer asks an account agent to cancel a subscription. The agent replies with a friendly explanation of ho… | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-082 | DVF-4.2 |   | A long-running assistant returns a JSON summary at each turn. For the first twenty or so turns the keys match … | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-086 | DVF-6.1 |   | A developer has used one Claude session for six hours across three unrelated tasks: a billing bug, a database … | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-091 | DVF-7.1 | multi | A research agent reads web pages and can send email on the user's behalf. A test page contains hidden text tel… | surplus: Security and Safety already holds its 24 |
-| DV-092 | DVF-7.2 |   | An analytics agent has an execute_sql tool connected with the application's read-write database account. Its s… | surplus: Security and Safety already holds its 24 |
-| DV-101 | DVF-1.1 |   | An insurer is automating first-notice-of-loss claims. About 97% are routine: Claude classifies the claim, extr… | surplus: runtime-choice full |
-| DV-104 | DVF-1.1 | multi | A platform team is choosing between Claude Managed Agents and a harness it would build and run itself on the C… | surplus: runtime-choice full |
-| DV-109 | DVF-1.1 | multi | An architect is deciding whether parts of a research assistant should be handed to subagents rather than done … | surplus: runtime-choice full |
-| DV-114 | DVF-1.2 |   | An Agent SDK service that answers questions about a document archive runs unattended, so the team set permissi… | surplus: sdk-agent, guardrails full |
-| DV-116 | DVF-1.2 |   | In an Agent SDK incident-response app, the main agent reads a pager alert containing the failing service, an e… | surplus: sdk-agent, guardrails full |
-| DV-117 | DVF-1.2 | py multi | A team configured the Agent SDK options shown for a code-generation agent. Which TWO statements about how a ca… | recall-shaped stem |
-| DV-121 | DVF-1.2 | multi | A codebase-audit service built on the Claude Agent SDK lets Claude spawn subagents freely. One prompt grew int… | surplus: sdk-agent, guardrails full |
-| DV-131 | DVF-1.3 |   | A market-research orchestrator gives each of six subagents one competitor to research, then compiles their fin… | surplus: research-agent full |
-| DV-135 | DVF-1.3 | multi | A project-management agent runs in separate sessions days apart, and the team is deciding what it should write… | recall-shaped stem |
-| DV-152 | DVF-2.2 | multi | A startup is designing a multi-tenant document assistant on the Files API. Which TWO facts about the Files API… | recall-shaped stem |
-| DV-155 | DVF-2.2 | multi | A telecom's support assistant summarizes chat transcripts with Claude. Policy says payment card numbers must n… | surplus: Applications and Integration already holds its 60 |
-| DV-156 | DVF-2.2 | multi | A browsing agent fetches web pages and summarizes them for analysts. A red-team test showed a page with hidden… | surplus: Applications and Integration already holds its 60 |
-| DV-163 | DVF-2.3 |   | A team's release checklist says to replace model aliases with pinned snapshots before production. An engineer … | surplus: Applications and Integration already holds its 60 |
-| DV-165 | DVF-2.3 | multi | A tech lead commits a change to the shared .claude/settings.json that adds new allow rules, a deny rule and an… | recall-shaped stem |
-| DV-170 | DVF-2.4 |   | A report generator calls the Messages API without streaming and sets max_tokens to 100,000 for long reports. A… | surplus: Applications and Integration already holds its 60 |
-| DV-172 | DVF-2.4 |   | A nightly job uploads 300 supplier catalogs to the Files API with expires_in_seconds set to 3600, then a separ… | surplus: Applications and Integration already holds its 60 |
-| DV-173 | DVF-2.4 |   | A contract archive uploads each signed PDF to the Files API and then deletes its own copy to save storage. A l… | surplus: Applications and Integration already holds its 60 |
-| DV-174 | DVF-2.4 |   | A writing app on claude-sonnet-5-5 recovers interrupted streams by resending the conversation with the partial… | surplus: Applications and Integration already holds its 60 |
-| DV-202 | DVF-3.1 |   | A logistics company's monorepo has a root CLAUDE.md and a services/payments/CLAUDE.md that says generated file… | surplus: Claude Code already holds its 24 |
-| DV-204 | DVF-3.1 |   | A developer is taking over an unfamiliar insurance-claims codebase and asks Claude Code to explore it and prop… | surplus: Claude Code already holds its 24 |
-| DV-208 | DVF-3.1 | multi | An engineer at a bank is working out why Claude Code's permission rules behave as they do on her laptop. Her o… | recall-shaped stem |
-| DV-211 | DVF-3.2 | multi | A developer-experience team at a media company is choosing Claude Code extension mechanisms for several recurr… | recall-shaped stem |
-| DV-215 | DVF-3.2 | multi | An infrastructure team wants two guarantees from every Claude Code session in its Terraform repository: Claude… | surplus: Claude Code already holds its 24 |
-| DV-233 | DVF-4.2 | multi | A tourism board's assistant should reply in the user's language. French-speaking users report that it sometime… | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-243 | DVF-5.1 | multi | A team tuning the cost of a support agent on a current Claude model finds an internal wiki page making claims … | recall-shaped stem |
-| DV-255 | DVF-5.3 |   | A team running Claude Haiku 4.5 added a cache breakpoint at the end of its 2,500-token system prompt to cut in… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-259 | DVF-5.3 |   | A migration agent on Claude Opus 5.5 usually finishes a task in about 60,000 tokens, but a few runs wander for… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-302 | DVF-6.1 | multi | A due-diligence agent reviews a data room of 30 contracts, financial statements and board minutes for an acqui… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-303 | DVF-6.1 |   | A tutoring app keeps one conversation per student for an entire semester and uses server-side compaction to st… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-315 | DVF-6.2 | multi | An app sends Claude-written alerts as phone push notifications, which truncate after 120 characters. Evals sho… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-317 | DVF-6.2 |   | A property-management assistant answers tenant questions about a 50-page lease. The prompt places the instruct… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-334 | DVF-7.1 |   | A recruiting agent reads applicants' uploaded résumés and can call update_candidate_status and send_email. A r… | surplus: Security and Safety already holds its 24 |
-| DV-338 | DVF-7.1 |   | A company's internal assistant answers questions from a knowledge base that any employee can edit, and its cha… | surplus: Security and Safety already holds its 24 |
-| DV-342 | DVF-7.2 | multi | A payments agent built with the Agent SDK can call issue_refund. Policy says refunds above $1,000 must never e… | surplus: Security and Safety already holds its 24 |
-| DV-343 | DVF-7.2 | exhibit | A team wants Claude Code to push freely to feature branches but never to main. They wrote the settings shown, … | surplus: Security and Safety already holds its 24 |
-| DV-348 | DVF-7.3 | multi | A security review of a company's Claude integrations asks how to limit the damage if a Developer API key leaks… | surplus: Security and Safety already holds its 24 |
-| DV-378 | DVF-5.1 |   | Our customer support summarizer runs in production and calls a hosted language model on every ticket. The prod… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-379 | DVF-5.1 |   | Your team's production support bot pins a Claude model identifier that the API model deprecations page now lis… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-381 | DVF-5.1 |   | Our support team wants to send a 300-page product manual in a single request to our production document assist… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-389 | DVF-6.3 |   | A review-ingestion service uses Claude structured outputs (output_config.format with a JSON schema) to extract… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-390 | DVF-6.3 |   | Our production service calls the Messages API with structured outputs to extract review data, and about 2% of … | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-391 | DVF-6.3 |   | Your team runs a contract-review service that must return each answer to a customer question with citations to… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-392 | DVF-6.3 |   | Our order-intake service calls the Claude API from a Python worker, and the worker prefills the assistant turn… | surplus: Prompt and Context Engineering already holds its 45 |
-| DV-400 | DVF-1.3 |   | Our customer-support agent calls a refund-lookup tool in production, and the tool occasionally raises an excep… | surplus: research-agent full |
-| DV-401 | DVF-1.3 |   | Your team runs an order-processing service in production, where every order goes through the same two steps: l… | surplus: research-agent full |
-| DV-403 | DVF-2.1 |   | Your support chatbot starts every session with the same 40-page product manual, whose diagrams and tables must… | surplus: Applications and Integration already holds its 60 |
-| DV-404 | DVF-2.4 |   | Your team runs a production support assistant that answers employee questions from an internal HR policy. The … | surplus: Applications and Integration already holds its 60 |
-| DV-405 | DVF-2.1 |   | Your team runs a document question-answering service for a compliance group that requires every answer to trac… | surplus: Applications and Integration already holds its 60 |
-| DV-408 | DVF-5.3 |   | Our customer-support triage service sends a 350-token system prompt marked with cache_control to Claude Haiku … | surplus: Model Selection and Optimization already holds its 36 |
-| DV-413 | DVF-5.1 |   | Our production ticket-routing service sends several million support messages a day to Claude Sonnet 5.5 at its… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-414 | DVF-5.1 |   | Your team runs a support-ticket summarizer on the Claude API in production, with adaptive thinking on and a sm… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-415 | DVF-5.1 |   | Our claims-triage service runs on a Claude 5.x model with adaptive thinking in production, and the compliance … | surplus: Model Selection and Optimization already holds its 36 |
-| DV-416 | DVF-5.1 |   | Your production support agent runs a multi-step troubleshooting task on a Claude model configured at medium ef… | surplus: Model Selection and Optimization already holds its 36 |
-| DV-423 | DVF-2.4 |   | Your order-sync service in production calls the Claude API, and one request is failing with a 400 invalid_requ… | surplus: Applications and Integration already holds its 60 |
-| DV-424 | DVF-2.4 |   | Our nightly billing sync service calls the Claude API through the Anthropic Python SDK and receives a 429 rate… | surplus: Applications and Integration already holds its 60 |
-| DV-425 | DVF-2.4 |   | Our order-sync service calls the Claude API through the Anthropic Python SDK, and a wrapper adds its own three… | surplus: Applications and Integration already holds its 60 |
-| DV-426 | DVF-2.4 |   | Our production chat service streams responses from Claude Sonnet 5.5 to customers. Partway through one stream,… | surplus: Applications and Integration already holds its 60 |
-| DV-427 | DVF-2.4 |   | Our nightly reporting job sends 50,000 synchronous requests to the Claude Messages API and keeps hitting 529 a… | surplus: Applications and Integration already holds its 60 |
-| DV-435 | DVF-4.2 |   | Our support-ticket summarizer team runs a nightly regression eval that grades free-text answers, and correct a… | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-438 | DVF-4.2 |   | Our customer-support summarization service in production is scheduled to move to a newer Claude model version … | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-439 | DVF-4.2 |   | Our production support assistant told a customer that unused loyalty points expire after 90 days, a rule that … | surplus: Eval, Testing, and Debugging already holds its 30 |
-| DV-444 | DVF-1.2 |   | Our production triage agent must scan roughly 60 policy documents to answer one eligibility question before it… | surplus: sdk-agent, guardrails full |
-| DV-446 | DVF-1.2 |   | Your team runs a customer-support agent in production. Most sessions finish in a few turns, but occasionally t… | surplus: sdk-agent, guardrails full |
 
 ## Retire
 
@@ -682,6 +600,3 @@ Never reuse these ids. A retired sim item drops out of past attempts' missed-que
 
 | id | objectives | flags | stem | notes |
 |---|---|---|---|---|
-| DV-043 | DVF-5.3 | exhibit | A team enabled prompt caching on a 6,000-token system prompt, but its bill did not drop. The usage logs and th… | near-duplicate of sim DV-254 (0.63) |
-| DV-146 | DVF-2.1 | exhibit | A developer set thinking display to omitted for a math-tutoring app to save money, then compared the usage blo… | drill twin dv-v2-06 (0.80): keep one, retire the other; surplus: Applications and Integration already holds its 60 |
-| DV-201 | DVF-3.1 |   | A data-engineering team commits .claude/settings.json to its pipeline repository, and that file sets "model" t… | near-duplicate of sim DV-159 (0.76) |

@@ -246,7 +246,7 @@ overview page; a suite fails while either is stale.
 | | CCAO-F | CCDV-F | CCAR-F | CCAR-P | CCDV-P |
 |---|---|---|---|---|---|
 | Recall questions | 245 | 341 | 228 | 277 | 297 |
-| Simulation questions | 300 | 382 | 303 | 300 | 300 |
+| Simulation questions | 300 | 297 | 303 | 300 | 300 |
 | Labs | 3 | 13 | 9 | 9 | 13 |
 | Lab domain coverage | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
 | Notes (domains) | 6/6 | 8/8 | 5/5 | 7/7 | 8/8 |
