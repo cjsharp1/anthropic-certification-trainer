@@ -159,7 +159,15 @@ function simObjective(id) {
   const old = typeof RETIRED_OBJECTIVES === 'undefined' ? null : RETIRED_OBJECTIVES[id];
   return old ? { id, name: old + ' (earlier guide)', text: old } : null;
 }
-function simQuestion(id) { return simBank().find(q => q.id === id) || null; }
+/* Falls back to the archive so a past attempt can still be reviewed after a
+   question leaves the bank. Only id lookups from stored attempts come here;
+   anything that builds or counts a paper uses simBank(), which never sees
+   the archive. */
+function simQuestion(id) {
+  return simBank().find(q => q.id === id)
+    || (typeof SIM_ARCHIVE === 'undefined' ? null : SIM_ARCHIVE.find(q => q.id === id))
+    || null;
+}
 /* The context paragraph is carried on every question of a scenario; any one
    of them answers for the block. */
 /* The scenario briefing. The exam guide's scenario list is the authority, so
@@ -1059,6 +1067,10 @@ function simReviewMissed(a, missed) {
       + (q.scn ? simScenarioName(q.scn, a.exam)
         : simConfig(a.exam).mode === 'domain' ? simDomainName(simDomainOf(q), a.exam)
         : 'Additional')));
+    // Said up front, so a question you can no longer meet in a paper doesn't
+    // read as one to study for, and a retired-as-wrong answer isn't trusted.
+    if (q.archived) card.appendChild(el('div', 'muted small simarchived',
+      'No longer in the bank: ' + q.archived.reason));
     card.appendChild(el('p', 'simmissstem', q.stem));
     // The exhibit again: a question about code cannot be reviewed without it.
     if (q.exhibit) card.appendChild(simExhibit(q.exhibit));

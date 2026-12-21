@@ -97,6 +97,7 @@ vm.runInContext([
   fs.readFileSync(PATHS.resolve('data-sim-questions.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-questions-dv.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-questions-ao.js'), 'utf8'),
+  fs.readFileSync(PATHS.resolve('data-sim-archive.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives-dv.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives-ao.js'), 'utf8'),
@@ -112,7 +113,7 @@ vm.runInContext([
   fs.readFileSync(PATHS.resolve('report.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
   ';globalThis.__o={initSim,renderSim,simStart,simRender,simPick,simGo,simReview,isStruck,'
-  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,SIM_QUESTIONS,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,wilsonInterval,simRangeText,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
+  + 'simSubmit,simReviewMissed,simToggleFlag,buildSitting,S,SIM_QUESTIONS,SIM_ARCHIVE,SIM_OBJECTIVES,TIEBREAKERS,REFLEX_N:TIEBREAKER_REFLEXES.firstStep.length,simFeedback,simExhibit,simResult,simIsMulti,simCorrectKeys,wilsonInterval,simRangeText,getSIM:function(){return SIM;},REPORT_EXAMS:REPORT_EXAMS,clearSIM:function(){SIM=null;}};'
 ].join('\n;\n'), ctx, { filename: 'sim-ui.js' });
 const O = ctx.__o;
 const view = () => ctx.__view;
@@ -768,6 +769,31 @@ const legacyText = textOf(BY_ID.simResultBody);
 ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyText),
    'a pre-existing CCAR-F attempt with string answers still renders in review'
    + (legacyThrew ? ': ' + legacyThrew.message : ''));
+/* A question taken out of the bank must still be reviewable from an attempt
+   that asked it. Before the archive, the results screen dropped it from
+   "Review the N you missed", so a missed question vanished from your own
+   history the day it was retired. It must also say it is gone, so nobody
+   studies an answer that was retired as wrong. */
+{
+  const live = O.SIM_QUESTIONS.find(q => q.exam === 'CCDV-F' && q.format === 'single_select');
+  const gone = Object.assign(JSON.parse(JSON.stringify(live)),
+    { id: 'ZZ-ARCHIVED-1', archived: { date: '2026-12-21', reason: 'Moved to the drills' } });
+  O.SIM_ARCHIVE.push(gone);
+  const wrongKey = gone.options.find(o => o.key !== gone.correct).key;
+  const att = { ts: Date.now(), exam: 'CCDV-F', mode: 'exam', total: 1, correct: 0, ms: 60000,
+    byObj: {}, byDom: {}, byScn: {},
+    answers: { [gone.id]: { picked: wrongKey, ok: false, order: ['A', 'B', 'C', 'D'] } } };
+  O.S.simAttempts.push(att);
+  O.simResult(att);
+  const btn = find(BY_ID.simResultBody, n => n.tag === 'button' && /Review the 1 you missed/.test(n.textContent))[0];
+  ok(!!btn, 'an attempt whose only question was archived still offers "Review the 1 you missed"');
+  if (btn) btn.onclick();
+  const txt = textOf(BY_ID.simResultBody);
+  ok(txt.includes(gone.stem) && /Your answer/.test(txt), 'the review shows the archived question and your answer');
+  ok(txt.includes('No longer in the bank: Moved to the drills'), 'and says the question has left the bank, with why');
+  O.S.simAttempts.pop();
+  O.SIM_ARCHIVE.pop();
+}
 ok(wheres.includes('Exam Simulation (CCDV-F)'), 'the report form offers the CCDV-F simulation as a location');
 O.S.exam = 'CCAR-F';
 O.clearSIM();

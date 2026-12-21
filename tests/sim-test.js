@@ -71,7 +71,7 @@ const src = [
     .map(f => fs.readFileSync(PATHS.resolve(f), 'utf8')),
   shim,
   fs.readFileSync(PATHS.resolve('sim.js'), 'utf8'),
-  ';globalThis.__o={SIM_QUESTIONS,SIM_OBJECTIVES,SIM_SOURCES,EXAMS,'
+  ';globalThis.__o={SIM_QUESTIONS,SIM_ARCHIVE,SIM_OBJECTIVES,SIM_SOURCES,EXAMS,simQuestion,'
   + 'buildSitting,simSubmit,simStart,simBank,simObjectives,simConfig,simDomainQuotas,'
   + 'simIsCorrect,simIsMulti,simCorrectKeys,'
   + 'simScenarioName,wilsonInterval,simRangeText,S,getSIM:function(){return SIM;},setSIM:function(v){SIM=v;}};'
@@ -123,8 +123,14 @@ ok(AR_OBJ.length === 37, 'holds 37 CCAR-F test objectives, found ' + AR_OBJ.leng
    (DV-369 to DV-466) arrived from anthropic-notebook-lab's notebooks; it is
    the one bank above 300, and its split leans to v1 (guide Domain 2). The
    same rule applies throughout: a changed count means questions arrived or
-   vanished, so update it deliberately. */
-ok(DVQ.length === 398, 'holds 398 CCDV-F questions, found ' + DVQ.length);
+   vanished, so update it deliberately.
+   From 2026-12-21 the CCDV-F rework moves questions out to SIM_ARCHIVE
+   (review only) on its way to about 300, so its pin counts bank plus
+   archive: archiving keeps the total, while a question lost by accident
+   still changes it. */
+const DV_ARCH = O.SIM_ARCHIVE.filter(q => q.exam === 'CCDV-F').length;
+ok(DVQ.length + DV_ARCH === 398, 'holds 398 CCDV-F questions, bank plus archive, found '
+   + DVQ.length + ' + ' + DV_ARCH);
 ok(DV_OBJ.length === 24, 'holds 24 CCDV-F sub-skills, found ' + DV_OBJ.length);
 ok(AOQ.length === 300, 'holds 300 CCAO-F questions, found ' + AOQ.length);
 ok(AO_OBJ.length === 21, 'holds 21 CCAO-F sub-skills, found ' + AO_OBJ.length);
@@ -722,6 +728,39 @@ H('14. The Wilson interval behind every results range');
   ok(narrow.hi - narrow.lo < wide.hi - wide.lo, 'twice the questions at the same rate gives a narrower range');
   const z99 = W(60, 70, 2.576);
   ok(z99.lo < w6070.lo && z99.hi > w6070.hi, 'z is a parameter: z = 2.576 (99%) widens it');
+}
+
+H('15. Archived questions are for review only');
+{
+  /* Saved attempts name questions by id, with the pick and option order you
+     saw, so a question leaving the bank keeps its text in SIM_ARCHIVE for
+     review. It must never come back into a paper: a reused id would credit
+     old answers to a different question. */
+  const A = O.SIM_ARCHIVE;
+  const bankIds = new Set(QS.map(q => q.id));
+  ok(A.every(q => !bankIds.has(q.id)), 'no archived id is back in the bank (' + A.length + ' archived)');
+  ok(new Set(A.map(q => q.id)).size === A.length, 'archived ids are unique');
+  ok(A.every(q => q.archived && /^\d{4}-\d{2}-\d{2}$/.test(q.archived.date) && q.archived.reason),
+     'every archived question records a date and a reason readers can see');
+  ok(A.every(q => q.stem && q.options && q.options.length && q.correct),
+     'every archived question keeps what review needs: stem, options, answer');
+
+  // A stand-in archived question, to check the routing either way.
+  const live = DVQ[0];
+  const gone = Object.assign(JSON.parse(JSON.stringify(live)),
+    { id: 'ZZ-ARCHIVED-1', archived: { date: '2026-12-21', reason: 'test' } });
+  A.push(gone);
+  ok(O.simQuestion(gone.id) === gone, 'review finds an archived question by id');
+  ok(O.simQuestion(live.id) === live, 'and still finds live questions in the bank first');
+  ok(!O.simBank('CCDV-F').some(q => q.id === gone.id) && !O.simBank().some(q => q.id === gone.id),
+     'the bank never includes it, for one exam or all');
+  let drawn = false;
+  for (let i = 0; i < 20; i++) {
+    const p = O.buildSitting({ exam: 'CCDV-F' });
+    if (p && p.blocks.some(b => b.questions.some(q => q.id === gone.id))) drawn = true;
+  }
+  ok(!drawn, 'twenty CCDV-F papers never draw it');
+  A.pop();
 }
 
 console.log('');
