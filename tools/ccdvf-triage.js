@@ -34,8 +34,8 @@ vm.runInContext(P.dataScripts().map(f => fs.readFileSync(P.resolve(f), 'utf8')).
 const { QUESTIONS, EXAMS, SIM_QUESTIONS, SIM_OBJECTIVES } = ctx.__d;
 
 const EXAM = 'CCDV-F';
-const TARGET = 250;          // sim items wanted, per the plan
-const CAP = 12;              // most a setup takes in this pass; extras re-home
+const TARGET = 300;          // sim items wanted: matches the other exams (decided 2026-12-21)
+const CAP = 15;              // most a setup holds in the bank (a paper still takes 4-10 from it)
 const OUT = P.resolve('docs/CCDV-F-TRIAGE.md');
 
 /* Which skills each setup was written for, and words that place an item
