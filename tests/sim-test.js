@@ -156,13 +156,32 @@ AR.forEach(q => {
 ok(!bad.length, 'all ' + AR.length + ' CCAR-F questions pass structural validation' + (bad.length ? ' — ' + bad.slice(0, 5).join('; ') : ''));
 
 H('3. Scenarios and domains resolve against the exam guide');
+{
+  // A setup is shown as the briefing at the head of its block, so it needs a
+  // real paragraph, and ids must be unique or two blocks would merge. Setups
+  // must also never be named `scenarios`: that key turns on scenario framing
+  // in practice exams and the overview's "real exam contexts" panel.
+  const su = EXAMS['CCDV-F'].setups || [];
+  const ids = su.map(s => s.id);
+  ok(su.length >= 25, 'CCDV-F has ' + su.length + ' setups, at least the 25 the plan starts from');
+  ok(new Set(ids).size === ids.length, 'CCDV-F setup ids are unique');
+  ok(su.every(s => /^[a-z0-9-]+$/.test(s.id) && s.t && s.theme && s.ctx && s.ctx.length > 120),
+     'every CCDV-F setup has an id, title, theme and a briefing of real length');
+  ok(su.every(s => !s.d), 'no CCDV-F setup hardcodes domains: they come from its questions');
+  ok(!EXAMS['CCDV-F'].scenarios, 'CCDV-F setups are not exposed as scenarios');
+}
 const scnIds = (EXAMS['CCAR-F'].scenarios || []).map(s => s.id);
 const domIds = (EXAMS['CCAR-F'].domains || []).map(d => d.id);
 ok(AR.every(q => scnIds.includes(q.scn)), 'every CCAR-F question maps to a known scenario id');
 ok(AR.every(q => q.domains.every(d => domIds.includes(d))), 'every CCAR-F domain maps to a known domain id');
 DOMAIN_BANKS.forEach(([ex, bank]) => {
   const ids = (EXAMS[ex].domains || []).map(d => d.id);
-  ok(bank.every(q => q.scn === null), 'no ' + ex + ' question claims a scenario: the exam names none');
+  // CCDV-F is being moved onto setups of our own (EXAMS[ex].setups); an scn
+  // naming one that doesn't exist would leave its question out of every
+  // block once the setup mode reads them. The other domain exams have none.
+  const setupIds = (EXAMS[ex].setups || []).map(s => s.id);
+  ok(bank.every(q => q.scn === null || setupIds.includes(q.scn)),
+     'every ' + ex + ' scn is null or names one of its ' + setupIds.length + ' setups');
   ok(bank.every(q => q.domains.length && q.domains.every(d => ids.includes(d))),
      'every ' + ex + ' domain maps to a known ' + ex + ' domain id');
 });

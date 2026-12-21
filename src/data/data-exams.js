@@ -146,6 +146,163 @@ const EXAMS = {
       { id: "v4", num: 6, name: "Prompt and Context Engineering",  weight: 15 },
       { id: "v6", num: 7, name: "Security and Safety",             weight: 8 },
       { id: "v5", num: 8, name: "Tools and MCP",                   weight: 10 }
+    ],
+    /* Scenario setups for the planned CCDV-F simulation mode
+       (docs/CCDV-F-SIM-REWORK-PLAN.md). The real exam opens each run of
+       questions with a short setup: a company, what it builds, your role and
+       its stack. The guide doesn't publish them, so these are our own
+       fictional companies, written to the themes the guide's skills cover.
+       They are not exam content.
+
+       Kept apart from `scenarios` on purpose. Anything named `scenarios`
+       is read straight away: practice exams frame questions inside them
+       (assignScenarios) and the overview lists them as "the contexts the real
+       exam frames its questions in". Nothing reads `setups` until the sim
+       mode does, so they can be built up without changing what anyone sees.
+
+       A setup lists no domains. Its domain mix is whatever its questions
+       cover, derived when needed, so the two can't drift apart. `theme`
+       groups setups for the triage report (tools/ccdvf-triage.js). */
+    setups: [
+      { id: "tool-loop", theme: "Tool use loop", t: "Banking assistant tool loop",
+        ctx: "You are a backend engineer at Fernhill Credit Union. Your team is "
+           + "building an internal assistant that answers member-service questions "
+           + "by calling account, card and transaction tools. It runs on the Messages "
+           + "API with a tool use loop you own, written in Python." },
+      { id: "streaming-chat", theme: "API mechanics", t: "Streaming writing assistant",
+        ctx: "You are a full-stack developer at Inkwell Studio, which makes a "
+           + "writing app with an assistant panel. Replies stream token by token "
+           + "into the editor through the Messages API, and users can attach images "
+           + "and long drafts to a request." },
+      { id: "resilience", theme: "Integration resilience", t: "Shipment tracking integration",
+        ctx: "You maintain the integration between Harborline Freight's tracking "
+           + "platform and the Claude API. A Python service sends thousands of "
+           + "requests an hour to summarize shipment events, and errors in it page "
+           + "the on-call engineer, which is you this week." },
+      { id: "extraction", theme: "Structured output", t: "Insurance claim extraction",
+        ctx: "You are a data engineer at Claimwell Mutual. Claude reads scanned "
+           + "claim forms and adjuster notes and returns structured records that "
+           + "load straight into the claims database. Downstream code expects every "
+           + "record to match the schema exactly." },
+      { id: "release-config", theme: "Configuration and release", t: "Versioned prompt releases",
+        ctx: "You are the platform engineer at Northgate Software. Six product "
+           + "teams ship Claude features from one monorepo. Prompts, model versions "
+           + "and tool definitions are versioned in Git and released through the "
+           + "same CI pipeline as the application code." },
+      { id: "client-boundary", theme: "Application boundary", t: "Mobile coaching app",
+        ctx: "You are the lead developer at Stridewise, a fitness-coaching app with "
+           + "web and mobile clients. Coaching replies come from Claude through your "
+           + "own backend. The product team keeps asking for features that would "
+           + "move more of the work into the client." },
+      { id: "runtime-choice", theme: "Architecture and runtime", t: "Operations automation runtime",
+        ctx: "You are a staff engineer at Meridian Logistics, choosing how to "
+           + "automate back-office operations work with Claude. The options on the "
+           + "table are fixed workflows on the Messages API, agents built with the "
+           + "Claude Agent SDK and run on your own infrastructure, and hosted agents "
+           + "on Claude Managed Agents. Audit and error tolerance differ by task." },
+      { id: "sdk-agent", theme: "Agent SDK and hooks", t: "Code migration agent",
+        ctx: "You are building a code-migration agent at Brightpath DevTools with "
+           + "the Claude Agent SDK. It reads a customer's repository, plans changes, "
+           + "edits files and runs their tests. You control its options, hooks and "
+           + "the tools it is allowed to use." },
+      { id: "research-agent", theme: "Agent diagnosis", t: "Multi-agent research system",
+        ctx: "You run the research product at Atlasbrook Analytics. An orchestrator "
+           + "agent splits a client's question across subagents that search, read "
+           + "and summarize sources, then writes a report. When a report goes wrong, "
+           + "you diagnose it from the agent traces." },
+      { id: "cc-governance", theme: "Claude Code settings and permissions", t: "Claude Code rollout",
+        ctx: "You are on the developer-platform team at Kestrelpoint Health, rolling "
+           + "Claude Code out to 400 engineers. Security requires some rules that no "
+           + "engineer or repository can override, while teams still want their own "
+           + "project settings and personal preferences." },
+      { id: "cc-extend", theme: "Claude Code extension", t: "Team workflows in Claude Code",
+        ctx: "You lead developer experience at Tidewater Games. Teams repeat the "
+           + "same workflows in Claude Code every week: release notes, asset checks, "
+           + "review conventions. You are deciding which of these become Skills, "
+           + "slash commands, hooks, subagents or plugins, and how to share them." },
+      { id: "cc-headless", theme: "Claude Code automation", t: "Claude Code in CI",
+        ctx: "You are a build engineer at Orbitline Systems. Claude Code runs "
+           + "headless in the CI pipeline to triage failing tests and open fix "
+           + "pull requests. Its runs must be repeatable, scoped to the repository, "
+           + "and readable by the pipeline that calls it." },
+      { id: "model-upgrade-eval", theme: "Eval regression", t: "Model upgrade evaluation",
+        ctx: "You are the ML engineer at Lumen Contracts, whose product drafts and "
+           + "reviews commercial contracts with Claude. A newer model is available, "
+           + "and legal reviewers want evidence that nothing they rely on got worse "
+           + "before the switch." },
+      { id: "judge-calibration", theme: "Judge calibration", t: "Support quality judge",
+        ctx: "You own quality measurement at Copperleaf Home, whose support "
+           + "assistant handles appliance questions. An LLM judge scores sampled "
+           + "conversations every night, and a small team of human reviewers grades "
+           + "a subset each week." },
+      { id: "prod-failures", theme: "Failure diagnosis", t: "Grocery assistant incidents",
+        ctx: "You are the on-call engineer for Sproutbasket, an online grocer whose "
+           + "shopping assistant builds carts from chat. Customer reports come in "
+           + "with conversation traces attached, and you must decide what failed and "
+           + "where the fix belongs." },
+      { id: "tier-selection", theme: "Model selection", t: "Real-time translation tiers",
+        ctx: "You are the technical lead at Relaywise, which translates customer "
+           + "chats in real time for retailers. Some flows need sub-second replies, "
+           + "others need careful handling of legal text, and finance wants the cost "
+           + "per conversation down." },
+      { id: "cost-review", theme: "Cost and caching", t: "API cost review",
+        ctx: "You are the engineer asked to explain Cedarline Analytics' Claude bill, "
+           + "which doubled in a quarter. You have the usage export by feature, and "
+           + "the features include a long-document analyst, a chat assistant and "
+           + "nightly report generation." },
+      { id: "generation-behavior", theme: "Generation mechanics", t: "Inconsistent generations",
+        ctx: "You are a developer at Paperkite Learning, which generates quizzes and "
+           + "explanations for course authors. Authors report outputs that vary "
+           + "between runs, stop early, or reason poorly on harder material, and you "
+           + "control every request parameter." },
+      { id: "long-session", theme: "Context management", t: "Long-running ops agent",
+        ctx: "You run an operations agent at Driftwood Cloud that works through "
+           + "infrastructure tickets in sessions lasting hours. It reads logs, calls "
+           + "tools and keeps notes. Late in a session it starts forgetting rules and "
+           + "repeating work." },
+      { id: "prompt-revision", theme: "Prompt revision", t: "HR policy assistant",
+        ctx: "You maintain the HR policy assistant at Kindred Workforce. A regression "
+           + "suite runs on every prompt change, and the latest run shows the "
+           + "assistant missing cases it used to handle. The fix has to stay fixed "
+           + "through future edits." },
+      { id: "grounded-answers", theme: "Grounding and citations", t: "Engineering docs Q&A",
+        ctx: "You are building a question-answering tool over Stonebridge "
+           + "Engineering's internal standards documents. Engineers act on its "
+           + "answers, so every claim must trace to a document, and it must say "
+           + "plainly when the documents don't cover a question." },
+      { id: "untrusted-content", theme: "Prompt injection", t: "Email triage agent",
+        ctx: "You are building an email triage agent at Inboxwell for small "
+           + "businesses. It reads incoming mail and linked web pages, drafts "
+           + "replies, files messages and can send mail on the owner's behalf. "
+           + "Anyone on the internet can write to it." },
+      { id: "credentials", theme: "Credentials", t: "Multi-team API access",
+        ctx: "You administer Claude API access at Vantage Retail Group. Twelve "
+           + "teams call the API from services, notebooks and one customer-facing "
+           + "web app. An audit found keys in places they shouldn't be." },
+      { id: "tool-design", theme: "Tool design", t: "Logistics agent tools",
+        ctx: "You are designing the tools for Parcelpoint's dispatch agent, which "
+           + "reschedules deliveries and answers driver questions. The tools wrap "
+           + "internal REST APIs that return large payloads and terse error codes." },
+      { id: "mcp-server", theme: "MCP integration", t: "Inventory MCP server",
+        ctx: "You are building an MCP server at Gridworks Manufacturing that exposes "
+           + "inventory and work-order data to Claude. Engineers will use it from "
+           + "Claude Code on their laptops, and an internal agent will use it from a "
+           + "shared service." },
+      { id: "capability-choice", theme: "Capability selection", t: "Platform capability choices",
+        ctx: "You are on the AI platform team at Fieldmark Insurance. Teams keep "
+           + "asking for new capabilities for their Claude agents, and you decide "
+           + "whether each is a built-in tool, a custom tool, a Skill or an MCP "
+           + "server, based on where it lives and who maintains it." },
+      { id: "batch-docs", theme: "Batch processing", t: "Nightly records classification",
+        ctx: "You are a data engineer at Archway Records. Every night, tens of "
+           + "thousands of scanned documents are classified and summarized with "
+           + "Claude. Results are needed by the next morning, not in real time, and "
+           + "the budget is fixed." },
+      { id: "guardrails", theme: "Guardrails", t: "Payments operations agent",
+        ctx: "You are building an agent at Helmstone Pay that handles payment "
+           + "disputes. It can look up transactions, issue refunds and freeze "
+           + "accounts. Compliance requires that some actions never happen without "
+           + "a person approving them, whatever the model decides." }
     ]
   },
   "CCAR-P": {

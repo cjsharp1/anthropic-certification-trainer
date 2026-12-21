@@ -20,7 +20,8 @@
     "docs:tiebreakers": "node tools/tiebreakers-doc.js",
     "docs:counts": "node tools/counts-doc.js",
     "version": "node tools/stamp-version.js && git add app/index.html",
-    "sim:objectives": "node tools/sim-objectives.js"
+    "sim:objectives": "node tools/sim-objectives.js",
+    "triage:ccdvf": "node tools/ccdvf-triage.js"
   },
   "engines": {
     "node": ">=18"
