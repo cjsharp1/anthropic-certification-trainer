@@ -141,13 +141,6 @@ QUESTIONS.push(
   volatile:true,
   contentDate:"2026-12-01" },
 
-{ id:"dp-e1-17", exam:"CCDV-P", d:"e1", sk:"DVP-1.4", kind:"scenario",
-  q:"An internal agent connects to nine MCP servers exposing about 300 tools, whose definitions consume roughly 60k tokens per request. Tool-selection errors are rising. Which change addresses both cost and accuracy?",
-  a:1,
-  opts:["Shorten every tool description to a single line so the definitions take fewer tokens","Enable tool search with <code>defer_loading</code> on most tools, keeping a few loaded","Split the catalog alphabetically across two models and route each request by letter","Cache the full tool list so its tokens cost less and accuracy follows from the savings"],
-  why:"With tool search, deferred tools stay out of the context until Claude searches for them, so the window holds only the search tool, the non-deferred tools and the few definitions a request needs. Selection accuracy degrades once dozens of tools are loaded. Terse descriptions make selection worse, alphabetical routing is arbitrary, and caching lowers cost but still puts 300 tools in front of the model.",
-  volatile:true,
-  contentDate:"2026-12-01" },
 
 { id:"dp-e1-18", exam:"CCDV-P", d:"e1", sk:"DVP-1.4", kind:"scenario",
   q:"A coding agent's sessions grow past 400k tokens, mostly from stale file reads and old test output. The team wants to keep the conversation's decisions intact while shedding the bulky tool results. Which context policy fits best?",
@@ -233,12 +226,6 @@ QUESTIONS.push(
   why:"Backpressure limits intake to what downstream can sustain: a bounded queue, a dispatcher paced to known limits, and rejection or deferral with a clear signal once the queue fills. More retries create a retry storm, zero retries discards recoverable work, and hedged requests double load during the very event that is overloaded.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e2-09", exam:"CCDV-P", d:"e2", sk:"DVP-2.2", kind:"scenario",
-  q:"In a multi-tenant SaaS product, one large tenant's bulk import consumes most of the organization's Claude rate limit, and other tenants start seeing 429s. Which control fits best?",
-  a:2,
-  opts:["Raise the organization's rate limit tier so the bulk import has room to run","Ask the large tenant to run imports at night when others use the product less","Enforce per-tenant token budgets and fair queuing in the gateway before the API","Give each tenant a different model so that tenants never share any capacity"],
-  why:"Shared limits need per-tenant enforcement inside your own system: budgets or rate caps per tenant plus fair scheduling, so one tenant cannot starve the rest. A higher tier is just more room to starve, a scheduling request is a policy rather than a control, and assigning different models gives no per-tenant guarantee.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e2-10", exam:"CCDV-P", d:"e2", sk:"DVP-2.2", kind:"scenario",
   q:"A team re-scores 500k archived support transcripts every weekend using a 2,000-token shared rubric prompt. Results are due Monday morning, and the job starts Friday night. Which configuration is most economical?",
@@ -306,12 +293,6 @@ QUESTIONS.push(
   multi:true,
   contentDate:"2026-12-01" },
 
-{ id:"dp-e2-19", exam:"CCDV-P", d:"e2", sk:"DVP-2.4", kind:"scenario",
-  q:"A policy Q&A assistant answers 18% of an eval set wrongly. Logs show the correct passage is among the top 50 retrieved chunks 95% of the time, but among the top 5 sent to the model only 40% of the time. Which stage should the team fix first?",
-  a:3,
-  opts:["Generation; switch to a larger model so it reasons better over the five chunks","Chunking; re-split every document into smaller chunks before re-embedding","Indexing; re-embed the whole corpus with a newer embedding model this quarter","Ranking; add or retune a reranker so relevant chunks reach the top five slots"],
-  why:"Recall at 50 is high, so retrieval finds the passage; it is lost when the list is narrowed to 5, which is a ranking problem that a reranker or better fusion fixes. A larger model cannot use a passage it never sees, and re-chunking or re-embedding targets recall, which is already good.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e2-20", exam:"CCDV-P", d:"e2", sk:"DVP-2.4", kind:"scenario",
   q:"An internal engineering search tool built only on dense embeddings misses queries that hinge on exact identifiers such as error codes and part numbers. Which change helps most?",
@@ -363,12 +344,6 @@ QUESTIONS.push(
   volatile:true,
   contentDate:"2026-12-01" },
 
-{ id:"dp-e3-03", exam:"CCDV-P", d:"e3", sk:"DVP-3.1", kind:"scenario",
-  q:"An organization with a zero data retention arrangement wants to trace its agent loops. Security requires that prompt and response content never leave its own environment. How should tracing be configured?",
-  a:2,
-  opts:["Export full prompt and response text to a third-party vendor for debugging","Disable all tracing, since any telemetry would breach the retention terms","Capture structure, timings and token counts, with content off or redacted","Capture content only on errors and ship it to the vendor, since errors are rare"],
-  why:"Most of tracing's value (structure, latency, tokens, cost, errors, tool names) needs no content at all. Keep content capture off or redacted by default, and if some must be kept, keep it in a store the organization controls. Shipping text to a vendor breaks the requirement whether for every request or only for errors, and disabling tracing gives up debuggability that metadata provides safely.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e3-04", exam:"CCDV-P", d:"e3", sk:"DVP-3.1", kind:"scenario",
   q:"Finance wants a per-feature cost dashboard for a product that calls Claude from seven different features. What is the most accurate way to produce it?",
@@ -420,19 +395,7 @@ QUESTIONS.push(
   why:"Cost per completed task, rather than per request, matches the SLO and catches agents that loop through more turns; splitting by model and prompt version ties shifts to changes. A deployer list is not an operational signal, raw request counts hide outcomes, and prompt text on a dashboard is a privacy liability.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e3-11", exam:"CCDV-P", d:"e3", sk:"DVP-3.3", kind:"scenario",
-  q:"An agent service produces 30 million traces a day. Storing them all is too costly, but engineers need to investigate rare failures. Which sampling strategy fits?",
-  a:0,
-  opts:["Tail-based sampling that keeps error and slow traces plus a uniform baseline","Uniformly sample 0.1% of traces and discard the rest at ingestion time","Keep only the first trace of each hour so the stored set stays predictable","Sample by user ID alphabetically, keeping traces from users starting with A"],
-  why:"Tail-based sampling decides after a trace completes, so it can keep every failed, slow or flagged trace while retaining a small uniform sample for baselines and rates. Uniform head sampling drops most rare failures, and time-based or alphabetical rules introduce bias without favoring the traces worth investigating.",
-  contentDate:"2026-12-01" },
 
-{ id:"dp-e3-12", exam:"CCDV-P", d:"e3", sk:"DVP-3.3", kind:"scenario",
-  q:"A research agent's task failure rate is 6% overall, and individual failed traces look unrelated to each other. Which analysis is most likely to reveal a systemic cause?",
-  a:3,
-  opts:["Read failed traces one at a time in order until a pattern jumps out","Rerun every failed task once and assume the ones that pass were flukes","Raise effort for all tasks and check whether the overall rate goes down","Slice failures by tool, tenant, version and input size, then compare"],
-  why:"Systemic issues hide in aggregates. Slicing failures by tool, tool version, tenant, prompt version, model, input size or time often reveals a cohort failing far more often, such as one tool at 40%. Serial reading is slow and anecdotal, reruns hide non-determinism instead of explaining it, and a global effort change tests nothing specific.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e3-13", exam:"CCDV-P", d:"e3", sk:"DVP-3.3", kind:"scenario",
   q:"After a prompt change, overall task success rose from 81% to 83%, but success for enterprise tenants, 15% of traffic, fell from 88% to 79%. What should the team conclude?",
@@ -550,12 +513,6 @@ QUESTIONS.push(
   why:"A suite every candidate passes no longer discriminates. Refresh it with recent production failures, harder cases and coverage of new features, and retire or down-weight trivial items. A rounding bug is unlikely across months of varied scores, the production issues are evidence the suite misses something, and models do not learn from inference calls.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e5-03", exam:"CCDV-P", d:"e5", sk:"DVP-5.1", kind:"scenario",
-  q:"A team builds its evaluation set by sampling from the same pool of examples it used to write few-shot examples and tune the prompt. The scores look excellent. What is the risk?",
-  a:0,
-  opts:["The scores are inflated, because the prompt was fit to those same examples","The scores are pessimistic, because tuned prompts underperform on familiar data","The evaluation will run slower, because familiar examples take longer to process","The provider will reject the evaluation set as a duplicate of its training data"],
-  why:"This is contamination: when the evaluation overlaps the data used to design prompts and examples, the score measures fit to known cases rather than generalization. Keep a held-out set built separately, ideally from fresh production samples, and keep it out of tuning. The other options get the direction of the effect wrong or invent consequences.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e5-04", exam:"CCDV-P", d:"e5", sk:"DVP-5.1", kind:"recall",
   q:"Which TWO belong in the release criteria for moving an agent to a new model version?",
@@ -615,12 +572,6 @@ QUESTIONS.push(
   why:"Peeking and stopping when a difference first looks good inflates false positives. Plan the sample size and duration, covering daily cycles, or use sequential methods designed for continuous monitoring. Explicit feedback is a usable though biased signal, the split ratio is a risk choice, and online tests complement offline evals rather than being unsuitable.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e5-12", exam:"CCDV-P", d:"e5", sk:"DVP-5.3", kind:"recall",
-  q:"Which online metric best fits an agentic task in which the agent books travel through several tool calls?",
-  a:3,
-  opts:["Average number of words in the agent's final message to the traveler","BLEU score of the agent's messages against a reference conversation","Time to first token on the agent's first response to each traveler","Task completion rate verified against the booking system's final state"],
-  why:"Agentic tasks are judged by outcomes: did the booking happen correctly, checked against the system of record, along with cost and turns per success. Message length and n-gram overlap measure text rather than outcome, and time to first token is a latency metric.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e5-13", exam:"CCDV-P", d:"e5", sk:"DVP-5.3", kind:"scenario",
   q:"A summarization product collects thumbs-up and thumbs-down votes, but only 0.5% of users vote, mostly when annoyed. How should the team measure quality online?",
@@ -629,12 +580,6 @@ QUESTIONS.push(
   why:"Sparse, self-selected feedback skews toward complaints; it is useful for finding failures but not as a quality rate. A random sample of live traffic scored by a calibrated judge or by humans gives an unbiased estimate, and the votes then point to specific issues. Silence is not satisfaction.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e5-14", exam:"CCDV-P", d:"e5", sk:"DVP-5.3", kind:"scenario",
-  q:"Which online signal best measures correctness for a high-volume structured extraction service?",
-  a:2,
-  opts:["Average response length in words for each extraction the service returns","Users' star ratings of the extraction output's writing style and tone","Field-level accuracy on a sampled slice, checked against verified values","The number of distinct words appearing across all of the extracted fields"],
-  why:"Extraction quality means correct structured fields, so sampled field-level accuracy against verified values measures it directly; schema-validity rates are a useful cheap companion on all traffic. Length, style ratings and vocabulary diversity are generation-style metrics that do not fit extraction.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e6-01", exam:"CCDV-P", d:"e6", sk:"DVP-6.1", kind:"scenario",
   q:"A classification service sends every request to the most capable Claude model. A pilot shows a small, fast model matches it on 85% of requests, and the small model's confidence signal reliably flags the rest. Which architecture cuts cost while preserving quality?",
@@ -654,7 +599,7 @@ QUESTIONS.push(
   q:"A team adds a 5-minute cache breakpoint after a 20k-token per-user profile block. Most users send one message and leave for an hour or more. Why might input cost rise rather than fall?",
   a:2,
   opts:["Cached tokens are billed twice: once when written and again as output tokens","Prompt caching only works when the cached prefix is longer than 100k tokens","Cache writes cost more than base input, and entries expire before reuse","The cache breakpoint makes the model generate a longer response every time"],
-  why:"A 5-minute cache write costs about 1.25 times base input and a read about 0.1 times, so savings need reads within the TTL. If most prefixes are written and never read before expiry, you pay the write premium for nothing; reserve breakpoints for prefixes that are actually reused, or use the 1-hour TTL (about 2 times base) when reuse falls inside the hour. Cached tokens are not billed as output, minimums are in the low thousands of tokens, and breakpoints do not change response length.",
+  why:"A 5-minute cache write costs about 1.25 times base input and a read 0.1 times or less, depending on the model, so savings need reads within the TTL. If most prefixes are written and never read before expiry, you pay the write premium for nothing; reserve breakpoints for prefixes that are actually reused, or use the 1-hour TTL (about 2 times base) when reuse falls inside the hour. Cached tokens are not billed as output, minimums run from 512 to 4,096 tokens by model, and breakpoints do not change response length.",
   volatile:true,
   contentDate:"2026-12-01" },
 
@@ -784,13 +729,6 @@ QUESTIONS.push(
   why:"The OWASP list names specific application risk categories, such as prompt injection, sensitive information disclosure and excessive agency, that feed threat models and tests. The NIST AI RMF, with its Govern, Map, Measure and Manage functions and its Generative AI Profile, structures how an organization identifies and manages AI risk. Neither is a certification or a law, and option three swaps their roles.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e7-11", exam:"CCDV-P", d:"e7", sk:"DVP-7.3", kind:"scenario",
-  q:"CI pipelines and Kubernetes workloads call the Claude API with long-lived API keys stored as secrets, and one key leaked in a build log last quarter. What should replace the keys?",
-  a:0,
-  opts:["Workload identity federation trading each job's token for short-lived access","The same keys, rotated every week by a scheduled job that updates each secret","A single organization-wide key kept in a password manager for all pipelines","Keys baked into container images so they never appear in environment variables"],
-  why:"Workload identity federation lets a workload present the identity token its platform already issues, from the CI provider or Kubernetes, and exchange it for short-lived credentials under rules you define, so there is no static secret to leak. Weekly rotation still leaves usable secrets lying around, a shared key worsens blast radius and attribution, and keys in images are easier to extract.",
-  volatile:true,
-  contentDate:"2026-12-01" },
 
 { id:"dp-e7-12", exam:"CCDV-P", d:"e7", sk:"DVP-7.3", kind:"scenario",
   q:"A reporting agent needs to read sales data and write summary files. It runs under a database role that can also drop tables and change permissions. What should change?",
@@ -834,12 +772,6 @@ QUESTIONS.push(
   why:"Fleet-level drops are diagnosed by segmenting telemetry along the dimensions that changed, which often exposes one cause such as a new model version, a broken tool or one repository's CI. Three PRs are anecdotes, restarts and scaling address no cause, and doubling agents doubles the review load for bad PRs.",
   contentDate:"2026-12-01" },
 
-{ id:"dp-e8-04", exam:"CCDV-P", d:"e8", sk:"DVP-8.2", kind:"scenario",
-  q:"An engineering team wants an AI code reviewer to block merges that fail its review. What is the right way to introduce it?",
-  a:1,
-  opts:["Enable blocking on day one so its value is visible right away to the whole team","Run it in shadow mode, compare with human reviews, and gate once calibrated","Enable blocking only on weekends, when fewer human reviewers are available","Let it approve merges alone in low-risk repos and skip calibration there"],
-  why:"Shadow mode lets the reviewer comment or log without blocking while its findings are compared with human review: how many real issues it catches and how many false alarms it raises. Gating only once precision and recall meet an agreed bar avoids blocking good changes or creating false confidence. Day-one blocking and unreviewed approval skip that evidence.",
-  contentDate:"2026-12-01" },
 
 { id:"dp-e8-05", exam:"CCDV-P", d:"e8", sk:"DVP-8.2", kind:"scenario",
   q:"In a month of shadow mode, an AI reviewer raised 300 findings, and humans judged 90 of them valid. Of 150 real issues found overall, the AI caught those 90. Should it start gating merges?",

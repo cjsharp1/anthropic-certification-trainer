@@ -3817,7 +3817,7 @@ const NOTES = [
     { h: "Context engineering",
       body:[
         "Context assembly is a design problem with a counter-intuitive rule: more relevant material is not better. Everything you include competes for attention with everything else, so retrieved documents, conversation history and tool results all need a deliberate decision about what earns its place.",
-        { key: "Decide what the task actually needs and <strong>order it for prominence</strong>. Material in the middle of a long prompt carries less weight than content at either end — instructions lead, and the specific ask is worth restating after a long document." },
+        { key: "Decide what the task actually needs and <strong>order it for prominence</strong>. Material in the middle of a long prompt carries less weight than content at either end, so long documents go near the top and the specific ask comes last; when instructions must open the prompt, restate the ask after the document." },
         "For a long-lived assistant the explicit decisions are what to keep, what to summarize, what to drop, and when. Leaving that implicit means the context grows until something breaks, and the failure arrives as gradually worsening answers rather than as an error anyone can trace.",
         { table:[
           ["Context strategy", "When it fits"],

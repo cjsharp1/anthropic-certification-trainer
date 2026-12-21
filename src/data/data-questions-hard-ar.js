@@ -9,14 +9,6 @@ QUESTIONS.push(
 
 /* ---- d1: Agentic Architecture & Orchestration (27%) ---- */
 
-{ id:"hd-d1-01", exam:"CCAR-F", d:"d1", difficulty:"hard", kind:"scenario",
-  q:"An agent loop checks <code>stop_reason</code> and handles <code>tool_use</code> and <code>end_turn</code>. Anything else falls through to a branch that returns the accumulated text to the user. A nightly job using it produces a complete-looking report most nights and a truncated one roughly once a week. What is the defect?",
-  a:3,
-  opts:["The loop is not retrying on transient failures, so an occasional network error ends the run early with whatever text had accumulated.",
-        "The job runs without an iteration cap, so on heavy nights the agent exhausts its budget partway through and returns early.",
-        "Tool results are being appended in the wrong order on nights when several tools are called, so the model loses the thread.",
-        "The fall-through treats every other stop reason as success, so a <code>max_tokens</code> stop returns partial output as though it were finished."],
-  why:"A catch-all branch that returns accumulated text turns every unhandled stop reason into a silent success. <code>max_tokens</code> is the one that bites here: generation halts wherever it happened to be, so the text reads as plausible and is incomplete, and it only appears on nights when the report runs long. The other options describe real failures that would look different — a network error or a hit iteration cap leaves a trace, and reordered tool results produce confused content rather than truncated content. Branch on every value explicitly and treat an unknown one as an error, not as done."},
 
 { id:"hd-d1-02", exam:"CCAR-F", d:"d1", difficulty:"hard", kind:"scenario",
   q:"A support agent calls <code>issue_refund</code>. The tool succeeds, the network drops before the result reaches the orchestrator, and the orchestrator's retry logic calls it again. The team proposes moving the refund call later in the sequence so there is less time for a drop. Assess the proposal.",
@@ -65,8 +57,8 @@ QUESTIONS.push(
   opts:["Reasonable as a first attempt, since the model reads the tool array in order and earlier definitions carry more weight in selection.",
         "Wrong approach: the two should be merged into one tool with a mode parameter, because any two tools this similar are one tool.",
         "Reasonable, but it should be paired with a system-prompt instruction naming which tool to prefer for which kind of request.",
-        "Ordering has no effect on selection. The descriptions do not say when each applies, and that is what has to change."],
-  why:"Selection is driven by the name, description and input schema — not by position in the array, so the proposal cannot work. Both descriptions restate the tool name and neither says when it applies or when it does not, which is the actual defect: one presumably takes a query and returns many, the other takes an ID and returns one. Merging is sometimes right and is a larger change than the problem warrants. A system-prompt instruction is a probabilistic patch over a description that could simply be correct."},
+        "Ordering is not what drives selection. The descriptions do not say when each applies, and that is what has to change."],
+  why:"Selection is driven by the name, description and input schema — not by position in the array, so the proposal does not touch the defect. Both descriptions restate the tool name and neither says when it applies or when it does not, which is the actual defect: one presumably takes a query and returns many, the other takes an ID and returns one. Merging is sometimes right and is a larger change than the problem warrants. A system-prompt instruction is a probabilistic patch over a description that could simply be correct."},
 
 { id:"hd-d2-02", exam:"CCAR-F", d:"d2", difficulty:"hard", kind:"scenario",
   q:"An MCP server exposes <code>delete_event</code> as a Tool. A team building a read-only calendar assistant against that server asks how to prevent deletions. What is the right answer?",
@@ -85,11 +77,6 @@ QUESTIONS.push(
 
 /* ---- d3: Claude Code Configuration & Workflows (20%) ---- */
 
-{ id:"hd-d3-01", exam:"CCAR-F", d:"d3", difficulty:"hard", kind:"scenario",
-  q:"A <code>PreToolUse</code> hook is meant to block commits to <code>main</code>. It detects the branch correctly, logs \"blocked: commit to main\", and exits with code 1. Commits to main are still going through. What is wrong?",
-  a:0,
-  opts:["Exit code 1 is a non-blocking error. Only exit code 2 blocks the call, so the hook detects correctly and stops nothing.","The hook is registered on the wrong event. Blocking has to happen in PostToolUse, where exit code 1 is read as a veto.","Hooks cannot block git operations. Git runs as a subprocess outside the tool lifecycle, so the exit code goes nowhere.","The hook must write its decision as JSON. An exit code of 1 is advisory on its own and the runner continues regardless."],
-  why:"This is a bug that ships easily because every observable part of it works: the hook fires, the condition matches, the message appears in the log, and the commit proceeds. Exit 1 signals a non-blocking error; exit 2 is what denies the call. <code>PostToolUse</code> runs after the tool has already executed and cannot prevent anything, which is the opposite of the fix. The third option is simply false, and the fourth describes an alternative decision format rather than the reason this hook fails."},
 
 { id:"hd-d3-02", exam:"CCAR-F", d:"d3", difficulty:"hard", kind:"scenario",
   q:"A CI job runs a code review on every pull request. It already passes a non-interactive flag and a structured output format. About one run in five still comes back with an incomplete review, always on pull requests that touch more files than usual. What is the most likely cause?",
@@ -108,13 +95,13 @@ QUESTIONS.push(
 
 /* ---- d4: Prompt Engineering & Structured Output (20%) ---- */
 
-{ id:"hd-d4-01", exam:"CCAR-F", d:"d4", difficulty:"hard", kind:"scenario",
+{ id:"hd-d4-01", family:"tool-choice-any-vs-named", exam:"CCAR-F", d:"d4", difficulty:"hard", kind:"scenario",
   q:"A pipeline needs every response to match one JSON schema. A developer sets <code>tool_choice</code> to <code>any</code> with three tools declared, and still sees responses in two different shapes. Why?",
   a:1,
   opts:["any permits a text answer when no tool fits, so the responses that differ are the ones where the model declined to call anything.","<code>any</code> guarantees that some tool is called, not which one, so with three tools declared the output can match any of three schemas.","any applies only to the first turn of a conversation, so later turns revert to the default, where prose is a valid response.","any is advisory rather than binding, so a schema guarantee needs validation on the response, whatever the setting says."],
   why:"The distinction between presence and shape is the whole question. <code>any</code> forces a tool call, so every response is a tool call — and with three tools available, which schema you get is still the model's choice. Naming the specific tool pins it to one. The first option contradicts what <code>any</code> means, and the third invents a turn restriction. The fourth is reasonable advice that does not explain the observed behavior, which is what was asked."},
 
-{ id:"hd-d4-02", exam:"CCAR-F", d:"d4", difficulty:"hard", kind:"scenario",
+{ id:"hd-d4-02", family:"prompt-cache-misses", exam:"CCAR-F", d:"d4", difficulty:"hard", kind:"scenario",
   q:"Cost is dominated by a 12,000-token system prompt sent on every request. Caching is enabled and the usage data shows <code>cache_read_input_tokens</code> at zero across requests that look identical. What should you check first?",
   a:2,
   opts:["Whether the prompt clears the minimum cacheable length for the model in use, since a short prompt is silently not cached.",

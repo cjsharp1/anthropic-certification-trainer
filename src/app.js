@@ -56,7 +56,29 @@ const RENAMED_QIDS = { 'ar-d1-26': 'ar-d3-27', 'ar-d1-27': 'ar-d3-28',
   'dvx-050': 'ar-d3-10', 'dv-v1-11': 'hdv-v1-12', 'dv-v3-12': 'dv-v1-13',
   'dv-v2-16': 'dv-v2-10', 'dv-v4-01': 'hdv-v4-08', 'dv-v4-09': 'dv-v4-02',
   'hdv-v4-02': 'dv-v4-02', 'dv-v4-10': 'dv-v4-03', 'dv-v6-13': 'dv-v1-20',
-  'dv-v2-18': 'dv-v2-11', 'dv-v3-16': 'dv-v3-10', 'dv-v5-01': 'dvx-056' };
+  'dv-v2-18': 'dv-v2-11', 'dv-v3-16': 'dv-v3-10', 'dv-v5-01': 'dvx-056',
+  // The other exams' near-duplicates, retired the same way. A drill copy of a
+  // held-out question gave the held-out one away, so the held-out copy stays.
+  'ar-d1-22': 'hd-d1-06', 'ar-d3-06': 'hd-d3-03', 'hd-d3-01': 'hx-d3-09',
+  'ar-d3-17': 'hx-d3-09', 'ar-d3-20': 'hx-d3-14', 'ar-d3-32': 'hx-d3-01',
+  'ar-d4-22': 'ar-d4-03', 'ar-d5-15': 'hd-d5-02', 'as-a1-19': 'hao-a1-09',
+  'as-a2-01': 'hao-a2-03', 'as-a2-02': 'hao-a2-09', 'as-a2-12': 'hao-a2-08',
+  'as-a2-13': 'hao-a2-04', 'as-a2-14': 'hao-a2-07', 'as-a3-06': 'as-a3-03',
+  'as-a3-07': 'hao-a3-05', 'as-a3-09': 'hao-a3-08', 'as-a3-10': 'hao-a3-06',
+  'as-a4-05': 'hao-a4-08', 'as-a4-03': 'hao-a4-08', 'as-a4-07': 'hao-a4-07',
+  'hao-a7-07': 'hao-a4-09', 'as-a4-09': 'hao-a4-09', 'as-a4-11': 'hao-a4-06',
+  'as-a4-13': 'hao-a4-04', 'as-a5-05': 'hao-a5-01', 'as-a5-06': 'hao-a5-03',
+  'as-a5-08': 'hao-a5-05', 'as-a5-10': 'hao-a5-06', 'as-a7-02': 'hao-a7-05',
+  'as-a7-09': 'hao-a7-05', 'as-a7-03': 'hao-a7-03', 'as-a7-06': 'hao-a7-02',
+  'dp-e1-17': 'hdp-e1-12', 'dp-e2-09': 'hdp-e2-06', 'dp-e2-19': 'hdp-e2-15',
+  'dp-e3-03': 'hdp-e3-03', 'dp-e3-11': 'hdp-e3-07', 'dp-e3-12': 'hdp-e3-08',
+  'dp-e5-03': 'hdp-e5-02', 'dp-e5-12': 'hdp-e5-09', 'dp-e5-14': 'hdp-e5-07',
+  'dp-e7-11': 'hdp-e7-07', 'dp-e8-04': 'hdp-e8-03', 'hd-a1-02': 'hao-a1-05',
+  'hd-d1-01': 'hx-d1-07', 'hd-p2-01': 'hpr-p2-01', 'hd-p2-02': 'hpr-p2-06',
+  'prx-003': 'hd-p2-04', 'prx-016': 'hd-p3-03', 'pr-p3-11': 'hd-p5-02',
+  'pr-p6-03': 'hd-p6-01', 'prx-020': 'hpr-p3-13', 'pr-p4-03': 'hpr-p4-01',
+  'pr-p3-13': 'pr-p3-02', 'pr-p3-05': 'pr-p3-10', 'pr-p5-07': 'pr-p5-04',
+  'pr-p6-10': 'pr-p6-01' };
 function migrateIds() {
   let moved = 0;
   for (const [from, to] of Object.entries(RENAMED_QIDS)) {
@@ -545,7 +567,10 @@ function priorityShuffle(scored, n) {
   const items = scored.map(s => ({ q: s.q, w: Math.pow(s.pri - lo + 40, 1.7) }));
   const out = [];
   const want = Math.min(n, items.length);
-  for (let k = 0; k < want; k++) {
+  /* Checked on every pass, not only after a family is removed: `want` is
+     fixed before any family sits out, so a pool that families shrink below n
+     can run dry on an ordinary pick, and the next draw would read items[-1]. */
+  for (let k = 0; k < want && items.length; k++) {
     let total = 0;
     for (const it of items) total += it.w;
     let r = Math.random() * total, idx = items.length - 1;

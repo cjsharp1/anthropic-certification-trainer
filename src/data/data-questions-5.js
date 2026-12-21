@@ -20,15 +20,15 @@ QUESTIONS.push(
   q:"Which frontmatter options does a SKILL.md support?",
   multi:true, a:[0,1,3],
   opts:["context: fork","allowed-tools","output-format","argument-hint"],
-  why:"<code>context: fork</code> runs the skill in an isolated sub-agent context so verbose output doesn't pollute the main conversation. <code>allowed-tools</code> restricts what it can do while running. <code>argument-hint</code> prompts for parameters when invoked bare. Output format is a CLI flag, not skill frontmatter."},
+  why:"<code>context: fork</code> runs the skill in an isolated sub-agent context so verbose output doesn't pollute the main conversation. <code>allowed-tools</code> pre-approves the listed tools so they run without a permission prompt; it doesn't remove other tools (<code>disallowed-tools</code> does that). <code>argument-hint</code> only shows an autocomplete hint for the arguments the skill expects. Output format is a CLI flag, not skill frontmatter."},
 
 { id:"ar-d3-25", scn:["codegen","devprod"], exam:"CCAR-F", d:"d3", kind:"scenario",
   q:"A skill performs a codebase analysis that produces pages of output, and it's crowding the main conversation. What fixes it?",
   a:1,
-  opts:["Ask the skill to summarize before returning","Add context: fork to the skill's frontmatter","Move the skill to user scope","Restrict its allowed-tools"],
-  why:"<code>context: fork</code> runs the skill in an isolated sub-agent context and returns only its result, so the verbose intermediate work never enters the parent conversation. A summarize instruction is probabilistic; scope controls who can use it, not where it runs; and restricting tools limits capability without addressing output volume."},
+  opts:["Ask the skill to summarize before returning","Add context: fork to the skill's frontmatter","Move the skill to user scope","Shorten its allowed-tools list"],
+  why:"<code>context: fork</code> runs the skill in an isolated sub-agent context and returns only its result, so the verbose intermediate work never enters the parent conversation. A summarize instruction is probabilistic; scope controls who can use it, not where it runs; and <code>allowed-tools</code> only pre-approves tools, so changing it neither removes capability nor changes where the output lands."},
 
-{ id:"ar-d3-26", exam:"CCAR-F", d:"d3", kind:"scenario",
+{ id:"ar-d3-26", family:"check-loaded-config", exam:"CCAR-F", d:"d3", kind:"scenario",
   q:"A new team member isn't getting coding standards that everyone else seems to have. What's the likely cause, and the first diagnostic?",
   a:1,
   opts:["Their version is outdated, since an older build cannot read the format; check the version","The standards live in user-level config rather than project-level; check which files loaded","Their editor is not syncing the directory, so the files never arrive; have them re-clone","The standards file has grown too long, so later rules are ignored; shorten it and retest"],
@@ -67,11 +67,6 @@ QUESTIONS.push(
   why:"Too many tools degrades selection by increasing decision complexity — the guide contrasts 18 tools against a workable 4–5. Scope each agent to its role, then add a narrow cross-role tool where one need is frequent enough to justify the round trip it saves. A routing tool adds a decision rather than removing one."},
 
 /* ---- CCAR-F D5: position effects, calibration, provenance ---- */
-{ id:"ar-d5-15", scn:["research"], exam:"CCAR-F", d:"d5", kind:"scenario",
-  q:"A synthesis step over a long aggregated input reliably reports findings from the first and last sources but omits several in the middle. What's happening and what helps?",
-  a:1,
-  opts:["Context overflow — reduce the number of sources until the whole of the input fits","The lost-in-the-middle effect — put key summaries first and use explicit section headers","Temperature is too high, so the model wanders away from the sources in the middle","The model is too small for the input length, and needs upgrading to a much larger tier"],
-  why:"Models process the beginning and end of long inputs more reliably than the middle. The input fits, so this isn't overflow. Mitigate by placing a key-findings summary at the start and organizing the body under explicit headers so retrieval doesn't depend on position alone."},
 
 { id:"ar-d5-16", scn:["extract"], exam:"CCAR-F", d:"d5", kind:"scenario",
   q:"An extraction pipeline reports 97% overall accuracy and the team wants to cut human review. What should you check first?",
@@ -126,6 +121,6 @@ QUESTIONS.push(
   q:"Which belong to secure-by-design practice for a Claude application?",
   multi:true, a:[0,1,2],
   opts:["Least privilege for every component","Identity and access management","PII handling and data-leakage prevention","Raising temperature to make behavior less predictable to attackers"],
-  why:"Least privilege, IAM, and explicit PII/leakage handling are the named secure-by-design principles. Temperature has nothing to do with security — that distractor appears in the official sample question on prompt injection, where unpredictability is irrelevant to whether an injection succeeds."}
+  why:"Least privilege, IAM, and explicit PII/leakage handling are the named secure-by-design principles. Temperature has nothing to do with security, and current models reject the parameter anyway — that distractor appears in the official sample question on prompt injection, where unpredictability is irrelevant to whether an injection succeeds."}
 
 );

@@ -157,7 +157,7 @@ QUESTIONS.push(
         "Build a simpler version first and expand it if that proves useful"],
   why:"Two days against an hour a week pays back in about ten weeks, which is clearly worth it for an enduring process and clearly not for one being replaced next month. The arithmetic only resolves once you know how long it will run."},
 
-{ id:"hao-a2-02", exam:"CCAO-F", d:"a2", heldOut:true, kind:"recall",
+{ id:"hao-a2-02", family:"workflow-candidate-criteria", exam:"CCAO-F", d:"a2", heldOut:true, kind:"recall",
   q:"What makes a task a poor candidate for a Claude-assisted workflow?",
   multi:true, a:[0,2,3],
   opts:["Nobody on the team can tell a good output from a bad one",
@@ -312,7 +312,7 @@ QUESTIONS.push(
         "Candidates have not consented to their applications being processed"],
   why:"Consequential decisions about individuals carry requirements that better information does not satisfy: someone accountable, a record of the reasoning, and a way for the affected person to contest it. Consent matters too, but the accountability gap is the central concern."},
 
-{ id:"hao-a3-07", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario",
+{ id:"hao-a3-07", family:"attributed-content-misrepresentation", exam:"CCAO-F", d:"a3", heldOut:true, kind:"scenario",
   q:"You are asked to generate a testimonial attributed to a customer who has not provided one. How should you respond?",
   a:0,
   opts:["Decline — an invented testimonial misrepresents a real party","Produce it — provided the sentiment reflects their known views","Produce it — marked clearly as illustrative rather than real","Produce it — then ask the customer whether they are happy with it"],
@@ -371,7 +371,7 @@ QUESTIONS.push(
 
 /* ---- a4: Task Definition and Prompting (15%) ---- */
 
-{ id:"hao-a4-01", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
+{ id:"hao-a4-01", family:"show-an-example-of-format", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
   q:"Your prompt produces the right content but in paragraphs when you need a table. What is the most direct fix?",
   a:1,
   opts:["Ask again and hope the second attempt uses the right structure",
@@ -454,9 +454,9 @@ QUESTIONS.push(
 
 { id:"hao-a4-10", exam:"CCAO-F", d:"a4", heldOut:true, kind:"scenario",
   q:"A long prompt contains your instruction, a pasted document, and the question. What ordering tends to work best?",
-  a:1,
-  opts:["Document, then instruction, then question, so the material is read first","Instruction first, document next, with the question restated after it","Question, then instruction, then document, so purpose frames everything","Document, then instruction and question together, both at the very end"],
-  why:"Material in the middle of a long prompt competes with everything around it, so the instruction belongs at a position of prominence and the specific ask is worth restating after a long document. Burying either in the middle is what degrades the result."},
+  a:3,
+  opts:["Instruction, then question, then document, so the task frames the reading","Instruction first, document next, with the question restated after it","Question, then instruction, then document, so purpose frames everything","Document first, then the instruction and question together at the end"],
+  why:"Anthropic's guidance is to place a long document near the top of the prompt, above the instruction and the question, and to end with the specific ask; in Anthropic's tests, queries at the end improved response quality by up to 30 percent. Leading with the instruction or the question pushes the material to the end and leaves the ask far from where the answer begins. Restating an instruction after the document is a repair for when it has to come first, not the preferred layout."},
 
 /* ---- a5: Capability, Model, and Context Selection (15%) ---- */
 
@@ -686,13 +686,5 @@ QUESTIONS.push(
         "Whether the runs are being performed at different times of day"],
   why:"Variation on genuinely similar inputs points at an underspecified instruction: wherever the prompt leaves a choice open, the model makes it differently. Input similarity is worth confirming, but the prompt is where the variance is introduced."},
 
-{ id:"hao-a7-07", exam:"CCAO-F", d:"a4", heldOut:true, kind:"recall",
-  q:"Which adjustments typically improve a prompt producing inconsistent output?",
-  multi:true, a:[0,2,3],
-  opts:["Replacing vague criteria with ones that can be checked",
-        "Asking the model to think more carefully before responding",
-        "Showing an example of what an acceptable response looks like",
-        "Saying explicitly what to do when the input is incomplete"],
-  why:"Checkable criteria, a worked example and defined edge-case behavior all close the gaps where interpretation varies. Asking for more care adds words without changing what the instruction actually specifies."}
 
 );

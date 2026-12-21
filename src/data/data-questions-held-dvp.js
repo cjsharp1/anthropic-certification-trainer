@@ -370,14 +370,14 @@ QUESTIONS.push(
         "In the data source, since pending certifications should not be in supplier records"],
   why:"Following the claim backward through the trace isolates the step where truth became falsehood. The tool result and the handoff were both correct, so the error entered when the supervisor synthesized its report. That points the fix at synthesis — for example requiring claims to carry their source — rather than at components that behaved correctly."},
 
-{ id:"hdp-e4-02", exam:"CCDV-P", d:"e4", sk:"DVP-4.1", heldOut:true, kind:"scenario",
+{ id:"hdp-e4-02", exam:"CCDV-P", d:"e4", sk:"DVP-4.1", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-16",
   q:"A customer reports that a scheduling agent deleted the wrong calendar event. You replay the logged input once and the agent behaves correctly. What is the right next step in the diagnosis?",
   a:3,
   opts:["Close the report as unreproducible, since the replay shows the agent working correctly",
         "Set the temperature to zero for this agent so every future run becomes deterministic",
         "Add a line to the prompt telling the agent to double-check event identifiers first",
         "Replay many times with the logged context and tool outputs to measure a failure rate"],
-  why:"One clean replay of a non-deterministic system proves little. Replaying many times with the exact logged context and tool results turns a one-off into a measurable rate and produces failing samples to inspect — perhaps two events with similar titles in the tool output. Low temperature reduces variation but does not guarantee determinism, and a prompt patch before diagnosis is a guess."},
+  why:"One clean replay of a non-deterministic system proves little. Replaying many times with the exact logged context and tool results turns a one-off into a measurable rate and produces failing samples to inspect — perhaps two events with similar titles in the tool output. Temperature is no fix either: the latest API version rejects <code>temperature</code> on every model, and temperature zero never guaranteed identical outputs. A prompt patch before diagnosis is a guess."},
 
 { id:"hdp-e4-03", exam:"CCDV-P", d:"e4", sk:"DVP-4.1", heldOut:true, kind:"scenario", volatile:true, contentDate:"2026-12-01",
   q:"After a model upgrade, an insurance-claims assistant's completion rate drops 3 points while errors and latency stay flat. Grouping by stop reason shows the whole increase is <code>refusal</code>, concentrated on claims that describe injuries. How should this be classified and handled?",

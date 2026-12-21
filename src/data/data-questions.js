@@ -46,7 +46,7 @@ const QUESTIONS = [
   opts:["A PreToolUse hook checking the count","A PostToolUse hook that stops the loop","A counter in the orchestration loop's own code","A CLAUDE.md instruction setting a maximum"],
   why:"Iteration count is loop-level control-flow state. Hooks fire per-tool-call and are the right layer for gating <em>that call's</em> input or output; tracking 'how many iterations has this session run' would mean threading external state into a hook. Ask which layer the state naturally lives at before reaching for a hook — 'hooks are deterministic' is true but doesn't make them the answer to everything deterministic."},
 
-{ id:"ar-d1-05", scn:["research"], exam:"CCAR-F", d:"d1", kind:"scenario",
+{ id:"ar-d1-05", family:"structured-tool-errors", scn:["research"], exam:"CCAR-F", d:"d1", kind:"scenario",
   q:"One of three parallel subagents crashes with an unhandled exception. What should the orchestrator do with that failure?",
   a:1,
   opts:["Abort the whole run and surface the exception, since one failure invalidates the result","Catch it and return a structured tool_result such as {\"success\": false, \"error\": \"...\"}","Retry that subagent until it succeeds, since the other two cannot proceed without it","Return an empty string so the loop continues without the orchestrator noticing a gap"],
@@ -55,8 +55,8 @@ const QUESTIONS = [
 { id:"ar-d1-06", scn:["research"], exam:"CCAR-F", d:"d1", kind:"recall",
   q:"A coordinator agent cannot spawn subagents at all. What is the most likely cause?",
   a:1,
-  opts:["Its model is set to Haiku","Its allowed tools omit the Task tool","Subagents require a CLI flag","Parallel execution is disabled"],
-  why:"Spawning a subagent is itself a tool call. If the coordinator's allowed-tools list omits <code>Task</code>, it has no mechanism to delegate. Related timing point: emitting several Task calls in ONE response fans them out concurrently, whereas separate turns run them one at a time."},
+  opts:["Its model is set to Haiku","Its allowed tools omit the Agent tool","Subagents require a CLI flag","Parallel execution is disabled"],
+  why:"Spawning a subagent is itself a tool call. If the coordinator's allowed-tools list omits <code>Agent</code> (formerly <code>Task</code>), it has no mechanism to delegate. Related timing point: emitting several Agent calls in ONE response fans them out concurrently, whereas separate turns run them one at a time."},
 
 { id:"ar-d1-07", scn:["codegen","research"], exam:"CCAR-F", d:"d1", kind:"scenario",
   q:"Three subagents each search a large codebase, and the main conversation is filling with verbose output. What is the right structural fix?",
@@ -70,7 +70,7 @@ const QUESTIONS = [
   opts:["The user explicitly asks for a human","The user seems frustrated","The request is outside the agent's defined scope","Available tools have been exhausted without resolving the task"],
   why:"Escalate on explicit request, out-of-scope work, or exhausted tools — all objective conditions. 'Seems frustrated' is a classic distractor: it's an inferred emotional state, not a reliable trigger, and building escalation on sentiment produces both false positives and inconsistent behavior."},
 
-{ id:"ar-d1-09", exam:"CCAR-F", d:"d1", kind:"scenario",
+{ id:"ar-d1-09", family:"claude-code-enforcement", exam:"CCAR-F", d:"d1", kind:"scenario",
   q:"You need a guarantee that a destructive shell command can never run, even if the model is convinced it should. Which mechanism?",
   a:2,
   opts:["A strongly-worded instruction in the project memory file forbidding that command","A system prompt rule stating the command must never be run under any circumstances","A deny permission rule or a PreToolUse hook that blocks the call","Few-shot examples in the prompt showing the agent refusing that exact command"],
@@ -92,7 +92,7 @@ const QUESTIONS = [
   opts:["Transports are JSON-RPC 2.0 and UTF-8; the message format is stdio over HTTP","Message format is JSON-RPC 2.0 over UTF-8; transports are stdio and Streamable HTTP","The primitives are stdio and Streamable HTTP; transports are Tools and Resources","Transports are WebSocket and plain HTTP; the message format is newline-delimited JSON"],
   why:"MCP stacks three same-shaped 'pair of two' facts that are easy to swap. <strong>Transports</strong> (how bytes move): stdio, Streamable HTTP. <strong>Message format</strong> (how messages are structured): JSON-RPC 2.0, UTF-8. <strong>Primitives</strong> (what's exposed): Tools, Resources, Prompts. WebSocket is not a standard transport, and SSE is folded into Streamable HTTP rather than being separate."},
 
-{ id:"ar-d2-03", exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"scenario",
+{ id:"ar-d2-03", exam:"CCDV-F", d:"v5", kind:"scenario",
   q:"You want a read-only assistant over a calendar MCP server that also exposes <code>delete_event</code>. How do you restrict it?",
   a:1,
   opts:["Reconfigure the destructive tool as a Resource instead of a Tool","Use a client-side toolset allowlist/denylist on the connection","Add an instruction never to call any of the destructive tools","Fork the MCP server and delete that tool out of the fork"],
@@ -104,7 +104,7 @@ const QUESTIONS = [
   opts:["Raise the temperature so the model explores beyond its first instinct","Rewrite the tool description with when-to-use and when-NOT-to-use guidance","Add more tools so the model has a closer match for the ambiguous queries","Force tool_choice to any so the model must commit to a call each turn"],
   why:"The description is the primary routing signal — selection happens on description, not name. A strong one covers what the tool does, when to use it, when <em>not</em> to, what it returns, and its limits. Raising temperature adds randomness to an already-wrong decision. Adding tools increases overlap and makes routing worse."},
 
-{ id:"ar-d2-05", scn:["extract"], exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"recall",
+{ id:"ar-d2-05", family:"tool-choice-any-vs-named", scn:["extract"], exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"recall",
   q:"You need output matching one specific JSON schema on every turn. Which <code>tool_choice</code>?",
   a:2,
   opts:["auto — the model picks a tool when it judges one is needed","any — some tool is guaranteed to be called on every turn","the named form: {\"type\":\"tool\",\"name\":\"extract\"}","none — tools are suppressed and the schema comes from the prompt"],
@@ -116,7 +116,7 @@ const QUESTIONS = [
   opts:["Retry the same call","Mark the call an error","Accept it as a valid success","Escalate it to a human"],
   why:"The source was reached and legitimately returned zero matches — a successful call with an empty result set. Retrying wastes budget and can loop indefinitely, and flagging it as an error teaches the model to distrust correct output. Distinguish 'the tool failed' from 'the tool worked and the answer is nothing.'"},
 
-{ id:"ar-d2-07", exam:"CCAR-F", d:"d2", kind:"recall",
+{ id:"ar-d2-07", family:"structured-tool-errors", exam:"CCAR-F", d:"d2", kind:"recall",
   q:"How should a tool signal failure back to the model?",
   a:2,
   opts:["Raise an exception and let the agent loop catch it and decide what to do","Return an empty string, which the model reads as the call having found nothing","Return a tool_result with is_error set and a structured, instructive body","Return null and log the detail server-side where the operator can inspect it"],
@@ -126,7 +126,7 @@ const QUESTIONS = [
   q:"Claude emitted three parallel <code>tool_use</code> blocks. How do you return the results?",
   a:1,
   opts:["Three separate user messages, one for each of the three results","One user message containing all three tool_result blocks, results first","One user message with a text summary first and the results after","An assistant message that contains all three of the results in it"],
-  why:"All <code>tool_result</code> blocks go back in a single user message, results first, each carrying the matching <code>tool_use_id</code>. Splitting them across messages, inserting another message in between, or putting text before the results all produce a 400 about tool_use IDs lacking tool_result blocks."},
+  why:"All <code>tool_result</code> blocks go back in a single user message, results first, each carrying the matching <code>tool_use_id</code>. Putting text before the results, or inserting another message between the <code>tool_use</code> turn and its results, produces a 400 about tool_use IDs lacking tool_result blocks. Splitting the results across separate user messages is the documented wrong pattern: it teaches Claude to make fewer parallel calls."},
 
 { id:"ar-d2-09", exam:["CCAR-F","CCDV-F"], d:"d2", also:{"CCDV-F":"v5"}, kind:"scenario",
   q:"You run ~40 tools across several MCP servers and routing accuracy is degrading. Which approaches help?",
@@ -173,11 +173,6 @@ const QUESTIONS = [
   opts:["A CLAUDE.md instruction","A PostToolUse hook matching the edit/write tools","A PreToolUse hook matching the edit/write tools","A path-scoped rules file"],
   why:"The canonical configuration question. CLAUDE.md and rules <em>shape</em> behavior probabilistically; hooks and permissions <em>enforce</em> it. Lint runs after the edit completes, so PostToolUse is the right event — PreToolUse would fire before the file changed and have nothing to lint."},
 
-{ id:"ar-d3-06", exam:"CCAR-F", d:"d3", kind:"scenario",
-  q:"You need an organization-wide rule that developers cannot disable. Where does it go?",
-  a:1,
-  opts:["Project-level settings in the repo","The managed/enterprise layer","User-level settings","A hook committed to the repo"],
-  why:"The managed layer is applied by system administration, loads ahead of everything else, and cannot be excluded by users — use deny rules there for hard blocks. Anything in the repo (project settings, a committed hook) can be edited by anyone with commit access, and user-level settings are the developer's own file."},
 
 { id:"ar-d3-07", scn:["devprod"], exam:"CCAR-F", d:"d3", kind:"recall",
   q:"Which statements about permission rules are correct?",
@@ -235,8 +230,8 @@ const QUESTIONS = [
 { id:"ar-d4-06", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"recall",
   q:"Where should few-shot examples live, and roughly how many?",
   a:1,
-  opts:["In the user message, 10 or more","In the system prompt, around 2-5","In the tool description, 1-2","In a prefill, as many as fit"],
-  why:"Put them in the system prompt: it's stable across requests, which makes it cacheable, and it separates 'how to behave' from 'this request's data.' Returns diminish after roughly five examples. The examples should cover the edge cases you care about — including a tricky or boundary case teaches more than five near-identical easy ones."},
+  opts:["In the user message, 10 or more","In the system prompt, around 3-5","In the tool description, 1-2","In a prefill, as many as fit"],
+  why:"Anthropic recommends 3-5 examples, wrapped in <code>&lt;example&gt;</code> tags so they stay distinct from instructions. The docs don't fix a location, but the system prompt is a good home: it's stable across requests, which makes it cacheable, and it separates 'how to behave' from 'this request's data.' Returns diminish after roughly five examples. The examples should cover the edge cases you care about — including a tricky or boundary case teaches more than five near-identical easy ones."},
 
 { id:"ar-d4-07", exam:["CCAR-F","CCDV-F"], d:"d4", also:{"CCDV-F":"v4"}, kind:"recall",
   q:"When is chain-of-thought prompting the wrong tool?",
@@ -377,14 +372,14 @@ const QUESTIONS = [
 { id:"dv-v2-02", exam:"CCDV-F", d:"v2", kind:"recall",
   q:"Which factors genuinely drive the cost of an API call?",
   multi:true, a:[0,1,3],
-  opts:["Number of input tokens","Number of output tokens","Number of tools defined but never called","Whether cached content is read or written"],
-  why:"You pay for input and output tokens, with output priced higher, and caching shifts input cost (a premium to write, a large discount to read). Tool definitions aren't free of cost in the sense that they consume input tokens — but the trap here is thinking an unused tool is billed as some separate line item. It isn't; it just adds to the input you send."},
+  opts:["Number of input tokens","Number of output tokens","A separate fee per tool defined but never called","Whether cached content is read or written"],
+  why:"You pay for input and output tokens, with output priced higher, and caching shifts input cost (a premium to write, a large discount to read). Tool definitions do cost money, called or not, because they are sent as input tokens on every request, but there is no separate per-tool fee. An unused tool is billed only through the input it adds."},
 
 { id:"dv-v2-03", family:"cache-repeated-prefix", exam:"CCDV-F", d:"v2", kind:"scenario",
   q:"Your agent sends the same 8,000-token system prompt and tool definitions on every one of thousands of daily calls. Biggest available saving?",
   a:1,
   opts:["Switch to a smaller model so the repeated prompt costs less","Cache the stable prefix, so repeat calls read it cheaply","Reduce the output ceiling to offset the large input cost","Use streaming so the long prompt is processed incrementally"],
-  why:"A large, unchanging prefix re-sent on every call is the textbook caching case: pay the write premium once, then read at roughly a tenth of base cost on every subsequent hit. Streaming changes delivery, not cost, and <code>max_tokens</code> caps output rather than this input. A smaller model might help too, but it trades accuracy where caching is nearly free."},
+  why:"A large, unchanging prefix re-sent on every call is the textbook caching case: pay the write premium once, then read at a small fraction of base cost (a tenth on most models, less on some of the newest) on every subsequent hit. Streaming changes delivery, not cost, and <code>max_tokens</code> caps output rather than this input. A smaller model might help too, but it trades accuracy where caching is nearly free."},
 
 { id:"dv-v2-04", exam:"CCDV-F", d:"v2", kind:"recall",
   q:"What is the relationship between a model's context window and its maximum output?",

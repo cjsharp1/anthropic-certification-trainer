@@ -100,11 +100,11 @@ QUESTIONS.push(
   opts:["Quality scored on a fixed, representative dataset","Cost per request at realistic volume","The model's published benchmark scores","Latency at the percentile your users actually experience"],
   why:"Your own dataset, your own volume and your own tail latency are what determine fitness. Published benchmarks describe different tasks and cannot stand in for scoring on your data."},
 
-{ id:"dv-v2-20", exam:"CCDV-F", d:"v2", kind:"scenario",
+{ id:"dv-v2-20", exam:"CCDV-F", d:"v2", kind:"scenario", volatile:true, contentDate:"2026-12-16",
   q:"Token usage is far above your estimate. Where do you look first?",
   a:3,
   opts:["The temperature setting, which changes the output length, on every call","The model version, since a newer one will count its tokens differently","The number of active users, which multiplies the cost of every request","What is actually sent: system prompt, tool definitions, re-sent history"],
-  why:"Input volume is usually the surprise: tool definitions and a long system prompt ride along on every call, and conversation history grows silently. Sampling settings and version do not change token counts."},
+  why:"Input volume is usually the surprise: tool definitions and a long system prompt ride along on every call, and conversation history grows silently. Sampling settings do not change token counts. A newer model can count the same text as more tokens (about 30% more from Claude 4.7 on), but check what is sent first: it is the more common and larger surprise."},
 
 { id:"dv-v2-21", exam:"CCDV-F", d:"v2", kind:"scenario",
   q:"Extended thinking is enabled for a high-volume classification endpoint. What is the likely effect?",
@@ -165,8 +165,8 @@ QUESTIONS.push(
 { id:"dv-v5-03", exam:"CCDV-F", d:"v5", kind:"scenario",
   q:"Your agent exposes 40 tools across several MCP servers and selection accuracy is falling. What helps most?",
   a:2,
-  opts:["A more capable model, which handles a much larger tool catalog rather more reliably than this","Longer and more detailed descriptions, so that each tool is distinguishable from all the rest","Reducing the catalog available on any single request to the tools that task could plausibly need","Ordering the tools so that the most frequently used ones all appear first in the definitions"],
-  why:"Selection degrades with the size of the choice set, so narrowing what is offered per request attacks the cause. Longer descriptions add tokens to every call, and ordering is not how matching works."},
+  opts:["A more capable model, which handles a much larger tool catalog rather more reliably than this","Padding every description with extra text, so that each tool looks distinct from all the rest","Reducing the catalog available on any single request to the tools that task could plausibly need","Ordering the tools so that the most frequently used ones all appear first in the definitions"],
+  why:"Selection degrades with the size of the choice set, so narrowing what is offered per request attacks the cause. Clear, detailed descriptions do matter, but padding them adds tokens to every call without shrinking the choice set, and ordering is not how matching works."},
 
 { id:"dv-v5-04", exam:"CCDV-F", d:"v5", kind:"recall",
   q:"Where does the code behind an MCP tool actually run?",
@@ -276,8 +276,8 @@ QUESTIONS.push(
 { id:"dv-v8-08", exam:"CCDV-F", d:"v8", kind:"recall",
   q:"Which practices make an integration testable without the live API?",
   multi:true, a:[0,1,3],
-  opts:["A replaceable transport so recorded responses can be injected","Fixtures covering tool_use and error responses, not just the happy path","Setting temperature to zero against the live API","Asserting on the request your code builds, independently of any response"],
-  why:"An injectable transport, realistic fixtures and request-shape assertions give deterministic tests with no network. A zero-temperature live call is still a billable network request and is not guaranteed identical."},
+  opts:["A replaceable transport so recorded responses can be injected","Fixtures covering tool_use and error responses, not just the happy path","Running each test against the live API with fixed settings","Asserting on the request your code builds, independently of any response"],
+  why:"An injectable transport, realistic fixtures and request-shape assertions give deterministic tests with no network. A live call is still a billable network request whatever its settings, and its output is not guaranteed identical."},
 
 { id:"dv-v8-09", exam:"CCDV-F", d:"v8", kind:"scenario",
   q:"An agent sometimes produces a correct answer and sometimes not, from the same input. How should your eval handle this?",
