@@ -645,8 +645,17 @@ ok(BY_ID.simSub.textContent === 'Weighted by domain, as the real CCDV-F paper is
 O.simStart('practice', {});
 const DP = O.getSIM();
 ok(DP.total === 70 && DP.list.every(it => it.q.exam === 'CCDV-F'), 'a practice paper has 70 CCDV-F questions');
-ok(BY_ID.simBlockLabel.hidden === true && BY_ID.simScenario.hidden === true,
-   'with no scenario, the question shows only "Question n of N"');
+/* A mixed paper has no blocks to label. It used to show no heading at all;
+   since every CCDV-F question was placed under a setup (December 2026), a
+   question shows its own setup's briefing instead, and only a question
+   without one shows nothing. Asserting "no heading" then failed whenever the
+   paper opened on a placed question, about one run in two. */
+const dq0 = DP.list[0].q;
+ok(BY_ID.simBlockLabel.hidden === true, 'a mixed paper shows no block label, only "Question n of N"');
+ok(dq0.scn ? !BY_ID.simScenario.hidden && textOf(BY_ID.simScenario).includes(
+     O.EXAMS['CCDV-F'].setups.find(s => s.id === dq0.scn).ctx)
+   : BY_ID.simScenario.hidden === true,
+   'its heading is the question\'s own setup briefing, or nothing when it has none');
 ok(/Question 1 of 70/.test(BY_ID.simProg.textContent), 'and the count reads ' + BY_ID.simProg.textContent);
 
 /* Multi-select in practice. Grading waits until the reader holds as many
@@ -825,6 +834,44 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
      'missed-question review names the setup and repeats its briefing');
   [a.scn, b.scn, c.scn] = was;
   O.clearSIM();
+}
+/* The paper-style switch. CCDV-F offers setup papers beside mixed ones;
+   the choice is remembered per exam, changes what the start screen says,
+   and a setup paper opens each block on its briefing. CCAR-F's scenario
+   paper has no such choice and must not show the switch. */
+{
+  const styleBtns = () => find(BY_ID.simHomeBody || BY_ID.simHome || BY_ID.simStart || BY_ID.view_sim || {},
+    n => n.tag === 'button' && /^(Company setups|Mixed questions)$/.test(n.textContent));
+  O.S.simStyle = {};
+  O.S.exam = 'CCDV-F';
+  O.clearSIM();
+  O.renderSim();
+  const all = Object.values(BY_ID);
+  const findBtn = label => all.flatMap(r => find(r, n => n.tag === 'button' && n.textContent === label))[0];
+  const setupsBtn = findBtn('Company setups'), mixedBtn = findBtn('Mixed questions');
+  ok(!!setupsBtn && !!mixedBtn, 'the CCDV-F start screen offers a paper-style switch');
+  ok(mixedBtn && mixedBtn._cls.has('on') && !setupsBtn._cls.has('on'), 'mixed questions is the default for now');
+  setupsBtn.onclick();
+  ok(O.S.simStyle['CCDV-F'] === 'setup', 'choosing company setups is remembered for CCDV-F');
+  ok(BY_ID.simSub.textContent === 'Company setups, weighted by domain, as the real CCDV-F paper is built',
+     'the subtitle names the setup paper');
+  ok(all.some(r => /fictional companies of our own/.test(textOf(r))),
+     'the start screen says the setups are ours, not the exam\'s');
+  O.simStart('practice', {});
+  const P = O.getSIM();
+  const first = P.blocks[P.list[0].block];
+  ok(first.scn && !first.filler, 'a setup paper opens on a setup block');
+  const box = find(BY_ID.simScenario, n => n._cls && n._cls.has('simscnbox'))[0];
+  ok(!BY_ID.simScenario.hidden && box && box.open && textOf(BY_ID.simScenario).includes(first.context),
+     'its first question shows the briefing, open');
+  ok(/ · 1 of \d+$/.test(BY_ID.simBlockLabel.textContent) && !BY_ID.simBlockLabel.hidden,
+     'and the block label counts questions within the setup: ' + BY_ID.simBlockLabel.textContent);
+  O.clearSIM();
+  O.S.exam = 'CCAR-F';
+  O.renderSim();
+  ok(!findBtn('Company setups'), 'CCAR-F shows no paper-style switch');
+  O.S.simStyle = {};
+  O.S.exam = 'CCDV-F';
 }
 ok(wheres.includes('Exam Simulation (CCDV-F)'), 'the report form offers the CCDV-F simulation as a location');
 O.S.exam = 'CCAR-F';
