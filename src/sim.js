@@ -1107,8 +1107,11 @@ function simResult(a) {
     wrap.appendChild(domTable());
   }
 
-  // A domain paper has no scenarios, and an empty table says nothing.
-  if (Object.keys(a.byScn || {}).length) {
+  /* Scenario papers only. A mixed domain paper has none, and a setup paper's
+     setups are our own framing, not something the exam scores: CCDV-F's
+     report is by domain, and a "By scenario" table there would invite
+     reading setup names as weak areas. */
+  if (simConfig(a.exam).mode !== 'domain' && Object.keys(a.byScn || {}).length) {
     wrap.appendChild(el('h2', 'labsec', 'By scenario'));
     wrap.appendChild(simBreakdown(Object.keys(a.byScn)
       .map(id => ({ name: simScenarioName(id, a.exam), n: a.byScn[id].n, ok: a.byScn[id].ok }))));

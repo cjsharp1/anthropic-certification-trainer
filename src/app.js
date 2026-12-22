@@ -2733,8 +2733,11 @@ function renderDash() {
       ? `<strong>Quick quiz</strong> draws ten questions from the whole bank. `
         + `<strong>Exam simulation</strong> is the full-length sitting: `
         + `${ex.questions} questions in ${ex.minutes} minutes, `
-        // Only CCAR-F's paper is built from scenarios; the others mix domains.
-        + ((ex.sim || {}).mode === 'domain' ? "mixed across the domains at the guide's weighting, " : 'in scenario blocks, ')
+        // CCAR-F's paper is built from scenarios; CCDV-F's, by default, from
+        // our own company setups; the others mix domains.
+        + ((typeof simConfig === 'function' && simConfig(ex.code).setupPaper)
+          ? "in runs of questions under short company setups, at the guide's domain weighting, "
+          : (ex.sim || {}).mode === 'domain' ? "mixed across the domains at the guide's weighting, " : 'in scenario blocks, ')
         + `timed with no feedback until you submit — use it to find out where you `
         + `actually stand.`
       : `Both full-length options draw ${ex.questions} questions at the real domain weighting. `

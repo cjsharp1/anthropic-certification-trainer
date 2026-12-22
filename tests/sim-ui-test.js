@@ -85,7 +85,10 @@ vm.createContext(ctx);
 
 const shim = `
   var PASS_MARK = 720;
-  var S = { exam:'CCAR-F', simAttempts:[], simObjSel:[] };
+  // CCDV-F defaults to setup papers; the long-standing domain-paper checks
+  // below are about the mixed paper, which stays on the switch, so pin it.
+  // Setup papers are checked in their own section.
+  var S = { exam:'CCAR-F', simAttempts:[], simObjSel:[], simStyle:{ 'CCDV-F':'domain' } };
   function save(){}
   function go(v){ globalThis.__view = v; }
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -850,8 +853,11 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
   const findBtn = label => all.flatMap(r => find(r, n => n.tag === 'button' && n.textContent === label))[0];
   const setupsBtn = findBtn('Company setups'), mixedBtn = findBtn('Mixed questions');
   ok(!!setupsBtn && !!mixedBtn, 'the CCDV-F start screen offers a paper-style switch');
-  ok(mixedBtn && mixedBtn._cls.has('on') && !setupsBtn._cls.has('on'), 'mixed questions is the default for now');
-  setupsBtn.onclick();
+  ok(setupsBtn && setupsBtn._cls.has('on') && !mixedBtn._cls.has('on'), 'with no saved choice, company setups is the default');
+  mixedBtn.onclick();
+  ok(O.S.simStyle['CCDV-F'] === 'domain' && BY_ID.simSub.textContent === 'Weighted by domain, as the real CCDV-F paper is built',
+     'choosing mixed questions is remembered and the subtitle follows');
+  findBtn('Company setups').onclick();
   ok(O.S.simStyle['CCDV-F'] === 'setup', 'choosing company setups is remembered for CCDV-F');
   ok(BY_ID.simSub.textContent === 'Company setups, weighted by domain, as the real CCDV-F paper is built',
      'the subtitle names the setup paper');
@@ -866,11 +872,17 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
      'its first question shows the briefing, open');
   ok(/ · 1 of \d+$/.test(BY_ID.simBlockLabel.textContent) && !BY_ID.simBlockLabel.hidden,
      'and the block label counts questions within the setup: ' + BY_ID.simBlockLabel.textContent);
+  // Setups are our framing, not a scored category: results stay by domain.
+  O.simSubmit(true);
+  const res = textOf(BY_ID.simResultBody);
+  ok(/Percent correct by domain/.test(res) && !/By scenario/.test(res),
+     'a setup paper\'s results lead by domain and show no scenario table');
+  O.S.simAttempts.pop();
   O.clearSIM();
   O.S.exam = 'CCAR-F';
   O.renderSim();
   ok(!findBtn('Company setups'), 'CCAR-F shows no paper-style switch');
-  O.S.simStyle = {};
+  O.S.simStyle = { 'CCDV-F': 'domain' };
   O.S.exam = 'CCDV-F';
 }
 ok(wheres.includes('Exam Simulation (CCDV-F)'), 'the report form offers the CCDV-F simulation as a location');

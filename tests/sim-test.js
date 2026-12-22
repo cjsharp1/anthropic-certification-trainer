@@ -56,7 +56,10 @@ vm.createContext(ctx);
 // sim.js rather than a copy of the app.
 const shim = `
   var PASS_MARK = 720;
-  var S = { exam:'CCAR-F', simAttempts:[], simObjSel:[] };
+  // CCDV-F defaults to setup papers; the long-standing domain-paper checks
+  // below are about the mixed paper, which stays on the switch, so pin it.
+  // Setup papers are checked in their own section.
+  var S = { exam:'CCAR-F', simAttempts:[], simObjSel:[], simStyle:{ 'CCDV-F':'domain' } };
   function save(){}
   function go(){}
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
@@ -770,6 +773,8 @@ H('16. A CCDV-F setup paper');
      domain paper guaranteed: the blueprint's shares, one question per
      family, and rotation through the whole bank. */
   const was = O.S.simStyle, wasAttempts = O.S.simAttempts.slice();
+  O.S.simStyle = {};
+  ok(O.simConfig('CCDV-F').setupPaper, 'with no saved choice, CCDV-F builds setup papers');
   O.S.simStyle = { 'CCDV-F': 'setup' };
   const cfg = O.simConfig('CCDV-F');
   ok(cfg.setupPaper && cfg.mode === 'domain', 'choosing setups makes a setup paper that is still scored by domain');
