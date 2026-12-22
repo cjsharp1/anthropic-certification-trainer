@@ -133,10 +133,10 @@ const EXAMS = {
        questions; "setup" builds the paper from runs of `blockMin` to
        `blockMax` questions under one of the `setups` below, as the real
        exam groups its questions. A reader can switch on the start screen
-       (S.simStyle); this is the default until the setup paper has been
-       tried. */
+       (S.simStyle). Setup papers became the default on 2026-12-21, once
+       every setup could fill a block; mixed questions stay on the switch. */
     sim: { mode: "domain", items: 70, minutes: 120, multi: true,
-           style: "domain", blockMin: 4, blockMax: 10,
+           style: "setup", blockMin: 4, blockMax: 10,
            itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
     // Numbered to match the official guide's domain order, which is not by weight.
     // The id strings are internal keys and intentionally stable — v1 has always

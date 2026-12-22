@@ -1,6 +1,6 @@
 # CCDV-F Exam Simulation rework plan
 
-Status: in progress. Proposed December 18, 2026; steps 1 to 3 of the order of work below are done, and the setup paper mode from step 5 is built behind a switch.
+Status: in progress. Proposed December 18, 2026; steps 1 to 3 of the order of work below are done, and step 5: setup papers are the CCDV-F default.
 
 The CCDV-F simulation should feel like the real exam. Today it doesn't. This
 plan says what to change and in what order. Pick it up one phase at a time.
@@ -229,8 +229,9 @@ end-of-paper review screen lists flagged questions with the time remaining
 5. Phase 1 sim mode once enough setups have 4+ questions. Switch the default
    when every setup in the pool can fill a block. Built December 21, 2026:
    "Company setups" on the CCDV-F start screen builds 70 questions from 9 to
-   12 setup blocks of 4 to 10, on every domain's share. Mixed questions stay
-   the default (`sim.style` in data-exams.js) until Chris has tried it.
+   12 setup blocks of 4 to 10, on every domain's share. The default since
+   December 21, 2026 (`sim.style` in data-exams.js); mixed questions stay
+   on the switch.
 6. Phase 7 any time.
 
 Release as a minor version when the scenario mode becomes the default.
