@@ -763,6 +763,69 @@ H('15. Archived questions are for review only');
   A.pop();
 }
 
+H('16. A CCDV-F setup paper');
+{
+  /* The real exam groups its questions behind short company setups, 4 to 10
+     on one theme. A setup paper must do that without giving up what the
+     domain paper guaranteed: the blueprint's shares, one question per
+     family, and rotation through the whole bank. */
+  const was = O.S.simStyle, wasAttempts = O.S.simAttempts.slice();
+  O.S.simStyle = { 'CCDV-F': 'setup' };
+  const cfg = O.simConfig('CCDV-F');
+  ok(cfg.setupPaper && cfg.mode === 'domain', 'choosing setups makes a setup paper that is still scored by domain');
+  const setups = EXAMS['CCDV-F'].setups, ids = setups.map(s => s.id);
+  const quotas = O.simDomainQuotas('CCDV-F', cfg.target);
+  let shape = true, onShare = true, oneEach = true, famOnce = true, briefed = true, full = true;
+  for (let i = 0; i < 50; i++) {
+    const p = O.buildSitting({ exam: 'CCDV-F' });
+    if (p.total !== cfg.target || p.filled) full = false;
+    const real = p.blocks.filter(b => !b.filler);
+    real.forEach(b => {
+      if (!ids.includes(b.scn) || b.questions.length < cfg.blockMin || b.questions.length > cfg.blockMax
+          || b.questions.some(q => q.scn !== b.scn)) shape = false;
+      if (b.context !== setups.find(s => s.id === b.scn).ctx) briefed = false;
+    });
+    if (new Set(real.map(b => b.scn)).size !== real.length) oneEach = false;
+    const d = {};
+    p.list.forEach(it => { d[it.q.domains[0]] = (d[it.q.domains[0]] || 0) + 1; });
+    if (Object.keys(quotas).some(k => Math.abs((d[k] || 0) - quotas[k]) > 1)) onShare = false;
+    const fams = p.list.map(it => it.q.family).filter(Boolean);
+    if (new Set(fams).size !== fams.length) famOnce = false;
+  }
+  ok(full, 'fifty papers each hold ' + cfg.target + ' questions, none of them filler');
+  ok(shape, 'every block is ' + cfg.blockMin + ' to ' + cfg.blockMax + ' questions from one real setup');
+  ok(oneEach, 'no setup appears twice on a paper');
+  ok(briefed, 'each block carries its setup\'s briefing');
+  // A single greedy draw drifted up to six off a share; the best of a dozen
+  // lands on every share in practice, so one either way is the outer bound.
+  ok(onShare, 'every domain lands within one of its blueprint share');
+  ok(famOnce, 'no family is served twice on a paper');
+
+  // Grouping costs rotation: a paper visits about ten of the 28 setups, so
+  // the last scattered fresh questions take a few more sittings to reach
+  // than on a mixed paper (5). 100 runs measured 7 or 8.
+  let worst = 0;
+  for (let r = 0; r < 3; r++) {
+    O.S.simAttempts.length = 0;
+    const all = new Set(); let n = 0;
+    while (all.size < DVQ.length && n < 15) {
+      const p = O.buildSitting({ exam: 'CCDV-F' }); n++;
+      const answers = {};
+      p.list.forEach(it => { answers[it.q.id] = { ok: true }; all.add(it.q.id); });
+      O.S.simAttempts.push({ exam: 'CCDV-F', mode: 'exam', answers });
+    }
+    worst = Math.max(worst, n);
+  }
+  ok(worst <= 9, 'every CCDV-F question appears within 9 setup papers, worst run took ' + worst);
+
+  O.S.simStyle = { 'CCDV-F': 'domain' };
+  ok(!O.simConfig('CCDV-F').setupPaper && O.buildSitting({ exam: 'CCDV-F' }).blocks[0].scn === null,
+     'switching back gives the mixed domain paper');
+  O.S.simStyle = was;
+  O.S.simAttempts.length = 0;
+  wasAttempts.forEach(a => O.S.simAttempts.push(a));
+}
+
 console.log('');
 if (fail) { console.log(fail + ' failure' + (fail === 1 ? '' : 's')); process.exit(1); }
 console.log('all simulation checks passed');

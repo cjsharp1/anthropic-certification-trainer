@@ -128,8 +128,15 @@ const EXAMS = {
     blurb: "Build production-grade applications and make real-world engineering decisions.",
     audience: "AI engineers / software developers, 1-5 yrs experience, 6+ months with Claude.",
     /* CCDV-F names no scenarios, so a paper is drawn by domain quota: each
-       domain's weight times `items`, rounded by largest remainder. */
+       domain's weight times `items`, rounded by largest remainder.
+       `style` picks how that quota is filled. "domain" mixes single
+       questions; "setup" builds the paper from runs of `blockMin` to
+       `blockMax` questions under one of the `setups` below, as the real
+       exam groups its questions. A reader can switch on the start screen
+       (S.simStyle); this is the default until the setup paper has been
+       tried. */
     sim: { mode: "domain", items: 70, minutes: 120, multi: true,
+           style: "domain", blockMin: 4, blockMax: 10,
            itemsNote: "Guide v1.1 (December 2026): 70 items, 60 scored" },
     // Numbered to match the official guide's domain order, which is not by weight.
     // The id strings are internal keys and intentionally stable — v1 has always

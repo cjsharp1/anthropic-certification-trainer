@@ -31,7 +31,8 @@ const BLANK = {
      objective, against a bank drawn from a real sitting. Mixing it into the
      recall numbers would move a readiness score that means something else. */
   simAttempts: [],  // {ts, exam, mode, total, correct, byObj, byDom, byScn, ...}
-  simObjSel: []     // objective ids ticked for the drill, per user
+  simObjSel: [],    // objective ids ticked for the drill, per user
+  simStyle: {}      // exam -> 'setup' | 'domain': how a paper is built, where an exam offers both
 };
 
 function load() {

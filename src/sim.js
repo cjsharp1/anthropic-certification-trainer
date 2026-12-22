@@ -41,7 +41,23 @@ function simConfig(exam) {
   const own = (EXAMS[exam || simExam()] || {}).sim || {};
   const c = Object.assign({}, SIM_DEFAULT, own);
   c.target = c.mode === 'domain' ? c.items : c.blocks * c.perBlock;
+  /* A setup paper is still a domain paper: the same quota, the same
+     domain-first results and sub-skill wording. Only how the quota is filled
+     changes, so every `mode === 'domain'` branch elsewhere stays right. */
+  c.setupPaper = c.mode === 'domain' && simOffersSetups(exam) && simPaperStyle(exam) === 'setup';
   return c;
+}
+/* Whether an exam can build a paper from setups: it has them, and its
+   questions use them. */
+function simOffersSetups(exam) {
+  const e = exam || simExam();
+  return ((EXAMS[e] || {}).setups || []).length > 0 && simBank(e).some(q => q.scn);
+}
+/* The reader's choice on the start screen, else the exam's default. */
+function simPaperStyle(exam) {
+  const e = exam || simExam();
+  const mine = (S.simStyle || {})[e];
+  return mine || ((EXAMS[e] || {}).sim || {}).style || 'domain';
 }
 
 /* ---------- answers ----------
@@ -112,7 +128,10 @@ function simDomainQuotas(exam, n) {
 function simSetSubtitle(exam) {
   const sub = $('#simSub');
   if (!sub) return;
-  sub.textContent = simConfig(exam).mode === 'domain'
+  const cfg = simConfig(exam);
+  sub.textContent = cfg.setupPaper
+    ? 'Company setups, weighted by domain, as the real ' + exam + ' paper is built'
+    : cfg.mode === 'domain'
     ? 'Weighted by domain, as the real ' + exam + ' paper is built'
     : 'Scenario blocks, as the real ' + exam + ' sitting is built';
 }
@@ -184,7 +203,7 @@ function simQuestion(id) {
    handoff data did) still answers for a scenario the blueprint has not got. */
 function simContext(scn, exam) {
   const ex = EXAMS[exam || simExam()] || {};
-  const s = (ex.scenarios || []).find(x => x.id === scn);
+  const s = (ex.scenarios || []).find(x => x.id === scn) || simSetup(scn, exam);
   if (s && s.ctx) return s.ctx;
   const q = simBank(exam).find(x => x.scn === scn && x.scenarioContext);
   return q ? q.scenarioContext : null;
@@ -346,6 +365,97 @@ function buildSitting(opts) {
     let take;
     if (o.objectives && o.objectives.length) {
       take = pick(simLeastSeen(bank, seen), target);
+    } else if (cfg.setupPaper) {
+      /* A setup paper: runs of blockMin to blockMax questions, each under one
+         setup, as the real exam groups its questions behind a short company
+         briefing. The domain quota still holds, so setups are filled
+         greedily against what each domain has left, and a setup that cannot
+         give blockMin questions toward those shares sits this paper out.
+         Setups are ranked by how many fresh questions they hold, capped at a
+         block's worth, after a shuffle, so a first paper is a random draw
+         and later ones rotate through setups not yet seen. */
+      const quotas = simDomainQuotas(exam, target);
+      const min = cfg.blockMin || 4, max = cfg.blockMax || 10;
+      /* The first pass stops a block at 8, short of blockMax: more setups on
+         the paper means more domains within reach when the shares are
+         topped up, and a block can still grow to blockMax then. */
+      const firstMax = Math.min(max, Math.max(min, 8));
+      const freshIn = id => Math.min(max,
+        bank.filter(q => q.scn === id && (seen[q.id] || 0) === lap).length);
+      const allIds = [...new Set(bank.map(q => q.scn).filter(Boolean))];
+      const attempt = () => {
+        const left = Object.assign({}, quotas), usedL = new Set(), famL = new Set();
+        const ids = simShuffle(allIds).sort((a, b) => freshIn(b) - freshIn(a));
+        // Least-seen first within a setup; a family already on the paper is out.
+        const candidates = (id, quota) => simLeastSeen(bank.filter(q => q.scn === id
+          && !usedL.has(q.id) && !(q.family && famL.has(q.family))
+          && (!quota || left[simDomainOf(q)] > 0)), seen);
+        const commit = (block, q) => {
+          block.questions.push(q);
+          usedL.add(q.id);
+          if (q.family) famL.add(q.family);
+          left[simDomainOf(q)] = (left[simDomainOf(q)] || 0) - 1;
+        };
+        const out = [];
+        let count = 0;
+        for (const id of ids) {
+          if (target - count < min) break;
+          const room = Math.min(firstMax, target - count);
+          const want = [], fams = new Set(), need = Object.assign({}, left);
+          for (const q of candidates(id, true)) {
+            if (want.length >= room) break;
+            if (q.family && fams.has(q.family)) continue;
+            if (need[simDomainOf(q)] <= 0) continue;
+            want.push(q);
+            if (q.family) fams.add(q.family);
+            need[simDomainOf(q)]--;
+          }
+          if (want.length < min) continue;
+          const block = { scn: id, context: simContext(id, exam), questions: [], filler: false };
+          want.forEach(q => commit(block, q));
+          out.push(block);
+          count += want.length;
+        }
+        /* What the shares could not place goes to blocks already on the
+           paper, up to blockMax: first toward domains still short, then any
+           question of that setup. Only what neither can place becomes
+           "additional questions" below. */
+        [true, false].forEach(quota => out.forEach(b => {
+          for (const q of candidates(b.scn, quota)) {
+            if (count >= target || b.questions.length >= max) break;
+            if (q.family && famL.has(q.family)) continue;
+            commit(b, q);
+            count++;
+          }
+        }));
+        // How far the worst domain sits from its share, over or under.
+        const off = Math.max(0, ...Object.values(left).map(Math.abs));
+        // Questions not yet seen this lap: what keeps the bank rotating.
+        const fresh = out.reduce((n, b) => n + b.questions.filter(q => (seen[q.id] || 0) === lap).length, 0);
+        return { blocks: out, usedL, famL, off, count, fresh };
+      };
+      /* Greedy filling sometimes leaves a short domain whose share no chosen
+         setup can serve, and a single draw drifted up to six questions off
+         the blueprint, a third of papers by three or more. Drawing a dozen
+         and keeping the best costs little and keeps the draw random: the
+         fullest paper, then the one closest to the shares, then the one
+         serving the most questions not yet seen this lap. Without that last
+         rule a full pass of the bank took seven or eight sittings, against
+         five for a domain paper. */
+      let best = null;
+      const better = (p, b) => p.count !== b.count ? p.count > b.count
+        : p.off !== b.off ? p.off < b.off : p.fresh > b.fresh;
+      for (let t = 0; t < 12; t++) {
+        const p = attempt();
+        if (!best || better(p, best)) best = p;
+      }
+      best.usedL.forEach(id => used.add(id));
+      best.famL.forEach(f => families.add(f));
+      const setupBlocks = best.blocks;
+      simShuffle(setupBlocks).forEach(b => {
+        b.questions = simShuffle(b.questions);
+        blocks.push(b);
+      });
     } else {
       const quotas = simDomainQuotas(exam, target);
       take = [];
@@ -354,8 +464,11 @@ function buildSitting(opts) {
         take.push(...pick(pool, quotas[d]));
       });
     }
-    take.forEach(q => used.add(q.id));
-    blocks.push({ scn: null, context: null, questions: simShuffle(take), filler: false });
+    // A setup paper has pushed its own blocks above.
+    if (take) {
+      take.forEach(q => used.add(q.id));
+      blocks.push({ scn: null, context: null, questions: simShuffle(take), filler: false });
+    }
   }
   chosen.forEach(scn => {
     const pool = simLeastSeen(bank.filter(q => q.scn === scn), seen);
@@ -461,7 +574,11 @@ function simRender() {
   if (block.filler) {
     head.appendChild(el('div', 'simscnname', 'Additional questions'));
     if (firstOfBlock) {
-      head.appendChild(el('p', 'muted small', cfg.mode === 'domain'
+      head.appendChild(el('p', 'muted small', cfg.setupPaper
+        ? 'The setups could not fill every domain\'s share on this paper. These '
+          + block.questions.length + ' were added to bring it up to ' + SIM.target
+          + ' and are not part of a setup block.'
+        : cfg.mode === 'domain'
         ? 'The bank does not yet hold enough questions in every domain. These '
           + block.questions.length + ' were added from other domains to bring the paper up to '
           + SIM.target + '.'
@@ -1181,7 +1298,36 @@ function renderSim() {
      drill a screen and a half below the start buttons. */
   const NUM = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight',
     'nine', 'ten', 'eleven', 'twelve'];
-  wrap.appendChild(el('p', 'simlede', domainMode
+  /* Where an exam has setups, the reader picks how a paper is built. Both
+     honor the same domain shares; a setup paper groups its questions under
+     short company briefings, as the real exam does, and the other mixes
+     single questions. Remembered per exam (S.simStyle). */
+  if (domainMode && simOffersSetups(examCode)) {
+    const row = el('div', 'simstylerow');
+    row.appendChild(el('span', 'muted small', 'Paper style'));
+    const btns = el('div', 'themerow');
+    [['setup', 'Company setups'], ['domain', 'Mixed questions']].forEach(([val, label]) => {
+      const b = el('button', 'themebtn' + (cfg.setupPaper === (val === 'setup') ? ' on' : ''), label);
+      b.onclick = () => {
+        S.simStyle = Object.assign({}, S.simStyle, { [examCode]: val });
+        save();
+        renderSim();
+      };
+      btns.appendChild(b);
+    });
+    row.appendChild(btns);
+    wrap.appendChild(row);
+  }
+
+  wrap.appendChild(el('p', 'simlede', cfg.setupPaper
+    ? 'The real exam asks ' + cfg.target + ' questions in ' + cfg.minutes + ' minutes. Each run '
+      + 'of questions opens with a short setup (a company, what it builds, your role and its '
+      + 'stack) and stays on one theme. This paper is built the same way, from ' + (cfg.blockMin || 4)
+      + ' to ' + (cfg.blockMax || 10) + ' questions per setup, weighted by domain as the blueprint is. '
+      + 'The setups are fictional companies of our own, not taken from the exam. '
+      + (cfg.multi ? 'Some questions ask you to select more than one answer. ' : '')
+      + 'No feedback until you submit.'
+    : domainMode
     ? 'The real exam asks ' + cfg.target + ' questions in ' + cfg.minutes + ' minutes across '
       + (NUM[units.length] || units.length) + ' domains, weighted by the blueprint. '
       + (cfg.multi ? 'Some questions ask you to select more than one answer. ' : '')
