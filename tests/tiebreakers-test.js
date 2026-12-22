@@ -47,7 +47,9 @@ H('3. Every recurring principle has an entry');
    sentences ("Domain 2 core concept: …") instead, and the reflexes table
    covers their recurring patterns, so those are left out here. */
 const counts = {};
-Q.forEach(q => { counts[q.tiebreaker] = (counts[q.tiebreaker] || 0) + 1; });
+// A CCDV-F question names a tiebreaker only when one decides it (the rework
+// plan's Phase 6); one without is not a principle missing from the guide.
+Q.filter(q => q.tiebreaker).forEach(q => { counts[q.tiebreaker] = (counts[q.tiebreaker] || 0) + 1; });
 const REF_STYLE = /^(Domain|Official|First Step|Always|Usually|Same )/;
 const covered = new Set(T.flatMap(t => t.tags));
 const orphans = Object.entries(counts)

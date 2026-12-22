@@ -12,6 +12,12 @@
  * "fit" and "move" set the question's `scn` to `setup` and replace the fields
  * given; "standalone" changes nothing.
  *
+ * A proposal with no `decision` is a sharpening pass (Phases 3, 5 and 6):
+ * it keeps `scn` and may set `tiebreaker` (null drops it), `trap` and
+ * `noteRef`. It may rewrite wrong options, but a correct option's text must
+ * come back character for character, or the run is refused, unless the
+ * proposal carries `correctTextEdit: true` for a deliberate accuracy fix.
+ *
  * The rewording must not change what is correct, so this refuses, for the
  * whole run, any proposal whose options change keys, order or count, or that
  * carries a `correct` or `format` field at all. Answers change only in
@@ -38,8 +44,9 @@ const errors = [];
 let changed = 0, skipped = 0;
 for (const p of props) {
   if (p.decision === 'standalone') { skipped++; continue; }
-  if (!['fit', 'move'].includes(p.decision)) { errors.push(p.id + ': unknown decision ' + p.decision); continue; }
-  if (!setups.has(p.setup)) { errors.push(p.id + ': no setup "' + p.setup + '"'); continue; }
+  const pass = p.decision === undefined;
+  if (!pass && !['fit', 'move'].includes(p.decision)) { errors.push(p.id + ': unknown decision ' + p.decision); continue; }
+  if (!pass && !setups.has(p.setup)) { errors.push(p.id + ': no setup "' + p.setup + '"'); continue; }
   if ('correct' in p || 'format' in p) { errors.push(p.id + ': a rework may not touch correct or format'); continue; }
   const file = files.find(f => lineOf(p.id).test(src.get(f)));
   if (!file) { errors.push(p.id + ': not in the bank'); continue; }
@@ -50,13 +57,20 @@ for (const p of props) {
     const keys = o => o.map(x => x.key).join('');
     if (keys(p.options) !== keys(q.options)) { errors.push(p.id + ': option keys or order changed'); continue; }
     if (p.options.some(o => !o.text || !o.explanation)) { errors.push(p.id + ': an option lost its text or explanation'); continue; }
+    const want = [].concat(q.correct);
+    const moved = want.filter(k => p.options.find(o => o.key === k).text !== q.options.find(o => o.key === k).text);
+    // A deliberate accuracy fix to a correct option says so explicitly.
+    if (moved.length && p.correctTextEdit !== true) { errors.push(p.id + ': correct option text changed (' + moved.join(', ') + ')'); continue; }
     q.options = p.options.map(o => ({ key: o.key, text: o.text, explanation: o.explanation }));
   }
   if (p.stem) q.stem = p.stem;
   if (p.rationale) q.rationale = p.rationale;
   if (p.exhibit) q.exhibit = p.exhibit;
   if (p.family) q.family = p.family;
-  q.scn = p.setup;
+  if ('tiebreaker' in p) q.tiebreaker = p.tiebreaker;
+  if (p.trap) q.trap = p.trap;
+  if (p.noteRef) q.noteRef = { d: p.noteRef.d, h: p.noteRef.h };
+  if (!pass) q.scn = p.setup;
   src.set(file, src.get(file).replace(line, JSON.stringify(q) + (comma ? ',' : '')));
   changed++;
 }

@@ -307,7 +307,7 @@ const EXAMS = {
            + "the budget is fixed." },
       { id: "guardrails", theme: "Guardrails", t: "Payments operations agent",
         ctx: "You are building an agent at Helmstone Pay that handles payment "
-           + "disputes. It can look up transactions, issue refunds and freeze "
+           + "disputes, on the Claude Agent SDK. It can look up transactions, issue refunds and freeze "
            + "accounts. Compliance requires that some actions never happen without "
            + "a person approving them, whatever the model decides." }
     ]

@@ -32,7 +32,9 @@ const BLANK = {
      recall numbers would move a readiness score that means something else. */
   simAttempts: [],  // {ts, exam, mode, total, correct, byObj, byDom, byScn, ...}
   simObjSel: [],    // objective ids ticked for the drill, per user
-  simStyle: {}      // exam -> 'setup' | 'domain': how a paper is built, where an exam offers both
+  simStyle: {},     // exam -> 'setup' | 'domain': how a paper is built, where an exam offers both
+  simLight: false,  // switch to the light theme for the length of a sitting, as the exam looks
+  simPace: false    // show whether a timed sitting is ahead of or behind the per-question pace
 };
 
 function load() {
@@ -2129,6 +2131,8 @@ function noteToSpeech(exam, domId) {
       // A diagram reads as its caption: the caption is written to state the
       // claim the picture makes, so it stands alone for a listener.
       else if (p.fig) push('Figure. ' + (p.fig.cap || ''), sec.h, k);
+      // Code read aloud is noise; the prose around it carries the point.
+      else if (p.code) push('Code example: ' + (p.code.title || p.code.lang || 'code') + '.', sec.h, k);
       else if (p.table) {
         // Read a table as rows paired with their headers, or it is gibberish.
         const head = p.table[0] || [];
@@ -3067,6 +3071,16 @@ function openNote(exam, domId) {
   currentNote = domId;
   go('note', { dom: domId });
 }
+/* Open a note at one section, for a simulation question's "Study note"
+   link. go() scrolls to the top, so the section is found after the note
+   has drawn, by its heading text, which is what a noteRef names. */
+function openNoteSection(exam, domId, heading) {
+  openNote(exam, domId);
+  setTimeout(() => {
+    const h = [...document.querySelectorAll('#noteBody h3.nsec')].find(n => n.textContent === heading);
+    if (h) h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 40);
+}
 
 /* TTS lives on a note page now, so a redraw must target the note view —
    calling renderNotes() would replace it with the index mid-playback. */
@@ -3200,6 +3214,15 @@ function noteBody(exam, d, n) {
           f.appendChild(cap);
         }
         body.appendChild(tag(f, segKey));
+      } else if (part.code) {
+        /* A worked example's code: {lang, title, body}. Drawn by the
+           simulation's exhibit renderer, so code in a note looks exactly
+           like code in a question and the first time a reader meets a
+           pattern in the sim is not the first time they see it. */
+        let box;
+        if (typeof simExhibit === 'function') box = simExhibit(part.code);
+        else { box = el('pre', 'ncode'); box.textContent = part.code.body; }
+        body.appendChild(tag(box, segKey));
       } else if (part.warn) {
         const w = el('div', 'nwarn'); w.innerHTML = part.warn; body.appendChild(tag(w, segKey));
       } else if (part.key) {

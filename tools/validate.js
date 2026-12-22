@@ -8,9 +8,9 @@ vm.createContext(ctx);
 // drill question's `sk` can be checked against it.
 const files=P.dataScripts();
 const src=files.map(f=>fs.readFileSync(P.resolve(f),'utf8')).join('\n;\n')
-  + '\n;globalThis.__out={QUESTIONS,EXAMS,EXAM_ORDER,LABS,NOTES,CARDS,STARTERS,NO_STARTER,SIM_OBJECTIVES};';
+  + '\n;globalThis.__out={QUESTIONS,EXAMS,EXAM_ORDER,LABS,NOTES,CARDS,STARTERS,NO_STARTER,SIM_OBJECTIVES,SIM_QUESTIONS};';
 vm.runInContext(src, ctx, {filename:'bundle.js'});
-const {QUESTIONS, EXAMS, EXAM_ORDER, LABS, NOTES, CARDS, STARTERS, NO_STARTER, SIM_OBJECTIVES}=ctx.__out;
+const {QUESTIONS, EXAMS, EXAM_ORDER, LABS, NOTES, CARDS, STARTERS, NO_STARTER, SIM_OBJECTIVES, SIM_QUESTIONS}=ctx.__out;
 console.log('Questions:', QUESTIONS.length, '| Labs:', LABS.length,
             '| Notes:', NOTES.length, '| Cards:', CARDS.length);
 let err=[], warn=[]; const ids=new Set();
@@ -90,6 +90,10 @@ for(const n of NOTES){
         if(!p.fig.cap) err.push('note '+k+': fig block has no caption — a figure must state its claim');
         if(p.fig.svg && !/viewBox=/.test(p.fig.svg)) err.push('note '+k+': fig svg has no viewBox, so it cannot scale');
         if(p.fig.svg && /<script|<style|<foreignObject/i.test(p.fig.svg)) err.push('note '+k+': fig svg must stay self-contained');
+      } else if(p.code){
+        // A worked example's code, drawn like a simulation exhibit.
+        if(!p.code.body) err.push('note '+k+': code block has no body');
+        if(!p.code.lang) err.push('note '+k+': code block names no language');
       } else if(!p.list && !p.warn && !p.key && !p.exam){
         err.push('note '+k+': unknown body part '+JSON.stringify(p).slice(0,40));
       }
@@ -297,6 +301,25 @@ for(const c of CARDS){
   fresh.forEach(p => err.push('near-duplicate ' + p.key + ' (' + p.exam + ', '
     + p.sim.toFixed(2) + '): share a family, retire one, or review it in tools/dupcheck-reviewed.json'));
   stale.forEach(k => err.push('dupcheck-reviewed.json lists ' + k + ', which names a missing question'));
+}
+
+/* Every CCDV-F simulation question names the study-note section it relies
+   on (docs/CCDV-F-SIM-REWORK-PLAN.md, Phase 5), shown as a link under its
+   explanation. A missing or misspelled heading would leave a reader with no
+   way back to the mechanism, so both are errors. A trap, where present,
+   is a sentence, and an option letter in it would be wrong once options
+   are shuffled. */
+{
+  const noteFor = (exam, d) => NOTES.find(n => [].concat(n.exam).includes(exam) && n.d === d);
+  (SIM_QUESTIONS || []).filter(q => q.exam === 'CCDV-F').forEach(q => {
+    const r = q.noteRef;
+    if (!r || !r.d || !r.h) { err.push(q.id + ': no noteRef'); return; }
+    const n = noteFor('CCDV-F', r.d);
+    if (!n) err.push(q.id + ': noteRef names no CCDV-F note for domain ' + r.d);
+    else if (!n.sections.some(sec => sec.h === r.h)) err.push(q.id + ': noteRef heading not found in ' + r.d + ': "' + r.h + '"');
+    if (q.trap != null && (typeof q.trap !== 'string' || !q.trap.trim())) err.push(q.id + ': trap must be a sentence');
+    if (q.trap && /\b(option|answer) [A-E]\b|\b[A-E]\)/.test(q.trap)) err.push(q.id + ': trap names an option by letter');
+  });
 }
 
 if (warn.length) {

@@ -1,6 +1,6 @@
 # CCDV-F Exam Simulation rework plan
 
-Status: in progress. Proposed December 18, 2026; steps 1 to 3 of the order of work below are done, and step 5: setup papers are the CCDV-F default.
+Status: complete, pending local testing. Proposed December 18, 2026; every step in the order of work below is done (December 21, 2026).
 
 The CCDV-F simulation should feel like the real exam. Today it doesn't. This
 plan says what to change and in what order. Pick it up one phase at a time.
@@ -224,15 +224,25 @@ end-of-paper review screen lists flagged questions with the time remaining
    before the setup mode exists. Done.
 3. Phase 2 moves and retirements. Done December 21, 2026: all 297 sim
    questions sit under one of the 28 setups, 101 are archived, and
-   same-lesson pairs share a `family`. Phase 5 notes are still to do.
-4. Phases 3, 4 and 6 in batches by theme, a few setups per PR.
+   same-lesson pairs share a `family`. Phase 5: done December 21, 2026 (every
+   question links its note section through `noteRef`, enforced by
+   `npm run validate`; five worked examples and the gaps the pass found
+   added to the notes).
+4. Phases 3, 4 and 6 in batches by theme, a few setups per PR. Done December
+   21, 2026 in one pass: wrong options sharpened across the bank,
+   explanations restructured (mechanism first, a tiebreaker only where it
+   decides, `trap` where one misleads), and 33 new questions (set dv_set7)
+   for Python reading, eval regression and judge calibration, tool use, and
+   permissions and security.
 5. Phase 1 sim mode once enough setups have 4+ questions. Switch the default
    when every setup in the pool can fill a block. Built December 21, 2026:
    "Company setups" on the CCDV-F start screen builds 70 questions from 9 to
    12 setup blocks of 4 to 10, on every domain's share. The default since
    December 21, 2026 (`sim.style` in data-exams.js); mixed questions stay
    on the switch.
-6. Phase 7 any time.
+6. Phase 7 any time. Done December 21, 2026: an option for the exam's light
+   theme during a sitting, an optional pace readout under the clock, and a
+   prompt plus a "first flagged" button before submitting with flags left.
 
 Release as a minor version when the scenario mode becomes the default.
 

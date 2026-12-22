@@ -130,9 +130,11 @@ ok(AR_OBJ.length === 37, 'holds 37 CCAR-F test objectives, found ' + AR_OBJ.leng
    From 2026-12-21 the CCDV-F rework moves questions out to SIM_ARCHIVE
    (review only) on its way to about 300, so its pin counts bank plus
    archive: archiving keeps the total, while a question lost by accident
-   still changes it. */
+   still changes it.
+   Set dv_set7 (DV-501 to DV-538) added 33 on 2026-12-21, written for the
+   rework's Phase 4 gaps, so the total is 431. */
 const DV_ARCH = O.SIM_ARCHIVE.filter(q => q.exam === 'CCDV-F').length;
-ok(DVQ.length + DV_ARCH === 398, 'holds 398 CCDV-F questions, bank plus archive, found '
+ok(DVQ.length + DV_ARCH === 431, 'holds 431 CCDV-F questions, bank plus archive, found '
    + DVQ.length + ' + ' + DV_ARCH);
 ok(DV_OBJ.length === 24, 'holds 24 CCDV-F sub-skills, found ' + DV_OBJ.length);
 ok(AOQ.length === 300, 'holds 300 CCAO-F questions, found ' + AOQ.length);
@@ -478,7 +480,13 @@ for (const q of DOMAIN_QS) {
   }
   if (q.exhibit && (!LANGS.includes(q.exhibit.lang) || !q.exhibit.body)) dvBad.push(q.id + ': malformed exhibit');
   if (typeof q.volatile !== 'boolean' || !/^\d{4}-\d{2}-\d{2}$/.test(q.contentDate || '')) dvBad.push(q.id + ': lost volatile/contentDate');
-  if (!q.stem || !q.tiebreaker || !q.rationale || !q.set || !(q.sources || []).length) dvBad.push(q.id + ': missing a required field');
+  /* CCDV-F names a tiebreaker only where one decides the question
+     (docs/CCDV-F-SIM-REWORK-PLAN.md, Phase 6): a principle attached to
+     every item taught readers to reach for one where none applied. The
+     other domain banks still carry one on every question. */
+  const needsTie = q.exam !== 'CCDV-F';
+  if (!q.stem || (needsTie && !q.tiebreaker) || !q.rationale || !q.set || !(q.sources || []).length) dvBad.push(q.id + ': missing a required field');
+  if (q.exam === 'CCDV-F' && q.tiebreaker !== null && typeof q.tiebreaker !== 'string') dvBad.push(q.id + ': tiebreaker must be a name or null');
 }
 ok(!dvBad.length, 'all ' + DOMAIN_QS.length + ' domain-paper questions are well formed'
    + (dvBad.length ? ' — ' + dvBad.slice(0, 5).join('; ') : ''));

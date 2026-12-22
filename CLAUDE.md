@@ -121,6 +121,12 @@ Simulation questions are retired differently: `npm run sim:archive -- <id>
 still review it but no paper draws it. Never delete a sim question outright.
 `RENAMED_QIDS` doesn't reach sim attempts.
 
+Every CCDV-F sim question names its setup (`scn`) and the study-note section
+it relies on (`noteRef: {d, h}`, exact heading); `npm run validate` fails on
+a missing or broken link. If no section teaches the mechanism, add it to the
+notes first. `tiebreaker` is set only where one decides the question;
+`trap` (optional) says where a familiar one misleads, never by letter.
+
 Question-writing conventions worth keeping:
 
 - The stem must name its subject. "Match the tool to its job" reads as though
