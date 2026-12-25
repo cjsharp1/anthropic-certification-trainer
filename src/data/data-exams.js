@@ -154,9 +154,8 @@ const EXAMS = {
       { id: "v6", num: 7, name: "Security and Safety",             weight: 8 },
       { id: "v5", num: 8, name: "Tools and MCP",                   weight: 10 }
     ],
-    /* Scenario setups for the planned CCDV-F simulation mode
-       (docs/CCDV-F-SIM-REWORK-PLAN.md). The real exam opens each run of
-       questions with a short setup: a company, what it builds, your role and
+    /* Scenario setups for the CCDV-F simulation. Each run of
+       questions opens with a short setup: a company, what it builds, your role and
        its stack. The guide doesn't publish them, so these are our own
        fictional companies, written to the themes the guide's skills cover.
        They are not exam content.
