@@ -150,8 +150,9 @@ Match what is already there rather than importing outside conventions:
 
 ## Content accuracy
 
-Questions are original work verified against the official exam guides; no exam
-content is reproduced. `docs/VERIFICATION.md` is the source audit for the hard
+Questions are original work verified against the official exam guides, except
+for the 128 in `reference_mock_v6`, which were adapted from a mock simulator
+and rewritten. No exam content is reproduced. `docs/VERIFICATION.md` is the source audit for the hard
 tier. When a question touches the Claude API — model ids, parameters, limits —
 verify against current documentation rather than memory. The scaffolds in
 `data-starters.js` hand users model ids to copy, so keep them current.
