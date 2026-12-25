@@ -81,9 +81,11 @@ What they did change:
 - **Overlap**: DV-211 keyed the same pairing as DV-073; its correct option
   was replaced.
 
-One CCAR-F finding is recorded rather than fixed: in the original 303-question
-CCAR-F bank the correct option is the longest in 53% of single-select
-questions, about twice chance.
+One CCAR-F finding was recorded here before it was fixed: in the original
+303-question CCAR-F bank the correct option was the longest in 53% of
+single-select questions, about twice chance. The options have since been
+rewritten. Measured on 2026-12-24, the correct option is the longest, or tied
+for it, in 18 of the 303 (6%).
 
 The hard-tier rows are verified one question at a time. The simulation rows
 are the pass recorded under *Exam Simulation bank* below: its fact-bearing
