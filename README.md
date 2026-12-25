@@ -10,8 +10,7 @@ The repo root `index.html` is a project overview page, not the app.
 > endorsed by, or sponsored by Anthropic. “Claude”, “Anthropic” and the
 > certification names are trademarks of their respective owner. The
 > questions and notes here are original work written against the publicly
-> available exam guides, except for 128 practice questions adapted from a mock
-> simulator and rewritten. No exam content is reproduced. See [Sources](#sources).
+> available exam guides. No exam content is reproduced. See [Sources](#sources).
 
 **Sharing it with someone?** Send them the
 [latest release download](https://github.com/cjsharp1/anthropic-certification-trainer/releases/latest/download/anthropic-certification-trainer.html),
@@ -39,7 +38,7 @@ score 60 items and carry 10 unidentified trial items; practice papers here use
 all 70 and score every one.
 
 Developer and Architect Foundations are siblings rather than a sequence: they
-overlap heavily (46 bank questions count toward both), so studying one advances
+overlap heavily (38 bank questions count toward both), so studying one advances
 the other. CCDV-P treats the CCDV-F scope as assumed knowledge and moves on to
 operating Claude systems in production.
 
@@ -130,10 +129,11 @@ each block.
 bank, split across domains by blueprint weight so every domain holds about
 four papers' worth. Every question added on 2026-12-01 was answered blind by a
 second reviewer and its facts re-checked against the documentation before it
-shipped. CCDV-F holds 398: on 2026-12-04 it gained 98 questions drafted
+shipped. CCDV-F's bank was reworked to 297: on 2026-12-04 it gained 98 questions drafted
 from the notebooks of
 [anthropic-notebook-lab](https://github.com/cjsharp1/anthropic-notebook-lab)
-and reviewed against the documentation (not yet answered blind).
+and reviewed against the documentation (not yet answered blind), and on
+2026-12-21 a rework archived 101.
 
 **CCDV-F.** Drawn to the guide's format: 70
 questions in 120 minutes, with each domain giving its blueprint share of the
@@ -373,8 +373,8 @@ Note that `tools/validate.js` covers the recall bank (`QUESTIONS`) only — the
 simulation bank is checked by that suite instead.
 
 The bank holds 303 questions in six sets: the two from the original handoff,
-`reference_mock_v6` (128 questions) adapted from a mock simulator and
-rewritten, the 18-question hard tier, and `objective_balance` (75
+`reference_mock_v6` (128 questions) converted from an earlier mock
+simulator made for this project, the 18-question hard tier, and `objective_balance` (75
 questions) written to even out per-objective coverage — before it, the 37
 score-report objectives ranged from 2 to 24 questions each, which made
 "drill by test objective" far thinner for some objectives than others. Every
@@ -387,7 +387,7 @@ holds if the bank changes again. Two things about that conversion
 are worth knowing if you ever edit those questions:
 
 - **Per-option explanations.** Every option carries its own explanation. The
-  mock-simulator source instead had a two-part narrative ("why the answer is
+  earlier simulator instead had a two-part narrative ("why the answer is
   right" and "why the distractors fail"); that narrative is preserved verbatim
   in each question's `rationale`, and the per-option explanations were written
   during conversion against each option's own text.
