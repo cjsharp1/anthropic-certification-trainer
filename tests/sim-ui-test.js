@@ -74,7 +74,9 @@ const ctx = {
     createElement: mk, createElementNS: mk, createTextNode: t => { const n = mk('text'); n.textContent = t; return n; },
     addEventListener() {},
     querySelector: sel => BY_ID[String(sel).replace(/^#/, '')] || null,
-    querySelectorAll: () => []
+    querySelectorAll: () => [],
+    // The page root, where the theme attribute lives.
+    documentElement: mk()
   },
   window: { scrollTo() {}, addEventListener() {} },
   // A working store: the clock's hide/show choice is kept in it and read back.
@@ -94,6 +96,8 @@ const shim = `
   function el(tag, cls, txt){ var e = document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=txt; return e; }
   function $(sel){ return document.querySelector(sel); }
   function fmtClock(ms){ var t=Math.floor(ms/1000); return Math.floor(t/60)+':'+String(t%60).padStart(2,'0'); }
+  // Stands in for app.js's note opener, recording where a link sent the reader.
+  function openNoteSection(exam, d, h){ globalThis.__opened = [exam, d, h]; }
 `;
 vm.runInContext([
   fs.readFileSync(PATHS.resolve('data-exams.js'), 'utf8'),
@@ -101,6 +105,7 @@ vm.runInContext([
   fs.readFileSync(PATHS.resolve('data-sim-questions-dv.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-questions-ao.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-archive.js'), 'utf8'),
+  fs.readFileSync(PATHS.resolve('data-notes.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives-dv.js'), 'utf8'),
   fs.readFileSync(PATHS.resolve('data-sim-objectives-ao.js'), 'utf8'),
@@ -211,7 +216,9 @@ const drillSec = BY_ID.simStartBody.children.find(n => n.tag === 'details' && /D
 ok(drillSec && drillSec.open, 'the drill opens by itself when objectives are already ticked');
 O.S.simObjSel = [];
 O.renderSim();
-const boxes = find(BY_ID.simStartBody, n => n.tag === 'input' && n.type === 'checkbox');
+// The exam options above the lede (light theme, pace) are checkboxes too.
+const boxes = find(BY_ID.simStartBody, n => n.tag === 'input' && n.type === 'checkbox'
+  && !(n._cls && n._cls.has('simoptbox')));
 ok(boxes.length === 37, 'the objective picker lists all 37 objectives, found ' + boxes.length);
 ok(boxes.every(b => b.checked === false), 'nothing is pre-selected');
 /* An objective with no questions behind it must be un-tickable. Every
@@ -638,7 +645,7 @@ const dvStart = textOf(BY_ID.simStartBody);
    scenarios. On CCDV-F, which names none, that would describe the wrong exam. */
 ok(/70 questions in 120 minutes across eight domains/.test(dvStart),
    'the start screen describes a 70-question, 120-minute paper across eight domains');
-ok(/select more than one answer/.test(dvStart), 'and says some questions ask for more than one answer');
+ok(!/select more than one answer/.test(dvStart), 'and, single-select like the real exam, never mentions picking more than one');
 ok(!/scenarios and asks/.test(dvStart), 'and says nothing about drawing scenarios');
 ok(/every domain can fill its share/.test(dvStart), 'the bank line counts domains against their shares');
 // The subtitle was static markup naming CCAR-F's scenario blocks.
@@ -661,7 +668,11 @@ ok(dq0.scn ? !BY_ID.simScenario.hidden && textOf(BY_ID.simScenario).includes(
    'its heading is the question\'s own setup briefing, or nothing when it has none');
 ok(/Question 1 of 70/.test(BY_ID.simProg.textContent), 'and the count reads ' + BY_ID.simProg.textContent);
 
-/* Multi-select in practice. Grading waits until the reader holds as many
+/* The multi-select items here come from the synthetic fixture, not the real
+   CCDV-F bank, which is single-select like the real exam. They exercise the
+   shared multi-select machinery that CCAO-F, CCDV-P and CCAR-P papers use.
+
+   Multi-select in practice. Grading waits until the reader holds as many
    picks as the question asks for; grading on the first click, as a
    single-select does, would mark every multi-select wrong. */
 const goTo = it => { DP.i = DP.list.indexOf(it); O.simRender(); };
@@ -884,6 +895,56 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
   ok(!findBtn('Company setups'), 'CCAR-F shows no paper-style switch');
   O.S.simStyle = { 'CCDV-F': 'domain' };
   O.S.exam = 'CCDV-F';
+}
+/* The CCDV-F feedback panel since the December 2026 rework: the deciding
+   mechanism comes first, a trap is called out where a familiar tiebreaker
+   would mislead, and the study-note link opens the exact section. */
+{
+  const q = O.SIM_QUESTIONS.find(x => x.exam === 'CCDV-F' && x.trap && x.noteRef && x.format === 'single_select');
+  const wrongKey = q.options.find(o => o.key !== q.correct).key;
+  const fb = O.simFeedback(q, wrongKey, q.options.map(o => o.key));
+  ok(fb.children[1] && fb.children[1]._cls.has('simrat') && textOf(fb.children[1]).includes(q.rationale),
+     'the rationale, the deciding mechanism, comes straight after the verdict');
+  const trap = find(fb, n => n._cls && n._cls.has('simtrap'))[0];
+  ok(trap && textOf(trap).includes(q.trap) && /Watch for/.test(textOf(trap)), 'a trap is called out with its own label');
+  const link = find(fb, n => n.tag === 'button' && n._cls && n._cls.has('linkbtn'))[0];
+  ok(link && link.textContent.startsWith(q.noteRef.h), 'the study-note link names its section: ' + (link && link.textContent));
+  if (link) link.onclick();
+  ok(ctx.__opened && ctx.__opened.join('|') === ['CCDV-F', q.noteRef.d, q.noteRef.h].join('|'),
+     'and clicking it opens that note at that section');
+  const noTie = O.SIM_QUESTIONS.find(x => x.exam === 'CCDV-F' && x.tiebreaker === null);
+  ok(noTie && !find(O.simFeedback(noTie, null, null), n => n._cls && n._cls.has('simtie')).length,
+     'a question with no deciding tiebreaker shows none');
+}
+
+/* Exam feel. Pace under the clock, the exam's light theme for the
+   length of a sitting, and the flag-and-return habit. */
+{
+  const root = ctx.document.documentElement;
+  root.setAttribute('data-theme', 'dark');
+  O.S.exam = 'CCDV-F';
+  O.S.simPace = true;
+  O.S.simLight = true;
+  O.clearSIM();
+  O.simStart('exam', {});
+  ok(root.getAttribute('data-theme') === 'light', 'a sitting switches to the light theme when asked');
+  ok(!BY_ID.simPace.hidden && /a question · (on pace|\d+ min (ahead|behind))$/.test(BY_ID.simPace.textContent),
+     'pace shows under the clock: ' + BY_ID.simPace.textContent);
+  const E = O.getSIM();
+  E.flags[E.list[3].q.id] = true;
+  O.simReview();
+  ok(!BY_ID.simFirstFlag.hidden, 'the review screen offers to go to the first flagged question');
+  BY_ID.simFirstFlag.onclick();
+  ok(O.getSIM().i === 3, 'which jumps straight to it');
+  O.simSubmit(true);
+  ok(root.getAttribute('data-theme') === 'dark', 'and the reader\'s own theme comes back when the sitting ends');
+  O.S.simAttempts.pop();
+  O.S.simPace = false;
+  O.S.simLight = false;
+  O.clearSIM();
+  O.simStart('exam', {});
+  ok(BY_ID.simPace.hidden && root.getAttribute('data-theme') === 'dark', 'with both options off, neither appears');
+  O.clearSIM();
 }
 ok(wheres.includes('Exam Simulation (CCDV-F)'), 'the report form offers the CCDV-F simulation as a location');
 O.S.exam = 'CCAR-F';

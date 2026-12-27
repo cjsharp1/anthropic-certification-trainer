@@ -291,7 +291,7 @@ L.push('', '## Keep, by setup', '');
 setups.forEach(s => {
   const its = keep.filter(it => it.setup === s.id).sort((a, b) => b.quality - a.quality);
   L.push('### ' + s.t + ' (`' + s.id + '`)', '', '> ' + s.ctx, '');
-  if (!its.length) { L.push('_No items yet. Needs new questions (Phase 4)._', ''); return; }
+  if (!its.length) { L.push('_No items yet. Needs new questions._', ''); return; }
   L.push(head, ...its.map(row), '');
 });
 L.push('## Archive (surplus)', '',

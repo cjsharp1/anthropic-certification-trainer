@@ -172,6 +172,15 @@ function simScenarioName(id, exam) {
    run of questions is asked against. Unlike `scenarios` they don't make a
    paper by themselves yet; a domain paper shows a question's setup above it
    (simRender), so a stem written to lean on the briefing still reads whole. */
+/* A question's noteRef ({d, h}) resolved against the notes: null when the
+   note or section is missing, so the link is never a dead end. */
+function simNoteSection(exam, ref) {
+  if (typeof NOTES === 'undefined' || !ref) return null;
+  const n = NOTES.find(x => [].concat(x.exam).includes(exam) && x.d === ref.d);
+  if (!n || !n.sections.some(sec => sec.h === ref.h)) return null;
+  const dom = ((EXAMS[exam] || {}).domains || []).find(d => d.id === ref.d);
+  return { title: ref.h + (dom ? ' (' + (dom.num ? 'Domain ' + dom.num + ', ' : '') + dom.name + ')' : '') };
+}
 function simSetup(id, exam) {
   if (!id) return null;
   const ex = EXAMS[exam || simExam()] || {};
@@ -532,6 +541,7 @@ function simStart(mode, opts) {
     objectives: (opts && opts.objectives) || null
   });
   if (mode === 'exam') simStartTimer();
+  simThemeOn();
   simRender();
   go('sim');
 }
@@ -547,7 +557,44 @@ function simTick() {
   if (!SIM || SIM.mode !== 'exam' || !c) return;
   const left = simRemaining();
   paintClock(c, left);
+  simPaintPace();
   if (left <= 0) { simStopTimer(); simSubmit(true); }
+}
+
+/* Pace: whether the reader is ahead of or behind an even share of the time
+   per question. Slow reading was what ran the clock down in the real
+   exam, and a single clock showing time left says nothing about it until
+   the end. Measured on the question now open: by the time you reach
+   question n you should have used about (n - 1) shares. */
+function simPaintPace() {
+  const p = $('#simPace');
+  if (!p) return;
+  p.hidden = !(SIM && SIM.mode === 'exam' && S.simPace);
+  if (p.hidden) return;
+  const share = SIM.deadlineMs / SIM.total;
+  const used = Date.now() - SIM.started;
+  const diff = used - SIM.i * share;
+  const mins = Math.round(Math.abs(diff) / 60000);
+  p.classList.toggle('behind', diff > 60000);
+  p.textContent = 'About ' + fmtClock(share) + ' a question · '
+    + (Math.abs(diff) < 60000 ? 'on pace'
+      : mins + ' min ' + (diff > 0 ? 'behind' : 'ahead'));
+}
+/* The exam is dark text on white. Optionally the app matches it for the
+   length of a sitting, whatever the reader's own theme, and puts theirs
+   back when the sitting ends: submitted, timed out or abandoned. */
+function simThemeOn() {
+  if (!S.simLight || !SIM || typeof document === 'undefined' || !document.documentElement) return;
+  const root = document.documentElement;
+  SIM.prevTheme = root.getAttribute ? root.getAttribute('data-theme') : null;
+  if (root.setAttribute) root.setAttribute('data-theme', 'light');
+}
+function simThemeOff() {
+  if (!SIM || SIM.prevTheme === undefined || typeof document === 'undefined') return;
+  const root = document.documentElement;
+  if (SIM.prevTheme) root.setAttribute('data-theme', SIM.prevTheme);
+  else if (root.removeAttribute) root.removeAttribute('data-theme');
+  SIM.prevTheme = undefined;
 }
 
 /* ---------- rendering a question ---------- */
@@ -787,6 +834,11 @@ function simFeedback(q, picked, order) {
     : multi ? 'Not the best answers — ' + simJoinLetters(wantShown.map(letterOf)) + ' are'
     : 'Not the best answer — ' + letterOf(q.correct) + ' is';
   box.appendChild(head);
+  /* The mechanism that decides the question comes first, then why each
+     option wins or loses: read in that order, the option lines apply a rule
+     the reader already has. It used to follow the options, where it read as
+     a summary of what had just been explained. */
+  if (q.rationale) box.appendChild(el('p', 'simrat', q.rationale));
 
   const optFor = k => q.options.find(o => o.key === k);
   const line = (k, label, cls) => {
@@ -832,7 +884,14 @@ function simFeedback(q, picked, order) {
     if (tb) t.appendChild(el('span', 'simtierule', tb.rule));
     box.appendChild(t);
   }
-  if (q.rationale) box.appendChild(el('p', 'simrat', q.rationale));
+  /* Where a familiar tiebreaker would steer a reader wrong, said outright:
+     the rules of thumb are worth most when you know where they fail. */
+  if (q.trap) {
+    const t = el('div', 'simtrap');
+    t.appendChild(el('span', 'simtraplabel', 'Watch for'));
+    t.appendChild(el('span', null, q.trap));
+    box.appendChild(t);
+  }
 
   // Where the live product has moved on since the guide. Called out
   // separately because the exam still marks the guide's answer correct.
@@ -841,6 +900,19 @@ function simFeedback(q, picked, order) {
     c.appendChild(el('div', 'simnotelabel', 'Current state'));
     c.appendChild(el('div', null, q.note));
     box.appendChild(c);
+  }
+
+  /* The study-note section this question relies on. Every CCDV-F question
+     names one (validate.js checks it exists), so a miss always leads back to
+     where the mechanism is taught. */
+  const ref = q.noteRef && simNoteSection(q.exam, q.noteRef);
+  if (ref) {
+    const n = el('div', 'simnoteref');
+    n.appendChild(el('span', 'muted small', 'Study note: '));
+    const b = el('button', 'linkbtn', ref.title);
+    b.onclick = () => { if (typeof openNoteSection === 'function') openNoteSection(q.exam, q.noteRef.d, q.noteRef.h); };
+    n.appendChild(b);
+    box.appendChild(n);
   }
 
   if (q.sources && q.sources.length) {
@@ -890,6 +962,7 @@ function simReview() {
   const counts = simPaperCounts();
   const answered = counts.full;
   const flagged = SIM.list.filter(it => SIM.flags[it.q.id]).length;
+  $('#simFirstFlag').hidden = !flagged;
   const wrap = $('#simReviewBody'); wrap.innerHTML = '';
 
   const stats = el('div', 'revstats');
@@ -979,6 +1052,7 @@ function simSubmit(auto) {
   };
   S.simAttempts.push(attempt);
   save();
+  simThemeOff();
   /* The sitting ends here, not when Done is pressed. Left live, any other
      route back to the Simulation page (the sidebar, Back) reopened the paper
      on its last question, and Next on a practice paper submitted it again,
@@ -1321,6 +1395,22 @@ function renderSim() {
     row.appendChild(btns);
     wrap.appendChild(row);
   }
+
+  /* Exam options. The real exam is dark text on white, and slow reading,
+     not knowledge, was what ran its clock down; both can be practiced. */
+  const opts = el('div', 'simopts');
+  [['simLight', 'Light theme while sitting, as the exam looks'],
+   ['simPace', 'Show my pace against the clock']].forEach(([key, label]) => {
+    const l = el('label');
+    const box = el('input', 'simoptbox');
+    box.type = 'checkbox';
+    box.checked = !!S[key];
+    box.onchange = () => { S[key] = !!box.checked; save(); };
+    l.appendChild(box);
+    l.appendChild(el('span', null, label));
+    opts.appendChild(l);
+  });
+  wrap.appendChild(opts);
 
   wrap.appendChild(el('p', 'simlede', cfg.setupPaper
     ? 'The real exam asks ' + cfg.target + ' questions in ' + cfg.minutes + ' minutes. Each run '
@@ -1699,10 +1789,15 @@ function initSim() {
   $('#simNext').onclick = () => simGo(1);
   $('#simFlag').onclick = simToggleFlag;
   $('#simToReview').onclick = () => simReview();
+  $('#simFirstFlag').onclick = () => {
+    const i = SIM.list.findIndex(it => SIM.flags[it.q.id]);
+    if (i < 0) return;
+    SIM.reviewing = false; SIM.i = i; simRender(); go('sim');
+  };
   $('#simClockToggle').onclick = () => { setClockHidden(!clockHidden()); simTick(); };
   $('#simQuit').onclick = () => {
     if (!confirm('Abandon this sitting? Nothing will be scored.')) return;
-    simStopTimer(); SIM = null; go('sim');
+    simStopTimer(); simThemeOff(); SIM = null; go('sim');
   };
   $('#simReviewBack').onclick = () => { SIM.reviewing = false; simRender(); go('sim'); };
   $('#simSubmitExam').onclick = () => {
@@ -1715,6 +1810,14 @@ function initSim() {
     const msg = parts.length
       ? 'Submit with ' + parts.join(' and ') + '? They score zero.'
       : 'Submit the paper? You cannot change answers afterwards.';
+    /* The flag-and-return habit, practiced. Flags left unvisited with time
+       on the clock are asked about first; with no time left there is
+       nothing to go back for. */
+    const flagged = SIM.list.filter(it => SIM.flags[it.q.id]).length;
+    const left = simRemaining();
+    if (flagged && left > 60000 && !confirm('You flagged ' + flagged + ' question'
+        + (flagged === 1 ? '' : 's') + ' and have ' + Math.floor(left / 60000)
+        + ' minutes left. Submit without going back to them?')) return;
     if (!confirm(msg)) return;
     simSubmit(false);
   };

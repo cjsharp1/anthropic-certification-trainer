@@ -414,6 +414,21 @@ H('19. Redrawing a note keeps the reader where they were');
   ok(win.scrollY === 0, 'opening a note still starts at the top, got ' + win.scrollY);
 }
 
+H('6. A worked example shows its code as an exhibit');
+{
+  /* The CCDV-F notes carry worked examples so code in the simulation is not
+     the first time a reader meets a pattern. Their code must render, and
+     look like the simulation's exhibits, not vanish as an unknown part. */
+  const { api } = boot(null);
+  NODES = [];
+  api.S.exam = 'CCDV-F';
+  api.renderNoteView('v5');
+  const figs = by('simexhibit');
+  ok(figs.length >= 1, 'the tool-loop worked example renders as a code exhibit (' + figs.length + ')');
+  ok(NODES.some(n => n.tag === 'code' && /tool_use_id/.test(n.textContent || '')),
+     'and its code is there, as text');
+}
+
 console.log(fail ? String.fromCharCode(10) + fail + ' FAILURES'
                  : String.fromCharCode(10) + 'Notes view tests passed');
 process.exit(fail ? 1 : 0);
