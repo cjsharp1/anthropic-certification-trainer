@@ -17,22 +17,22 @@ on the Exam Simulation start screen.
 
 | Principle | Rule | CCAR-F | CCDV-F | CCAO-F | CCDV-P | CCAR-P |
 |---|---|--:|--:|--:|--:|--:|
-| [Root cause](#root-cause) | Fix the fault where it starts, not where it shows up. | 45 | 58 | 54 | 57 | 44 |
-| [The option that meets every stated goal](#every-goal) | List every requirement in the stem (there are often two or three) and strike any option that drops one, however well it serves the rest. | 15 | 26 | 50 | 27 | 41 |
+| [Root cause](#root-cause) | Fix the fault where it starts, not where it shows up. | 45 | 60 | 54 | 57 | 44 |
+| [The option that meets every stated goal](#every-goal) | List every requirement in the stem (there are often two or three) and strike any option that drops one, however well it serves the rest. | 15 | 25 | 50 | 27 | 41 |
 | [The mechanism’s own contract](#contract) | Rely on what the mechanism documents (stop_reason, exit codes, what a setting actually guarantees) rather than inferring it from how the output looks. | 8 | 60 | 17 | 24 | 23 |
 | [Match the tool to the requirement](#match-tool) | Read the requirement literally (file names or file contents, now or within a day, any tool or this tool) and pick the one built for exactly that. | 18 | 27 | 27 | 18 | 17 |
 | [Measured beats intuitive](#measured) | When documented results or your own measurements contradict what sounds sensible, go with the measurement. | 4 | 10 | 10 | 38 | 34 |
 | [Signal beats volume](#signal) | Prefer the option that carries what matters, where it matters, over the one that sends more. | 12 | 21 | 11 | 29 | 18 |
 | [Guaranteed beats likely](#guaranteed) | When something must always or never happen, choose the mechanism that makes it so, not the one that makes it more likely. | 20 | 24 | 9 | 17 | 18 |
-| [Built-in feature over workaround](#built-in) | When the platform has a feature or technique made for exactly this problem, it beats building your own or describing the goal harder. | 10 | 25 | 13 | 16 | 11 |
+| [Built-in feature over workaround](#built-in) | When the platform has a feature or technique made for exactly this problem, it beats building your own or describing the goal harder. | 10 | 26 | 13 | 16 | 11 |
 | [Smallest thing that works](#smallest) | Among the options that fully solve the problem, pick the one that changes or repeats the least. | 9 | 9 | 28 | 9 | 14 |
 | [Verify before it travels](#verify-travels) | Before an output reaches someone who will act on it, check its specific claims against the source. Confidence, polish and citations are not evidence. | 0 | 2 | 43 | 8 | 4 |
 | [Enforce at the layer the adversary cannot edit](#adversary-layer) | Enforcement only holds against someone who cannot change it. Ask who the rule constrains, then put it where they have no write access. | 3 | 11 | 1 | 19 | 22 |
 | [Eliminate what the scenario rules out](#ruled-out) | Note the facts the stem has already settled, and strike the options that contradict them before you weigh the rest. | 3 | 2 | 25 | 2 | 18 |
-| [Pin what must not drift](#pin) | Anything whose change would change behavior (model version, prompt text, plugin version) is pinned in configuration and changed on purpose, with a record of which version produced which output. | 0 | 3 | 12 | 12 | 13 |
+| [Pin what must not drift](#pin) | Anything whose change would change behavior (model version, prompt text, plugin version) is pinned in configuration and changed on purpose, with a record of which version produced which output. | 0 | 2 | 12 | 12 | 13 |
 | [Retry only what can succeed](#retry) | Retry failures that can clear on their own, and report the rest in a form the caller can act on. | 3 | 11 | 0 | 14 | 8 |
-| [Bound what cannot be guaranteed to converge](#bound) | Any loop whose exit depends on a judgment, such as a critic passing a draft or a question counting as answered, needs a hard limit and a defined outcome when it reaches it. | 3 | 4 | 0 | 6 | 5 |
 | [Keep untrusted content apart from instructions](#untrusted-apart) | Content that comes from users, documents or the web is data. Keep it out of the instruction slot, mark where it starts and ends, and make sure it cannot close that marking itself. | 0 | 5 | 0 | 3 | 9 |
+| [Bound what cannot be guaranteed to converge](#bound) | Any loop whose exit depends on a judgment, such as a critic passing a draft or a question counting as answered, needs a hard limit and a defined outcome when it reaches it. | 3 | 3 | 0 | 6 | 5 |
 | [Who decides the units of work](#units-of-work) | To tell workflow patterns apart, ask who determines the subtasks and when: known before the run, or decided at runtime from what turns up. | 2 | 1 | 0 | 1 | 1 |
 
 ## Working a two-good-options question
@@ -86,7 +86,7 @@ Options that are almost never the answer:
 >
 > The model chooses tools by their descriptions, and those descriptions are what make the two look alike. The prompt rule fixes this one mix-up and leaves the descriptions that caused it, ready to cause the next.
 
-Bank questions (45 CCAR-F, 58 CCDV-F, 54 CCAO-F, 57 CCDV-P, 44 CCAR-P): `BAL-009`, `BAL-016`, `BAL-033`, `BAL-034`, `BAL-035`, `BAL-044`, `BAL-048`, `BAL-054`, `BAL-057`, `HARD-001`, `HARD-007`, `HARD-014`, `HARD-017`, `S6-002`, `S6-005`, `S6-009`, `S6-010`, `S6-013`, `S6-014`, `S6-016`, `S6-017`, `S6-020`, `S6-021`, `S6-022`, `S6-023`, `S6-024`, `S6-026`, `S6-029`, `S6-030`, `W-001`, `W-010`, `W-011`, `W-013`, `W-017`, `W-018`, `W-021`, `W-022`, `W-023`, `W-025`, `W-027`, `W-028`, `W-032`, `CI-001`, `CI-004`, `CI-014`, `DV-022`, `DV-024`, `DV-032`, `DV-036`, `DV-037`, `DV-042`, `DV-053`, `DV-056`, `DV-067`, `DV-083`, `DV-094`, `DV-115`, `DV-126`, `DV-127`, `DV-128`, `DV-132`, `DV-134`, `DV-139`, `DV-150`, `DV-164`, `DV-216`, `DV-222`, `DV-224`, `DV-227`, `DV-228`, `DV-229`, `DV-230`, `DV-232`, `DV-236`, `DV-237`, `DV-240`, `DV-244`, `DV-254`, `DV-260`, `DV-305`, `DV-308`, `DV-314`, `DV-344`, `DV-345`, `DV-370`, `DV-372`, `DV-376`, `DV-387`, `DV-388`, `DV-393`, `DV-396`, `DV-407`, `DV-412`, `DV-422`, `DV-440`, `DV-453`, `DV-458`, `DV-466`, `DV-505`, `DV-515`, `DV-521`, `DV-527`, `DV-537`, `AO-001`, `AO-003`, `AO-011`, `AO-012`, `AO-029`, `AO-035`, `AO-037`, `AO-040`, `AO-041`, `AO-045`, `AO-055`, `AO-061`, `AO-062`, `AO-069`, `AO-073`, `AO-082`, `AO-083`, `AO-101`, `AO-102`, `AO-106`, `AO-107`, `AO-110`, `AO-123`, `AO-124`, `AO-125`, `AO-127`, `AO-128`, `AO-129`, `AO-130`, `AO-131`, `AO-132`, `AO-147`, `AO-153`, `AO-154`, `AO-158`, `AO-218`, `AO-229`, `AO-233`, `AO-235`, `AO-238`, `AO-239`, `AO-252`, `AO-259`, `AO-312`, `AO-316`, `AO-324`, `AO-325`, `AO-327`, `AO-328`, `AO-358`, `AO-360`, `AO-361`, `AO-367`, `AO-369`, `DVP-002`, `DVP-020`, `DVP-029`, `DVP-034`, `DVP-040`, `DVP-042`, `DVP-045`, `DVP-046`, `DVP-050`, `DVP-052`, `DVP-080`, `DVP-081`, `DVP-103`, `DVP-124`, `DVP-127`, `DVP-129`, `DVP-133`, `DVP-140`, `DVP-150`, `DVP-154`, `DVP-163`, `DVP-171`, `DVP-173`, `DVP-177`, `DVP-179`, `DVP-180`, `DVP-201`, `DVP-202`, `DVP-220`, `DVP-222`, `DVP-227`, `DVP-229`, `DVP-231`, `DVP-232`, `DVP-234`, `DVP-236`, `DVP-237`, `DVP-242`, `DVP-243`, `DVP-244`, `DVP-247`, `DVP-251`, `DVP-252`, `DVP-257`, `DVP-261`, `DVP-263`, `DVP-265`, `DVP-267`, `DVP-301`, `DVP-308`, `DVP-314`, `DVP-329`, `DVP-333`, `DVP-334`, `DVP-337`, `DVP-339`, `DVP-342`, `PR-010`, `PR-013`, `PR-028`, `PR-070`, `PR-072`, `PR-074`, `PR-110`, `PR-114`, `PR-117`, `PR-122`, `PR-124`, `PR-128`, `PR-134`, `PR-161`, `PR-201`, `PR-202`, `PR-208`, `PR-214`, `PR-227`, `PR-230`, `PR-231`, `PR-232`, `PR-234`, `PR-235`, `PR-236`, `PR-237`, `PR-238`, `PR-244`, `PR-248`, `PR-270`, `PR-274`, `PR-275`, `PR-341`, `PR-343`, `PR-344`, `PR-347`, `PR-348`, `PR-356`, `PR-358`, `PR-359`, `PR-361`, `PR-362`, `PR-366`, `PR-384`
+Bank questions (45 CCAR-F, 60 CCDV-F, 54 CCAO-F, 57 CCDV-P, 44 CCAR-P): `BAL-009`, `BAL-016`, `BAL-033`, `BAL-034`, `BAL-035`, `BAL-044`, `BAL-048`, `BAL-054`, `BAL-057`, `HARD-001`, `HARD-007`, `HARD-014`, `HARD-017`, `S6-002`, `S6-005`, `S6-009`, `S6-010`, `S6-013`, `S6-014`, `S6-016`, `S6-017`, `S6-020`, `S6-021`, `S6-022`, `S6-023`, `S6-024`, `S6-026`, `S6-029`, `S6-030`, `W-001`, `W-010`, `W-011`, `W-013`, `W-017`, `W-018`, `W-021`, `W-022`, `W-023`, `W-025`, `W-027`, `W-028`, `W-032`, `CI-001`, `CI-004`, `CI-014`, `DV-022`, `DV-024`, `DV-032`, `DV-036`, `DV-037`, `DV-042`, `DV-053`, `DV-056`, `DV-067`, `DV-083`, `DV-094`, `DV-115`, `DV-126`, `DV-127`, `DV-128`, `DV-132`, `DV-133`, `DV-134`, `DV-139`, `DV-150`, `DV-164`, `DV-216`, `DV-222`, `DV-224`, `DV-227`, `DV-228`, `DV-229`, `DV-230`, `DV-232`, `DV-236`, `DV-237`, `DV-240`, `DV-244`, `DV-251`, `DV-254`, `DV-260`, `DV-305`, `DV-308`, `DV-314`, `DV-344`, `DV-345`, `DV-370`, `DV-372`, `DV-376`, `DV-387`, `DV-388`, `DV-393`, `DV-396`, `DV-407`, `DV-412`, `DV-422`, `DV-440`, `DV-453`, `DV-458`, `DV-466`, `DV-505`, `DV-515`, `DV-521`, `DV-527`, `DV-537`, `AO-001`, `AO-003`, `AO-011`, `AO-012`, `AO-029`, `AO-035`, `AO-037`, `AO-040`, `AO-041`, `AO-045`, `AO-055`, `AO-061`, `AO-062`, `AO-069`, `AO-073`, `AO-082`, `AO-083`, `AO-101`, `AO-102`, `AO-106`, `AO-107`, `AO-110`, `AO-123`, `AO-124`, `AO-125`, `AO-127`, `AO-128`, `AO-129`, `AO-130`, `AO-131`, `AO-132`, `AO-147`, `AO-153`, `AO-154`, `AO-158`, `AO-218`, `AO-229`, `AO-233`, `AO-235`, `AO-238`, `AO-239`, `AO-252`, `AO-259`, `AO-312`, `AO-316`, `AO-324`, `AO-325`, `AO-327`, `AO-328`, `AO-358`, `AO-360`, `AO-361`, `AO-367`, `AO-369`, `DVP-002`, `DVP-020`, `DVP-029`, `DVP-034`, `DVP-040`, `DVP-042`, `DVP-045`, `DVP-046`, `DVP-050`, `DVP-052`, `DVP-080`, `DVP-081`, `DVP-103`, `DVP-124`, `DVP-127`, `DVP-129`, `DVP-133`, `DVP-140`, `DVP-150`, `DVP-154`, `DVP-163`, `DVP-171`, `DVP-173`, `DVP-177`, `DVP-179`, `DVP-180`, `DVP-201`, `DVP-202`, `DVP-220`, `DVP-222`, `DVP-227`, `DVP-229`, `DVP-231`, `DVP-232`, `DVP-234`, `DVP-236`, `DVP-237`, `DVP-242`, `DVP-243`, `DVP-244`, `DVP-247`, `DVP-251`, `DVP-252`, `DVP-257`, `DVP-261`, `DVP-263`, `DVP-265`, `DVP-267`, `DVP-301`, `DVP-308`, `DVP-314`, `DVP-329`, `DVP-333`, `DVP-334`, `DVP-337`, `DVP-339`, `DVP-342`, `PR-010`, `PR-013`, `PR-028`, `PR-070`, `PR-072`, `PR-074`, `PR-110`, `PR-114`, `PR-117`, `PR-122`, `PR-124`, `PR-128`, `PR-134`, `PR-161`, `PR-201`, `PR-202`, `PR-208`, `PR-214`, `PR-227`, `PR-230`, `PR-231`, `PR-232`, `PR-234`, `PR-235`, `PR-236`, `PR-237`, `PR-238`, `PR-244`, `PR-248`, `PR-270`, `PR-274`, `PR-275`, `PR-341`, `PR-343`, `PR-344`, `PR-347`, `PR-348`, `PR-356`, `PR-358`, `PR-359`, `PR-361`, `PR-362`, `PR-366`, `PR-384`
 
 <a id="every-goal"></a>
 
@@ -104,7 +104,7 @@ Bank questions (45 CCAR-F, 58 CCDV-F, 54 CCAO-F, 57 CCDV-P, 44 CCAR-P): `BAL-009
 >
 > Searching for itself does stop the subagent coming back with questions, but it repeats work the coordinator already did and may cite a different occurrence of a figure. Only the first option meets both goals.
 
-Bank questions (15 CCAR-F, 26 CCDV-F, 50 CCAO-F, 27 CCDV-P, 41 CCAR-P): `BAL-015`, `BAL-024`, `BAL-030`, `BAL-038`, `BAL-058`, `S6-006`, `S6-012`, `S6-019`, `W-002`, `W-003`, `W-004`, `W-007`, `W-026`, `W-031`, `CI-019`, `DV-005`, `DV-016`, `DV-018`, `DV-039`, `DV-089`, `DV-108`, `DV-203`, `DV-207`, `DV-214`, `DV-225`, `DV-246`, `DV-247`, `DV-316`, `DV-330`, `DV-337`, `DV-347`, `DV-377`, `DV-411`, `DV-430`, `DV-433`, `DV-445`, `DV-449`, `DV-457`, `DV-523`, `DV-531`, `DV-533`, `AO-006`, `AO-008`, `AO-013`, `AO-017`, `AO-030`, `AO-031`, `AO-032`, `AO-060`, `AO-070`, `AO-072`, `AO-074`, `AO-079`, `AO-103`, `AO-104`, `AO-108`, `AO-109`, `AO-111`, `AO-115`, `AO-119`, `AO-121`, `AO-133`, `AO-134`, `AO-135`, `AO-138`, `AO-143`, `AO-168`, `AO-171`, `AO-172`, `AO-174`, `AO-175`, `AO-220`, `AO-231`, `AO-234`, `AO-236`, `AO-242`, `AO-243`, `AO-244`, `AO-264`, `AO-266`, `AO-271`, `AO-304`, `AO-306`, `AO-318`, `AO-320`, `AO-334`, `AO-338`, `AO-340`, `AO-344`, `AO-351`, `AO-359`, `DVP-019`, `DVP-022`, `DVP-033`, `DVP-036`, `DVP-048`, `DVP-076`, `DVP-078`, `DVP-085`, `DVP-086`, `DVP-101`, `DVP-141`, `DVP-142`, `DVP-155`, `DVP-165`, `DVP-207`, `DVP-208`, `DVP-215`, `DVP-239`, `DVP-246`, `DVP-250`, `DVP-256`, `DVP-269`, `DVP-270`, `DVP-273`, `DVP-330`, `DVP-343`, `DVP-351`, `PR-001`, `PR-002`, `PR-004`, `PR-005`, `PR-007`, `PR-008`, `PR-035`, `PR-037`, `PR-040`, `PR-041`, `PR-043`, `PR-044`, `PR-053`, `PR-056`, `PR-062`, `PR-065`, `PR-067`, `PR-068`, `PR-103`, `PR-104`, `PR-119`, `PR-121`, `PR-136`, `PR-138`, `PR-145`, `PR-205`, `PR-209`, `PR-243`, `PR-261`, `PR-271`, `PR-308`, `PR-325`, `PR-328`, `PR-329`, `PR-331`, `PR-337`, `PR-340`, `PR-349`, `PR-351`, `PR-352`, `PR-353`
+Bank questions (15 CCAR-F, 25 CCDV-F, 50 CCAO-F, 27 CCDV-P, 41 CCAR-P): `BAL-015`, `BAL-024`, `BAL-030`, `BAL-038`, `BAL-058`, `S6-006`, `S6-012`, `S6-019`, `W-002`, `W-003`, `W-004`, `W-007`, `W-026`, `W-031`, `CI-019`, `DV-005`, `DV-016`, `DV-018`, `DV-039`, `DV-089`, `DV-108`, `DV-203`, `DV-207`, `DV-214`, `DV-225`, `DV-246`, `DV-247`, `DV-316`, `DV-337`, `DV-347`, `DV-377`, `DV-411`, `DV-430`, `DV-433`, `DV-445`, `DV-449`, `DV-457`, `DV-523`, `DV-531`, `DV-533`, `AO-006`, `AO-008`, `AO-013`, `AO-017`, `AO-030`, `AO-031`, `AO-032`, `AO-060`, `AO-070`, `AO-072`, `AO-074`, `AO-079`, `AO-103`, `AO-104`, `AO-108`, `AO-109`, `AO-111`, `AO-115`, `AO-119`, `AO-121`, `AO-133`, `AO-134`, `AO-135`, `AO-138`, `AO-143`, `AO-168`, `AO-171`, `AO-172`, `AO-174`, `AO-175`, `AO-220`, `AO-231`, `AO-234`, `AO-236`, `AO-242`, `AO-243`, `AO-244`, `AO-264`, `AO-266`, `AO-271`, `AO-304`, `AO-306`, `AO-318`, `AO-320`, `AO-334`, `AO-338`, `AO-340`, `AO-344`, `AO-351`, `AO-359`, `DVP-019`, `DVP-022`, `DVP-033`, `DVP-036`, `DVP-048`, `DVP-076`, `DVP-078`, `DVP-085`, `DVP-086`, `DVP-101`, `DVP-141`, `DVP-142`, `DVP-155`, `DVP-165`, `DVP-207`, `DVP-208`, `DVP-215`, `DVP-239`, `DVP-246`, `DVP-250`, `DVP-256`, `DVP-269`, `DVP-270`, `DVP-273`, `DVP-330`, `DVP-343`, `DVP-351`, `PR-001`, `PR-002`, `PR-004`, `PR-005`, `PR-007`, `PR-008`, `PR-035`, `PR-037`, `PR-040`, `PR-041`, `PR-043`, `PR-044`, `PR-053`, `PR-056`, `PR-062`, `PR-065`, `PR-067`, `PR-068`, `PR-103`, `PR-104`, `PR-119`, `PR-121`, `PR-136`, `PR-138`, `PR-145`, `PR-205`, `PR-209`, `PR-243`, `PR-261`, `PR-271`, `PR-308`, `PR-325`, `PR-328`, `PR-329`, `PR-331`, `PR-337`, `PR-340`, `PR-349`, `PR-351`, `PR-352`, `PR-353`
 
 <a id="contract"></a>
 
@@ -212,7 +212,7 @@ Bank questions (20 CCAR-F, 24 CCDV-F, 9 CCAO-F, 17 CCDV-P, 18 CCAR-P): `BAL-008`
 >
 > For varied formats, examples teach more reliably than rules do, and the empty case teaches when null is the right answer. A bigger table is still a description of the job, not a demonstration of it.
 
-Bank questions (10 CCAR-F, 25 CCDV-F, 13 CCAO-F, 16 CCDV-P, 11 CCAR-P): `BAL-004`, `BAL-036`, `BAL-039`, `BAL-056`, `S6-004`, `S6-011`, `S6-025`, `S6-028`, `W-029`, `CI-018`, `DV-026`, `DV-084`, `DV-097`, `DV-111`, `DV-125`, `DV-137`, `DV-145`, `DV-153`, `DV-212`, `DV-242`, `DV-245`, `DV-311`, `DV-313`, `DV-326`, `DV-327`, `DV-332`, `DV-350`, `DV-354`, `DV-358`, `DV-368`, `DV-386`, `DV-409`, `DV-434`, `DV-513`, `DV-525`, `AO-005`, `AO-025`, `AO-028`, `AO-039`, `AO-042`, `AO-075`, `AO-076`, `AO-114`, `AO-205`, `AO-214`, `AO-223`, `AO-308`, `AO-315`, `DVP-011`, `DVP-013`, `DVP-077`, `DVP-114`, `DVP-130`, `DVP-131`, `DVP-135`, `DVP-146`, `DVP-151`, `DVP-174`, `DVP-205`, `DVP-206`, `DVP-307`, `DVP-309`, `DVP-312`, `DVP-356`, `PR-019`, `PR-112`, `PR-139`, `PR-229`, `PR-239`, `PR-252`, `PR-364`, `PR-365`, `PR-375`, `PR-380`, `PR-386`
+Bank questions (10 CCAR-F, 26 CCDV-F, 13 CCAO-F, 16 CCDV-P, 11 CCAR-P): `BAL-004`, `BAL-036`, `BAL-039`, `BAL-056`, `S6-004`, `S6-011`, `S6-025`, `S6-028`, `W-029`, `CI-018`, `DV-026`, `DV-084`, `DV-097`, `DV-111`, `DV-125`, `DV-137`, `DV-145`, `DV-153`, `DV-212`, `DV-242`, `DV-245`, `DV-311`, `DV-313`, `DV-326`, `DV-327`, `DV-330`, `DV-332`, `DV-350`, `DV-354`, `DV-358`, `DV-368`, `DV-386`, `DV-409`, `DV-434`, `DV-513`, `DV-525`, `AO-005`, `AO-025`, `AO-028`, `AO-039`, `AO-042`, `AO-075`, `AO-076`, `AO-114`, `AO-205`, `AO-214`, `AO-223`, `AO-308`, `AO-315`, `DVP-011`, `DVP-013`, `DVP-077`, `DVP-114`, `DVP-130`, `DVP-131`, `DVP-135`, `DVP-146`, `DVP-151`, `DVP-174`, `DVP-205`, `DVP-206`, `DVP-307`, `DVP-309`, `DVP-312`, `DVP-356`, `PR-019`, `PR-112`, `PR-139`, `PR-229`, `PR-239`, `PR-252`, `PR-364`, `PR-365`, `PR-375`, `PR-380`, `PR-386`
 
 <a id="smallest"></a>
 
@@ -302,7 +302,7 @@ Bank questions (3 CCAR-F, 2 CCDV-F, 25 CCAO-F, 2 CCDV-P, 18 CCAR-P): `BAL-010`, 
 >
 > The alert notices drift after students are affected and still cannot say what changed. Pinning makes change deliberate and every score traceable.
 
-Bank questions (0 CCAR-F, 3 CCDV-F, 12 CCAO-F, 12 CCDV-P, 13 CCAR-P): `DV-028`, `DV-248`, `DV-251`, `AO-077`, `AO-078`, `AO-105`, `AO-226`, `AO-227`, `AO-228`, `AO-254`, `AO-255`, `AO-256`, `AO-260`, `AO-319`, `AO-321`, `DVP-006`, `DVP-025`, `DVP-027`, `DVP-037`, `DVP-057`, `DVP-115`, `DVP-162`, `DVP-168`, `DVP-176`, `DVP-260`, `DVP-326`, `DVP-345`, `PR-012`, `PR-021`, `PR-052`, `PR-060`, `PR-064`, `PR-219`, `PR-221`, `PR-247`, `PR-250`, `PR-258`, `PR-311`, `PR-320`, `PR-336`
+Bank questions (0 CCAR-F, 2 CCDV-F, 12 CCAO-F, 12 CCDV-P, 13 CCAR-P): `DV-028`, `DV-248`, `AO-077`, `AO-078`, `AO-105`, `AO-226`, `AO-227`, `AO-228`, `AO-254`, `AO-255`, `AO-256`, `AO-260`, `AO-319`, `AO-321`, `DVP-006`, `DVP-025`, `DVP-027`, `DVP-037`, `DVP-057`, `DVP-115`, `DVP-162`, `DVP-168`, `DVP-176`, `DVP-260`, `DVP-326`, `DVP-345`, `PR-012`, `PR-021`, `PR-052`, `PR-060`, `PR-064`, `PR-219`, `PR-221`, `PR-247`, `PR-250`, `PR-258`, `PR-311`, `PR-320`, `PR-336`
 
 <a id="retry"></a>
 
@@ -322,24 +322,6 @@ Bank questions (0 CCAR-F, 3 CCDV-F, 12 CCAO-F, 12 CCDV-P, 13 CCAR-P): `DV-028`, 
 
 Bank questions (3 CCAR-F, 11 CCDV-F, 0 CCAO-F, 14 CCDV-P, 8 CCAR-P): `HARD-005`, `HARD-016`, `CI-008`, `DV-038`, `DV-059`, `DV-069`, `DV-167`, `DV-169`, `DV-235`, `DV-352`, `DV-360`, `DV-385`, `DV-428`, `DV-522`, `DVP-004`, `DVP-015`, `DVP-044`, `DVP-049`, `DVP-110`, `DVP-111`, `DVP-138`, `DVP-143`, `DVP-147`, `DVP-148`, `DVP-152`, `DVP-213`, `DVP-230`, `DVP-319`, `PR-029`, `PR-034`, `PR-071`, `PR-073`, `PR-075`, `PR-157`, `PR-159`, `PR-317`
 
-<a id="bound"></a>
-
-## Bound what cannot be guaranteed to converge
-
-**Any loop whose exit depends on a judgment, such as a critic passing a draft or a question counting as answered, needs a hard limit and a defined outcome when it reaches it.**
-
-- **How to spot it:** Runs that go on for hours, costs that keep climbing, many iterations without a pass.
-- **The runner-up:** Tuning the parts with a looser critic or a stronger generator. That improves the odds without putting a ceiling on the cost.
-
-> **Example.** A generate-and-critique loop on product copy usually passes within 3 rounds, but one product ran 60 rounds overnight.
->
-> - ✅ **Best:** Cap the rounds, and decide what happens at the cap: ship the best-scoring draft, or hand it to a person.
-> - ➖ **Runner-up:** Use a more capable model as the generator, so it satisfies the critic sooner.
->
-> A stronger generator converges more often, but nothing guarantees it converges at all, so one bad case can still run all night. Only a cap bounds the cost.
-
-Bank questions (3 CCAR-F, 4 CCDV-F, 0 CCAO-F, 6 CCDV-P, 5 CCAR-P): `BAL-014`, `HARD-006`, `CI-010`, `DV-112`, `DV-133`, `DV-399`, `DV-524`, `DVP-018`, `DVP-023`, `DVP-087`, `DVP-104`, `DVP-145`, `DVP-348`, `PR-020`, `PR-031`, `PR-245`, `PR-251`, `PR-319`
-
 <a id="untrusted-apart"></a>
 
 ## Keep untrusted content apart from instructions
@@ -357,6 +339,24 @@ Bank questions (3 CCAR-F, 4 CCDV-F, 0 CCAO-F, 6 CCDV-P, 5 CCAR-P): `BAL-014`, `H
 > The warning lowers the odds, but the transcript still occupies the trusted slot. Moving it to the user turn and fencing it changes what the model treats as instruction.
 
 Bank questions (0 CCAR-F, 5 CCDV-F, 0 CCAO-F, 3 CCDV-P, 9 CCAR-P): `DV-025`, `DV-048`, `DV-310`, `DV-452`, `DV-459`, `DVP-074`, `DVP-075`, `DVP-331`, `PR-015`, `PR-027`, `PR-203`, `PR-259`, `PR-267`, `PR-310`, `PR-313`, `PR-315`, `PR-321`
+
+<a id="bound"></a>
+
+## Bound what cannot be guaranteed to converge
+
+**Any loop whose exit depends on a judgment, such as a critic passing a draft or a question counting as answered, needs a hard limit and a defined outcome when it reaches it.**
+
+- **How to spot it:** Runs that go on for hours, costs that keep climbing, many iterations without a pass.
+- **The runner-up:** Tuning the parts with a looser critic or a stronger generator. That improves the odds without putting a ceiling on the cost.
+
+> **Example.** A generate-and-critique loop on product copy usually passes within 3 rounds, but one product ran 60 rounds overnight.
+>
+> - ✅ **Best:** Cap the rounds, and decide what happens at the cap: ship the best-scoring draft, or hand it to a person.
+> - ➖ **Runner-up:** Use a more capable model as the generator, so it satisfies the critic sooner.
+>
+> A stronger generator converges more often, but nothing guarantees it converges at all, so one bad case can still run all night. Only a cap bounds the cost.
+
+Bank questions (3 CCAR-F, 3 CCDV-F, 0 CCAO-F, 6 CCDV-P, 5 CCAR-P): `BAL-014`, `HARD-006`, `CI-010`, `DV-112`, `DV-399`, `DV-524`, `DVP-018`, `DVP-023`, `DVP-087`, `DVP-104`, `DVP-145`, `DVP-348`, `PR-020`, `PR-031`, `PR-245`, `PR-251`, `PR-319`
 
 <a id="units-of-work"></a>
 

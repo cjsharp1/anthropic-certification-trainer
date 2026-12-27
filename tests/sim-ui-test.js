@@ -645,7 +645,7 @@ const dvStart = textOf(BY_ID.simStartBody);
    scenarios. On CCDV-F, which names none, that would describe the wrong exam. */
 ok(/70 questions in 120 minutes across eight domains/.test(dvStart),
    'the start screen describes a 70-question, 120-minute paper across eight domains');
-ok(/select more than one answer/.test(dvStart), 'and says some questions ask for more than one answer');
+ok(!/select more than one answer/.test(dvStart), 'and, single-select like the real exam, never mentions picking more than one');
 ok(!/scenarios and asks/.test(dvStart), 'and says nothing about drawing scenarios');
 ok(/every domain can fill its share/.test(dvStart), 'the bank line counts domains against their shares');
 // The subtitle was static markup naming CCAR-F's scenario blocks.
@@ -668,7 +668,11 @@ ok(dq0.scn ? !BY_ID.simScenario.hidden && textOf(BY_ID.simScenario).includes(
    'its heading is the question\'s own setup briefing, or nothing when it has none');
 ok(/Question 1 of 70/.test(BY_ID.simProg.textContent), 'and the count reads ' + BY_ID.simProg.textContent);
 
-/* Multi-select in practice. Grading waits until the reader holds as many
+/* The multi-select items here come from the synthetic fixture, not the real
+   CCDV-F bank, which is single-select like the real exam. They exercise the
+   shared multi-select machinery that CCAO-F, CCDV-P and CCAR-P papers use.
+
+   Multi-select in practice. Grading waits until the reader holds as many
    picks as the question asks for; grading on the first click, as a
    single-select does, would mark every multi-select wrong. */
 const goTo = it => { DP.i = DP.list.indexOf(it); O.simRender(); };

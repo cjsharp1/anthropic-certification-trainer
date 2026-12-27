@@ -490,9 +490,10 @@ for (const q of DOMAIN_QS) {
 }
 ok(!dvBad.length, 'all ' + DOMAIN_QS.length + ' domain-paper questions are well formed'
    + (dvBad.length ? ' — ' + dvBad.slice(0, 5).join('; ') : ''));
-ok(DVQ.some(q => q.format === 'multi_select') && DVQ.some(q => q.exhibit),
-   'the CCDV-F bank holds multi-select items (' + DVQ.filter(q => q.format === 'multi_select').length
-   + ') and exhibits (' + DVQ.filter(q => q.exhibit).length + ')');
+ok(!DVQ.some(q => q.format === 'multi_select' || Array.isArray(q.correct) || q.options.length !== 4)
+   && DVQ.some(q => q.exhibit),
+   'every CCDV-F question is single-select with four options, as the real exam is (' + DVQ.filter(q => q.format === 'multi_select').length + ' multi-select left'
+   + '; ' + DVQ.filter(q => q.exhibit).length + ' with exhibits)');
 ok(AOQ.some(q => q.format === 'multi_select'),
    'the CCAO-F bank holds multi-select items (' + AOQ.filter(q => q.format === 'multi_select').length + ')');
 
@@ -565,8 +566,11 @@ ok(prCfg.mode === 'domain' && prCfg.target === 70 && prCfg.minutes === 120 && pr
    scored. The paper uses all 70: the pacing is the real one, and nobody can
    know which ten would go unscored. */
 const dvCfg = O.simConfig('CCDV-F');
-ok(dvCfg.mode === 'domain' && dvCfg.target === 70 && dvCfg.minutes === 120 && dvCfg.multi,
-   'CCDV-F is a 70-item, 120-minute domain paper with multi-select');
+/* Single-select throughout: a candidate who sat the real exam in December
+   2026 saw no "Select TWO" items, so the paper carries no select hint and
+   the bank holds no multi-select questions (checked in section 12). */
+ok(dvCfg.mode === 'domain' && dvCfg.target === 70 && dvCfg.minutes === 120 && !dvCfg.multi,
+   'CCDV-F is a 70-item, 120-minute domain paper, single-select');
 
 /* Largest remainder, not rounding. Rounding each share of 70 gives 71
    (v3, v7, v4 and v6 all round up); the blueprint table is the

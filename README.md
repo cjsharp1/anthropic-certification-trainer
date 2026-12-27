@@ -135,12 +135,15 @@ from the notebooks of
 [anthropic-notebook-lab](https://github.com/cjsharp1/anthropic-notebook-lab)
 and reviewed against the documentation (not yet answered blind).
 
-**CCDV-F.** Drawn to the guide's format: 70
-questions in 120 minutes, with each domain giving its blueprint share of the
-paper (largest-remainder rounding of weight × 70) and the order shuffled
-across domains. CCDV-F names no scenarios. Some items are multiple-response
-("Select TWO", no partial credit) and some show an exhibit — code, a stream, a
-config file or a trace — under the stem. Results lead with percent correct by
+**CCDV-F.** Drawn to the real exam's format: 70
+single-select questions in 120 minutes, in runs of 4 to 10 under short
+company setups (a company, what it builds, your role and its stack), each
+domain still giving its blueprint share (largest-remainder rounding of
+weight × 70). The guide names no scenarios, so the 28 setups are our own
+fictional companies; a switch on the start screen draws mixed questions
+instead. Many questions show an exhibit — Python, a stream, a config file
+or a trace — under the stem, and every explanation links the study-note
+section it relies on. Results lead with percent correct by
 domain, as the real CCDV-F score report does, then by the guide's 24
 sub-skills.
 

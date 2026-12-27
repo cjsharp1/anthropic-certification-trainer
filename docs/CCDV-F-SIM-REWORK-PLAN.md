@@ -24,6 +24,9 @@ he remembered afterward (themes and format only, no exam content):
 - **Time.** He finished with about 2 minutes left and never reviewed his flags.
   Reading took the time.
 - **Code.** Several questions showed Python and asked what to change.
+- **Single-select only.** Every question had one answer from four options;
+  there were no "Select TWO" items. (Added December 27, 2026: the bank's 26
+  multi-select questions were converted to single-answer.)
 - **Topics.** Heavy on tool use. Lighter on prompting than expected. A
   noticeable amount of evals, testing and debugging. A couple of security
   questions. Claude Code questions about managed settings, permissions and

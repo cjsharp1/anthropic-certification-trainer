@@ -470,9 +470,14 @@ h2.sec{font-size:1.12rem;margin:34px 0 14px}
 .simscnbox > summary{list-style:none;cursor:pointer;display:flex;
   align-items:baseline;gap:7px;margin-bottom:0}
 .simscnbox > summary::-webkit-details-marker{display:none}
-.simscnbox > summary::after{content:"▾";font-size:0.72rem;color:var(--fg-dim);
-  transition:transform .15s}
-.simscnbox[open] > summary::after{transform:rotate(180deg)}
+/* A chevron drawn with borders and sized in em, so it scales with the
+   setup title. The "▾" glyph it replaced sat at 0.72rem under a 1.2rem
+   title and read as a speck. */
+.simscnbox > summary::after{content:"";align-self:center;flex:0 0 auto;
+  width:.42em;height:.42em;margin-left:.2em;color:var(--fg-dim);
+  border-right:2px solid currentColor;border-bottom:2px solid currentColor;
+  transform:translateY(-.15em) rotate(45deg);transition:transform .15s}
+.simscnbox[open] > summary::after{transform:translateY(.1em) rotate(-135deg)}
 .simscnbox > summary:hover{color:var(--accent)}
 .simscnbox > summary:focus-visible{outline:2px solid var(--accent);
   outline-offset:3px;border-radius:4px}
