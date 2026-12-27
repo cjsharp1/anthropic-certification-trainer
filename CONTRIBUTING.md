@@ -8,7 +8,8 @@ By taking part you agree to the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Never share real exam content
 
-Every question here is original work written against the public exam guides.
+The questions here are original work written against the public exam guides,
+except for 128 adapted from a mock simulator and rewritten.
 Don't paste, paraphrase or describe questions you saw in a real sitting, in an
 issue, a pull request or anywhere else in this repository. Doing so likely
 breaks the exam's candidate agreement, and it would compromise the project.

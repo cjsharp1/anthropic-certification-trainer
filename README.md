@@ -8,9 +8,10 @@ The repo root `index.html` is a project overview page, not the app.
 
 > **Unofficial.** This is an independent study aid. It is not affiliated with,
 > endorsed by, or sponsored by Anthropic. “Claude”, “Anthropic” and the
-> certification names are trademarks of their respective owner. Every question
-> and note here is original work written against the publicly available exam
-> guides — no exam content is reproduced. See [Sources](#sources).
+> certification names are trademarks of their respective owner. The
+> questions and notes here are original work written against the publicly
+> available exam guides, except for 128 practice questions adapted from a mock
+> simulator and rewritten. No exam content is reproduced. See [Sources](#sources).
 
 **Sharing it with someone?** Send them the
 [latest release download](https://github.com/cjsharp1/anthropic-certification-trainer/releases/latest/download/anthropic-certification-trainer.html),
@@ -372,8 +373,8 @@ Note that `tools/validate.js` covers the recall bank (`QUESTIONS`) only — the
 simulation bank is checked by that suite instead.
 
 The bank holds 303 questions in six sets: the two from the original handoff,
-`reference_mock_v6` (128 questions) converted from the mock simulator in
-`reference/`, the 18-question hard tier, and `objective_balance` (75
+`reference_mock_v6` (128 questions) adapted from a mock simulator and
+rewritten, the 18-question hard tier, and `objective_balance` (75
 questions) written to even out per-objective coverage — before it, the 37
 score-report objectives ranged from 2 to 24 questions each, which made
 "drill by test objective" far thinner for some objectives than others. Every
