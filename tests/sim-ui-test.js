@@ -896,7 +896,7 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
   O.S.simStyle = { 'CCDV-F': 'domain' };
   O.S.exam = 'CCDV-F';
 }
-/* Phase 6 and 5 of the CCDV-F rework, in the feedback panel: the deciding
+/* The CCDV-F feedback panel since the December 2026 rework: the deciding
    mechanism comes first, a trap is called out where a familiar tiebreaker
    would mislead, and the study-note link opens the exact section. */
 {
@@ -917,7 +917,7 @@ ok(!legacyThrew && /Your answer/.test(legacyText) && /Best answer/.test(legacyTe
      'a question with no deciding tiebreaker shows none');
 }
 
-/* Phase 7: exam feel. Pace under the clock, the exam's light theme for the
+/* Exam feel. Pace under the clock, the exam's light theme for the
    length of a sitting, and the flag-and-return habit. */
 {
   const root = ctx.document.documentElement;

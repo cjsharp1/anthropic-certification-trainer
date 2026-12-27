@@ -1,6 +1,6 @@
 /* CCDV-F Exam Simulation questions, set dv_set7 (DV-501 to DV-538).
  *
- * Written December 21, 2026 for Phase 4 of docs/CCDV-F-SIM-REWORK-PLAN.md,
+ * Written December 21, 2026, during the CCDV-F simulation rework,
  * to fill the gaps a candidate who sat the real exam named: Python reading,
  * eval regression and judge calibration, tool use, and permissions and
  * security. Original questions, not exam content. Each is written against

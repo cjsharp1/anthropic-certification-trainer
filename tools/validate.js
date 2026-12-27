@@ -304,7 +304,7 @@ for(const c of CARDS){
 }
 
 /* Every CCDV-F simulation question names the study-note section it relies
-   on (docs/CCDV-F-SIM-REWORK-PLAN.md, Phase 5), shown as a link under its
+   on, shown as a link under its
    explanation. A missing or misspelled heading would leave a reader with no
    way back to the mechanism, so both are errors. A trap, where present,
    is a sentence, and an option letter in it would be wrong once options

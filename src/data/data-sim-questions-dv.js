@@ -20,7 +20,7 @@
  *                our own fictional companies; the guide names no scenarios).
  *                A paper is still balanced by domain quota from `domains[0]`
  *   tiebreaker   a principle from data-tiebreakers.js only where one decides
- *                the question, else null (the rework plan's Phase 6)
+ *                the question, else null
  *   trap         optional sentence: where a familiar tiebreaker would steer a
  *                reader to a wrong option. Never names options by letter
  *   noteRef      {d, h}: the study-note section the question relies on, by
