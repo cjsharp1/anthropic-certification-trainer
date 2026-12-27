@@ -2,7 +2,7 @@
  *
  *   node tools/sim-rework.js proposals.json [more.json ...]
  *
- * Used by the CCDV-F rework (docs/CCDV-F-SIM-REWORK-PLAN.md, Phase 2): each
+ * Used by the CCDV-F rework: each
  * theme batch drafts its rewrites as JSON, a person reviews the diff this
  * produces, and the data files stay the only source of truth.
  *
